@@ -2092,7 +2092,7 @@
     {
       "name": "SortableList",
       "kind": "component",
-      "line": "A list a person puts in order by each item's drag handle, by pointer, finger or keys, the lifted item following the pointer and the others sliding to make room, each move answered from where to where.",
+      "line": "A list a person puts in order by each item's drag handle, by pointer, finger or keys, the lifted item following the pointer where it stands and the others sliding to make room, each move answered from where to where; items that never move and groups an item moves within are the host's to say, and the list is a moving list too.",
       "props": [
         {
           "name": "items",
@@ -2108,21 +2108,88 @@
           "name": "itemLabel",
           "type": "(item: T) => string",
           "required": true
+        },
+        {
+          "name": "movable",
+          "type": "((item: T) => boolean) | undefined",
+          "required": false,
+          "default": "undefined"
+        },
+        {
+          "name": "groupOf",
+          "type": "((item: T) => unknown) | undefined",
+          "required": false,
+          "default": "undefined"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean | undefined",
+          "required": false,
+          "default": "false"
+        },
+        {
+          "name": "tag",
+          "type": "string | undefined",
+          "required": false,
+          "default": "\"ul\""
+        },
+        {
+          "name": "itemTag",
+          "type": "string | undefined",
+          "required": false,
+          "default": "\"li\""
+        },
+        {
+          "name": "listClass",
+          "type": "unknown",
+          "required": false,
+          "default": "undefined"
+        },
+        {
+          "name": "filling",
+          "type": "\"stands\" | \"unfolds\" | undefined",
+          "required": false,
+          "default": "\"stands\""
+        },
+        {
+          "name": "onMove",
+          "type": "((from: number, to: number) => unknown) | undefined",
+          "required": false,
+          "default": "undefined"
         }
       ],
       "slots": [
         {
           "name": "item",
           "type": "{ item: T; index: number; }"
+        },
+        {
+          "name": "row",
+          "type": "{ item: T; index: number; }"
         }
       ],
       "events": [
         {
-          "name": "move",
-          "type": "[from: number, to: number]"
+          "name": "carry",
+          "type": "[carrying: boolean]"
         }
       ],
       "example": "<SortableList :items=\"items\" :item-key=\"(item) => item.id\" :item-label=\"(item) => item.name\" @move=\"move\">\n  <template #item=\"{ item }\">\n    <p class=\"px-2 py-2 text-sm\">{{ item.name }}</p>\n  </template>\n</SortableList>"
+    },
+    {
+      "name": "SortableHandle",
+      "kind": "component",
+      "line": "The compact drag handle of a sortable list's item, which a host stands where its own row lays it out, or the empty room one would take where there is no item to carry.",
+      "props": [
+        {
+          "name": "index",
+          "type": "number | undefined",
+          "required": false
+        }
+      ],
+      "slots": [],
+      "events": [],
+      "example": "<SortableList\n  :items=\"steps\"\n  :item-key=\"(step) => step.id\"\n  :item-label=\"(step) => step.name\"\n  :movable=\"(step) => step.locked !== true\"\n  @move=\"move\"\n>\n  <template #row=\"{ item, index }\">\n    <div class=\"flex min-w-0 items-start gap-1 px-1 py-1\">\n      <SortableHandle :index=\"index\" />\n      <div class=\"min-w-0\">\n        <p class=\"truncate text-sm\">{{ item.name }}</p>\n        <p class=\"truncate text-sm text-muted\">{{ item.detail }}</p>\n      </div>\n    </div>\n  </template>\n</SortableList>"
     },
     {
       "name": "NextPageFoot",
@@ -2824,12 +2891,12 @@
           "type": "[ids: string[]]"
         },
         {
-          "name": "move",
-          "type": "[from: number, to: number]"
-        },
-        {
           "name": "update:active",
           "type": "[id: string]"
+        },
+        {
+          "name": "move",
+          "type": "[from: number, to: number]"
         },
         {
           "name": "pin",
