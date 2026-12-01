@@ -6,7 +6,7 @@ import { MOVING_LIST, NO_PAGE_MOVES, UNFOLDING_LIST, listSlides } from "./moving
 
 import type { ComponentPublicInstance, PropType, SlotsType, VNode } from "vue";
 
-/** The moving list as a component (`MovingList`), its items sliding within the list and its first page fading in. */
+/** The moving list as a component (`MovingList`), its items sliding within the list and a page read into it standing. */
 export const MovingListGroup = defineComponent({
   name: "MovingList",
   props: {

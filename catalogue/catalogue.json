@@ -3191,12 +3191,6 @@
       "dark": "150ms",
       "source": "layer"
     },
-    "--bmo-motion-stagger": {
-      "group": "motion",
-      "light": "40ms",
-      "dark": "40ms",
-      "source": "layer"
-    },
     "--bmo-motion-unfold": {
       "group": "motion",
       "light": "320ms",

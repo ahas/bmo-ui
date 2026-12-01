@@ -2,8 +2,8 @@ import { createApp, defineComponent, h, ref } from "vue";
 
 import { MovingListGroup } from "../../app/domain/moving-list-group";
 
-// A moving list as `MovingList` draws it, under a head whose height the test sets in the same change as the
-// list's items, and nothing else on the page. Every frame drawn while it moves is written down: where each item
+// A moving list as `MovingList` draws it, as wide as the page, under a head whose height the test sets in the same
+// change as the list's items, and nothing else on the page. Every frame drawn while it moves is written down: where each item
 // stands, its height, and how opaque it is drawn.
 
 export interface Seen {
@@ -23,7 +23,7 @@ export function mountArrival(box: HTMLElement): ArrivalPage {
   const view = defineComponent({
     setup() {
       return () =>
-        h("div", { style: "display:flex;flex-direction:column;width:300px" }, [
+        h("div", { style: "display:flex;flex-direction:column" }, [
           h("div", { "data-head": "", style: `height:${head.value}px;background:#ddd` }),
           h(
             MovingListGroup,

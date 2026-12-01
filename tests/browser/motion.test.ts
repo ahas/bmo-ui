@@ -177,38 +177,9 @@ describe.skipIf(!ready)("a moving list", () => {
   });
 });
 
-describe.skipIf(!ready)("a moving list filled or lengthened", () => {
-  test("stands the items put at its end where they land, with no movement, and the ones before them stay", async () => {
-    const before = (await frames({ items: ["e", "a", "c", "x"] })).at(-1)!.boxes;
-    const seen = await frames({ items: ["e", "a", "c", "x", "f", "g"] });
-
-    nothingFades(seen);
-
-    // The two put at the end stand at their full height from the first frame they are drawn in.
-    for (const key of ["f", "g"]) {
-      expect(new Set(course(seen, key).map((one) => one.height)), key).toEqual(new Set([40]));
-    }
-
-    // Nothing already standing moves.
-    for (const key of ["e", "a", "c", "x"]) {
-      expect(new Set(course(seen, key).map((one) => one.top)), key).toEqual(new Set([before[key]!.top]));
-    }
-  });
-
-  test("stands a whole page read into an empty list where it lands, fading it in from its top item down", async () => {
-    await frames({ items: [] });
-    const seen = await frames({ items: ["p", "q", "r"] });
-    const half = (key: string): number => course(seen, key).findIndex((one) => one.opacity > 0.5);
-
-    for (const key of ["p", "q", "r"]) {
-      expect(new Set(course(seen, key).map((one) => one.height)), key).toEqual(new Set([40]));
-    }
-
-    expect(half("p")).toBeLessThanOrEqual(half("q"));
-    expect(half("p")).toBeLessThan(half("r"));
-  });
-
+describe.skipIf(!ready)("a moving list read a page at a time", () => {
   test("still unfolds an item that comes before the ones standing", async () => {
+    await frames({ items: ["p", "q", "r"] });
     const seen = await frames({ items: ["n", "p", "q", "r"] });
     const coming = course(seen, "n").map((one) => one.height);
 

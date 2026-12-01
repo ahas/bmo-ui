@@ -6,14 +6,21 @@ import { BROWSER_HOOK_MS, touchReady } from "./touch";
 import type { Browser, Page } from "playwright-core";
 import type { Seen } from "./arrival-harness";
 
-// How a moving list fills and how it stands while the page around it moves (`docs/design.md`, "Motion"): the
-// first page read into an empty list, or read afresh in place of everything it held, fades in where it stands, its
-// top item first and each next one a step after, moving and unfolding none; and a change that moves the whole list down the page, a head above it growing in the same change,
-// slides none of its items, since each stands where it stood within the list. Only the browser's own drawing can
-// say it. Lengths are shortened on the page so a run costs a fraction of a second; skipped where the browser build
-// is not on the machine.
+// How a moving list fills and how it stands while the page around it moves (`docs/design.md`, "Motion"), at a
+// phone's width and a desk's: a list read in is a list that stands, so the first page read into an empty list and
+// the next page put at its end stand where they land from their first frame, moving, unfolding and fading none;
+// items unfold and fold only where the list's items change while it is read, a page read afresh in place of
+// everything it held among them, as a filter does; and a change that moves the whole list down the page, a head
+// above it growing in the same change, slides none of its items. Only the browser's own drawing can say it. Lengths
+// are shortened on the page so a run costs a fraction of a second; skipped where the browser build is not on the
+// machine.
 
 const ready = touchReady();
+
+const WIDTHS = [
+  { name: "a phone's", width: 360, height: 740 },
+  { name: "a desk's", width: 1280, height: 800 }
+];
 
 async function bundle(): Promise<string> {
   const built = await Bun.build({
@@ -31,94 +38,90 @@ async function bundle(): Promise<string> {
 }
 
 let browser: Browser;
-let page: Page;
+let script: string;
+let css: string;
 
 beforeAll(async () => {
   if (!ready) return;
 
-  const [script, css] = await Promise.all([bundle(), Bun.file(new URL("../../app/assets/css/main.css", import.meta.url)).text()]);
-
+  [script, css] = await Promise.all([bundle(), Bun.file(new URL("../../app/assets/css/main.css", import.meta.url)).text()]);
   browser = await chromium.launch();
-  page = await browser.newPage({ viewport: { width: 400, height: 600 } });
-  await page.setContent(`<style>
-    body { margin: 0; font: 16px sans-serif; }
-    li[data-box] { box-sizing: border-box; padding: 8px; border: 1px solid #888; line-height: 22px; }
-  </style><div id="box"></div>`);
-  await page.addStyleTag({ content: css });
-  await page.addStyleTag({ content: ":root { --bmo-motion-unfold: 160ms; --bmo-motion-stagger: 30ms; }" });
-  await page.addScriptTag({ type: "module", content: `${script}\n window.arrival = mountArrival(document.getElementById("box"));` });
-  await page.waitForFunction(() => "arrival" in window);
 }, BROWSER_HOOK_MS);
 
 afterAll(async () => {
   await browser?.close();
 });
 
-async function change(head: number, keys: string[]): Promise<Seen[]> {
-  return page.evaluate(
-    async ({ head, keys }) => {
-      const arrival = (window as unknown as { arrival: import("./arrival-harness").ArrivalPage }).arrival;
+// Every frame an item was drawn in holds it at one place, one height and full opacity.
+function stoodStill(frames: Seen[], keys: string[]): void {
+  for (const key of keys) {
+    const drawn = frames.filter((frame) => key in frame.boxes).map((frame) => frame.boxes[key]!);
 
-      arrival.record();
-      await new Promise((done) => requestAnimationFrame(() => done(null)));
-      arrival.set(head, keys);
-
-      return arrival.settled();
-    },
-    { head, keys }
-  );
+    expect(drawn.length).toBeGreaterThan(0);
+    expect(new Set(drawn.map((box) => `${box.top}:${box.height}`)).size).toBe(1);
+    expect(drawn.every((box) => box.opacity === 1)).toBe(true);
+  }
 }
 
-describe.skipIf(!ready)("a moving list", () => {
-  test("filled from empty fades in from its top item down, each where it stands", async () => {
-    const frames = await change(40, ["a", "b", "c", "d"]);
-    const drawn = frames.filter((frame) => Object.keys(frame.boxes).length === 4);
-    const last = drawn.at(-1)!;
-    // The first frame each item was drawn more than half opaque.
-    const half = (key: string): number => drawn.findIndex((frame) => frame.boxes[key]!.opacity > 0.5);
+describe.skipIf(!ready).each(WIDTHS)("a moving list at $name width", ({ width, height }) => {
+  let page: Page;
 
-    expect(drawn.some((frame) => frame.boxes.d!.opacity < 1)).toBe(true);
-    expect(half("a")).toBeLessThanOrEqual(half("b"));
-    expect(half("b")).toBeLessThanOrEqual(half("c"));
-    expect(half("a")).toBeLessThan(half("d"));
+  beforeAll(async () => {
+    page = await browser.newPage({ viewport: { width, height } });
+    await page.setContent(`<style>
+      body { margin: 0; font: 16px sans-serif; }
+      li[data-box] { box-sizing: border-box; padding: 8px; border: 1px solid #888; line-height: 22px; }
+    </style><div id="box"></div>`);
+    await page.addStyleTag({ content: css });
+    await page.addStyleTag({ content: ":root { --bmo-motion-unfold: 160ms; }" });
+    await page.addScriptTag({ type: "module", content: `${script}\n window.arrival = mountArrival(document.getElementById("box"));` });
+    await page.waitForFunction(() => "arrival" in window);
+  }, BROWSER_HOOK_MS);
 
-    // No item moves or changes size while it fades.
-    for (const key of ["a", "b", "c", "d"]) {
-      expect(new Set(drawn.map((frame) => `${frame.boxes[key]!.top}:${frame.boxes[key]!.height}`)).size).toBe(1);
-      expect(last.boxes[key]!.opacity).toBe(1);
-    }
+  afterAll(async () => {
+    await page?.close();
   });
 
-  test("read afresh in place of everything it held fades its new items in and unfolds none", async () => {
+  async function change(head: number, keys: string[]): Promise<Seen[]> {
+    return page.evaluate(
+      async ({ head, keys }) => {
+        const arrival = (window as unknown as { arrival: import("./arrival-harness").ArrivalPage }).arrival;
+
+        arrival.record();
+        await new Promise((done) => requestAnimationFrame(() => done(null)));
+        arrival.set(head, keys);
+
+        return arrival.settled();
+      },
+      { head, keys }
+    );
+  }
+
+  test("filled from empty stands every item where it lands from its first frame, fading and unfolding none", async () => {
+    await change(40, []);
+
+    stoodStill(await change(40, ["a", "b", "c", "d"]), ["a", "b", "c", "d"]);
+  });
+
+  test("lengthened by a page put at the end of items already standing stands at once, the ones before it still", async () => {
+    await change(40, ["a", "b"]);
+
+    stoodStill(await change(40, ["a", "b", "c", "d", "e"]), ["a", "b", "c", "d", "e"]);
+  });
+
+  test("read afresh in place of everything it held, as a filter does, unfolds its new items and folds the old", async () => {
     await change(40, ["a", "b"]);
 
     const frames = await change(40, ["p", "q", "r"]);
-    const half = (key: string): number => frames.findIndex((frame) => (frame.boxes[key]?.opacity ?? 0) > 0.5);
     const settled = frames.at(-1)!;
 
+    // Each new item grows to its height through smaller ones, and each old one is drawn shorter before it goes.
     for (const key of ["p", "q", "r"]) {
-      const drawn = frames.filter((frame) => key in frame.boxes);
-
-      // Each new item is drawn at its full height from its first frame.
-      expect(new Set(drawn.map((frame) => frame.boxes[key]!.height))).toEqual(new Set([settled.boxes[key]!.height]));
+      expect(frames.some((frame) => key in frame.boxes && frame.boxes[key]!.height < settled.boxes[key]!.height)).toBe(true);
     }
 
-    expect(half("p")).toBeLessThan(half("r"));
-  });
-
-  test("lengthened by a page put at the end of items already standing stands at once, fading and unfolding none", async () => {
-    await change(40, ["a", "b"]);
-    await page.waitForTimeout(400);
-
-    const frames = await change(40, ["a", "b", "c", "d", "e"]);
-    const settled = frames.at(-1)!;
-
-    for (const key of ["c", "d", "e"]) {
-      const drawn = frames.filter((frame) => key in frame.boxes);
-
-      expect(new Set(drawn.map((frame) => frame.boxes[key]!.height))).toEqual(new Set([settled.boxes[key]!.height]));
-      expect(drawn.every((frame) => frame.boxes[key]!.opacity === 1)).toBe(true);
-    }
+    expect(frames.some((frame) => "a" in frame.boxes && frame.boxes.a!.height < frames[0]!.boxes.a!.height)).toBe(true);
+    expect(frames.every((frame) => Object.values(frame.boxes).every((box) => box.opacity === 1))).toBe(true);
   });
 
   test("moved down the page whole by a head growing above it slides none of its items", async () => {
@@ -134,14 +137,15 @@ describe.skipIf(!ready)("a moving list", () => {
     }
   });
 
-  test("an item put between others still slides the ones after it to their places", async () => {
+  test("an item put between others unfolds and slides the ones after it to their places", async () => {
     await change(40, ["a", "b", "c"]);
 
     const frames = await change(40, ["a", "x", "b", "c"]);
     const settled = frames.at(-1)!;
 
-    // The items after the one put in move down to make room, through places between where they stood and where
-    // they stand.
+    // The item put in grows to its height, and the items after it move down through places between where they stood
+    // and where they stand.
+    expect(frames.some((frame) => "x" in frame.boxes && frame.boxes.x!.height < settled.boxes.x!.height)).toBe(true);
     expect(frames.some((frame) => frame.boxes.c!.top < settled.boxes.c!.top)).toBe(true);
   });
 });

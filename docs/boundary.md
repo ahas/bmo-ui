@@ -427,7 +427,7 @@ Every token is a custom property stated by the layer's stylesheet on the root un
 - **Create room:** `--bmo-create-room`, the room the create button floating on a phone takes from a
   list's foot, its height, its gap from the edge and `--bmo-safe-bottom` together; nought on a wide
   screen.
-- **Motion:** `--bmo-motion-quick` 150ms, `--bmo-motion-pop` 200ms, `--bmo-motion-stagger` 40ms, `--bmo-motion-unfold` 320ms;
+- **Motion:** `--bmo-motion-quick` 150ms, `--bmo-motion-pop` 200ms, `--bmo-motion-unfold` 320ms;
   `--bmo-ease-enter` `cubic-bezier(0.2, 0.8, 0.2, 1)`, `--bmo-ease-exit` `cubic-bezier(0.4, 0, 1, 1)`,
   `--bmo-ease-move` `cubic-bezier(0.4, 0, 0.2, 1)`. Tailwind's default transition is `quick` and
   `move`.

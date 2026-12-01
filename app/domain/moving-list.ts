@@ -108,30 +108,30 @@ function foldOf(item: HTMLElement): { axis: Axis; fold: Fold } {
   return { axis, fold: folded(axis, item, gap) };
 }
 
-// Whether an item came as part of the list filling or lengthening: every item after it came with it,
-// as the first page read into an empty list and the next page put at its end do, an item on its way out
-// counting for none. The items coming in one change all carry the group's enter class, or the mark the
-// hook left on the ones it already let stand, by the time each of them is handed here.
+// Whether an item came as part of the list filling or lengthening: every item after it came with it, as the first
+// page read into an empty list and the next page put at its end do, and none of the items the list held goes in the
+// same change, since a change that takes items away as it brings others is a filter or a search changing what the
+// list holds. The items coming in one change all carry the group's enter class, or the mark the hook left on the
+// ones it already let stand, by the time each of them is handed here; an item going carries the leave class.
 export function cameWithTheRest(item: Element): boolean {
   for (let after = item.nextElementSibling; after !== null; after = after.nextElementSibling) {
-    if (!cameNow(after) && !leaving(after)) return false;
+    if (!cameNow(after)) return false;
   }
 
-  return true;
+  return !Array.from(item.parentElement?.children ?? []).some(leaving);
 }
 
 // The mark an item that came with the rest keeps until the next frame: the group hands the items of one change to
 // its hook one by one, the last first, and a sibling already let stand still counts as coming with it.
 const CAME = "bmo-list-came";
 
-// Whether an item comes in this very change: still carrying the group's enter class, or already let stand or set
-// fading in by the hook a moment before.
+// Whether an item comes in this very change: still carrying the group's enter class, or already let stand by the
+// hook a moment before.
 function cameNow(item: Element): boolean {
-  return item.classList.contains("bmo-list-enter-active") || item.classList.contains(CAME) || item.classList.contains("bmo-list-arrive");
+  return item.classList.contains("bmo-list-enter-active") || item.classList.contains(CAME);
 }
 
-// Whether an item is on its way out of the list: it stands in it only while it folds, so an item coming beside it
-// is judged as though it were gone, as a list read afresh in place of what it held is a first page.
+// Whether an item is on its way out of the list: it stands in it only while it folds.
 function leaving(item: Element): boolean {
   return item.classList.contains("bmo-list-leave-active");
 }
@@ -154,51 +154,15 @@ export function unfoldItem(element: Element): void {
   item.style[axis.size] = `${size}px`;
 }
 
-// The most steps the first page's items wait one after another before the rest fade in together.
-const ARRIVE_STEPS = 8;
-
-// Whether an item is the first page read into a list that held none: every item before it fades in as part
-// of the same page, or is still coming with it. Where the steps count from is its place among them.
-function arrivalStep(item: Element): number | null {
-  let step = 0;
-
-  for (let before = item.previousElementSibling; before !== null; before = before.previousElementSibling) {
-    if (leaving(before)) continue;
-
-    if (!cameNow(before)) return null;
-
-    step += 1;
-  }
-
-  return step;
-}
-
-// Called with the item just put in a list read a page at a time (docs/design.md, "Motion"): one that came
-// with the rest, as a page filling or lengthening the list, stands where it lands with no movement, the first
-// page read into an empty list fading in from its top item down, and any other unfolds. A standing item is left
-// at its own size and stops reading as coming at once, so a change right after it judges it as standing.
+// Called with the item just put in a list read a page at a time (docs/design.md, "Motion"): one that came with the
+// rest, as a page filling or lengthening the list, stands where it lands from its first frame with no movement and
+// no fade, since a list read in is a list that stands, not items added to it; any other unfolds. A standing item is
+// left at its own size and stops reading as coming at once, so a change right after it judges it as standing.
 export function standOrUnfoldItem(element: Element): void {
   if (cameWithTheRest(element)) {
-    const step = arrivalStep(element);
-
     element.classList.remove("bmo-list-enter-from", "bmo-list-enter-active", "bmo-list-enter-to");
     element.classList.add(CAME);
     requestAnimationFrame(() => element.classList.remove(CAME));
-
-    if (step !== null) {
-      const item = element as HTMLElement;
-
-      item.style.setProperty("--bmo-list-arrive-step", String(Math.min(step, ARRIVE_STEPS)));
-      item.classList.add("bmo-list-arrive");
-      item.addEventListener(
-        "animationend",
-        () => {
-          item.classList.remove("bmo-list-arrive");
-          item.style.removeProperty("--bmo-list-arrive-step");
-        },
-        { once: true }
-      );
-    }
 
     return;
   }
