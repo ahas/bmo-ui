@@ -812,7 +812,9 @@ host's; how the tree is searched, drawn, opened and laid beside the body are the
 - **A finger that lands on something still gliding from a flick is stopping it,** not pressing.
 - **A scroll is something moving.** The browser reports a scroll now and then that moves what it
   scrolls by less than half a pixel, a box settling onto the screen's own pixels among them; such a
-  report is no scroll, so it neither ends a press nor reads as a glide a finger lands on.
+  report is no scroll, so it neither ends a press nor reads as a glide a finger lands on. The first
+  report of a box the page has not seen scroll only says where it stands: a glide reports every frame,
+  and its next report tells.
 - **What a hold does once it has fired is the screen's.** A menu it opened stays open while the finger
   moves on or lifts (`useHoldMenu`); a hold on a choosing list drags the choice along the rows it
   passes (`useDragSelect`).

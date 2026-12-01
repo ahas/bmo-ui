@@ -28,10 +28,10 @@ describe("a finger that lands on something still moving", () => {
 });
 
 describe("a scroll the browser reports", () => {
-  test("is one where what scrolls moved, and none where it settled by a fraction of a pixel", () => {
+  test("is one where what scrolls moved, and none where it settled by a fraction of a pixel or was first seen", () => {
     const was = { top: 535, left: 0 };
 
-    expect(scrollMoved(undefined, was)).toBe(true);
+    expect(scrollMoved(undefined, was)).toBe(false);
     expect(scrollMoved(was, { top: 535, left: 0 })).toBe(false);
     expect(scrollMoved(was, { top: 535.3, left: 0 })).toBe(false);
     expect(scrollMoved(was, { top: 536, left: 0 })).toBe(true);

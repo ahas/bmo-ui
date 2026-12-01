@@ -34,11 +34,15 @@ export interface ScrollPlace {
   left: number;
 }
 
-// Whether a scroll the browser reported moved what it scrolls, from where it was last seen; one never seen before
-// is taken as moving.
+// Whether a scroll the browser reported moved what it scrolls, from where it was last seen. A box never seen
+// scrolling before only says where it stands: a glide reports every frame, so its next report tells.
 export function scrollMoved(was: ScrollPlace | undefined, now: ScrollPlace): boolean {
-  return was === undefined || Math.abs(now.top - was.top) >= SCROLL_STILL_PX || Math.abs(now.left - was.left) >= SCROLL_STILL_PX;
+  return was !== undefined && (Math.abs(now.top - was.top) >= SCROLL_STILL_PX || Math.abs(now.left - was.left) >= SCROLL_STILL_PX);
 }
+
+// Where each box that scrolled was last seen, kept once for every long press on the page, so a report that moved
+// nothing is told from a scroll whichever surface saw the box before.
+const seen = new WeakMap<Element, ScrollPlace>();
 
 export interface TouchPoint {
   x: number;
@@ -70,8 +74,6 @@ export function useLongPress(spec: LongPress): void {
   let press: { target: Element; x: number; y: number; timer: ReturnType<typeof setTimeout> } | null = null;
   // What last scrolled anywhere on the page, and when.
   let scrolled: { scroller: EventTarget; at: number } | null = null;
-  // Where each box that scrolled was last seen, so a report that moved nothing is told from a scroll.
-  const seen = new WeakMap<Element, ScrollPlace>();
 
   function cancel(): void {
     if (press !== null) {
