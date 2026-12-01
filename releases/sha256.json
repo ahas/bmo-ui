@@ -468,5 +468,10 @@
     "sha256": "c392a4ac56bd906186217bf376f23229680650df6325ca2ce10685b3964ff747",
     "bound": "0.1.0-rev.23",
     "why": "It carries the day's packs and has the long press read a box's first scroll report as where it stands, so a held finger lifts a row in a dialog scrolled before the list came; nothing a bundle reads changed, so the bound stays."
+  },
+  "bmo-ui-1.1.0-0.nightly.20261201.6.tgz": {
+    "sha256": "d34496da40c0a4e6f8edb17ca89db4de644bb70e6683499762e43cd6e526d978",
+    "bound": "0.1.0-rev.23",
+    "why": "It carries the day's packs and grounds a sortable list's handle on hover and press; nothing a bundle reads changed, so the bound stays."
   }
 }
