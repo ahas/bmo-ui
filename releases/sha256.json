@@ -453,5 +453,10 @@
     "sha256": "773862b66354362e10a77eb912fc4cda6d6b0af1dccdb27a63fcc9f15b671470",
     "bound": "0.1.0-rev.23",
     "why": "It carries the day's first pack and adds EmptyState, the one centred line an empty place says, drawn by the layer's own two empty notices too; nothing a bundle built on an earlier pack read changed."
+  },
+  "bmo-ui-1.1.0-0.nightly.20261201.3.tgz": {
+    "sha256": "1b3aefd413762fcb900bd15916596faefb4cc3a58a9e63f8a878548c40c7a969",
+    "bound": "0.1.0-rev.23",
+    "why": "It carries the day's packs and lifts a sortable list's item in place with the others sliding, adds SortableHandle, the sortable module and the list's fixed items, groups and placed handle; a bundle built on an earlier pack reads the same list props and move, so the bound stays."
   }
 }
