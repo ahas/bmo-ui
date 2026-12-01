@@ -1147,6 +1147,27 @@ component's.
   dark alike, and its words are the host's pack's (`docs/boundary.md`, "Wording keys"). The browser
   tab carries the case's title.
 
+## An empty place
+
+- **A place that holds nothing says so in one line drawn by `EmptyState`,** standing where its content
+  would have stood: a list, a table's body, a panel, a side list, a tab's content, a dialog's pick. No
+  screen draws an empty line of its own, and no place stands silently empty.
+- **The line stands centred across the whole width of the container the content would fill,** in the
+  muted colour and the small size, on one line. It is centred across that width at every width, so a
+  phone centres it as a desk does. It takes the container's width and gives room back to anything
+  standing beside it, so a container that lays its parts out in a row centres it too. A line of words
+  longer than the width wraps; nothing is cut, since what would be cut is the reason the place is empty.
+- **The words are the host's.** The layer keeps no sentence for a place being empty: the screen hands
+  the line its pack gives for that place, already read. Where the reason differs — nothing there at
+  all, or nothing the search left — the screen chooses between its lines and hands one.
+- **Only the line is centred.** What an empty place shows besides its line — the button that fills it,
+  the field that starts it — is the host's, drawn beside `EmptyState` and lined up by the host's own
+  container.
+- **A value with nothing in it is not an empty place.** A field, a cell or a record's part that holds no
+  value keeps its own word for none, standing where the value would, on the line it belongs to.
+- **The line stands for content that has landed and is not there.** A place still waiting on its first
+  read keeps its skeleton, and a place whose read failed keeps its reason, not this line.
+
 ## Skeletons and loading
 
 - **`SkeletonBar`** is the one shimmering bar every placeholder is drawn from. It hides itself from

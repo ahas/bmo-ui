@@ -71,9 +71,7 @@
       <ContentSkeleton v-if="awaited">
         <SkeletonLine width="w-1/2" class="mx-auto" />
       </ContentSkeleton>
-      <template v-else>
-        {{ emptyWords }}
-      </template>
+      <EmptyState v-else :text="emptyWords" />
     </template>
   </USelectMenu>
 </template>

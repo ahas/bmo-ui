@@ -5,7 +5,7 @@ import { join } from "node:path";
 
 import { chromium } from "playwright-core";
 
-import { BROWSER_HOOK_MS, centreOf, openTouch, touchReady } from "./touch";
+import { BROWSER_HOOK_MS, centreOf, inkCentreOf, openTouch, touchReady } from "./touch";
 
 import type { Browser, Page } from "playwright-core";
 
@@ -149,6 +149,10 @@ describe.skipIf(!ready)("the side list at a desk's width", () => {
     await page.fill("[data-choice-sidebar-search]", "nobody");
     await page.waitForSelector("[data-choice-sidebar-empty]");
     expect(await page.textContent("[data-choice-sidebar-empty]")).toBe("Nothing found");
+
+    // The line stands in the middle of the list its rows would fill (`docs/components.md`, "An empty place").
+    const [list, words] = await Promise.all([centreOf(page, LIST), inkCentreOf(page, "[data-choice-sidebar-empty]")]);
+    expect(words).toBeCloseTo(list.x, 0);
 
     await page.fill("[data-choice-sidebar-search]", "");
     await page.click(`${ROW}[data-choice-sidebar-row="12"]`);

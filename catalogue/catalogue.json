@@ -1221,6 +1221,21 @@
       "example": "<UPopover>\n  <UButton color=\"neutral\" variant=\"outline\" icon=\"i-material-symbols-calendar-today-outline\" :label=\"day?.toString() ?? t('notes.placeholder.day')\" />\n\n  <template #content>\n    <DateCalendar v-model=\"day\" class=\"p-2\" />\n  </template>\n</UPopover>"
     },
     {
+      "name": "EmptyState",
+      "kind": "component",
+      "line": "The one line a place with nothing in it says: the host's words, muted, on one line, centred across the container the content would fill.",
+      "props": [
+        {
+          "name": "text",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "slots": [],
+      "events": [],
+      "example": "<div class=\"w-72 rounded-lg border border-default p-4\">\n  <EmptyState text=\"No records\" />\n</div>"
+    },
+    {
       "name": "ErrorScreen",
       "kind": "component",
       "line": "A page that cannot be shown, as one of four cases read off its status: the case's icon, the status small, its title and line, and the way to the app's start beside going back or loading again; the error's own message and stack in development alone.",

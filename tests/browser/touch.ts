@@ -213,3 +213,16 @@ export async function centreOf(page: Page, selector: string): Promise<TouchPoint
 
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
+
+// Where an element's words actually stand, which is not where its box stands: a line centred in a wide
+// box has its own middle, and only that middle tells whether the words were centred.
+export async function inkCentreOf(page: Page, selector: string): Promise<number> {
+  return await page.locator(selector).first().evaluate((element) => {
+    const words = document.createRange();
+    words.selectNodeContents(element);
+
+    const ink = words.getBoundingClientRect();
+
+    return ink.x + ink.width / 2;
+  });
+}

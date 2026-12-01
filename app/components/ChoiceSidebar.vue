@@ -42,7 +42,7 @@
             </div>
           </template>
         </ContentSkeleton>
-        <p v-else-if="shown.length === 0" class="px-3 py-2 text-sm text-muted" data-choice-sidebar-empty>{{ emptyWords }}</p>
+        <EmptyState v-else-if="shown.length === 0" class="px-3 py-2" data-choice-sidebar-empty :text="emptyWords" />
         <!-- Another part may draw the rows in their place, handed the choosing. -->
         <slot v-else-if="slots.list" name="list" :choose="choose" />
         <MovingList v-else tag="div" class="flex flex-col">

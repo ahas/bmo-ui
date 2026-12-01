@@ -51,6 +51,7 @@ wording keys listed here are the ones the layer's list holds.
 | `DataTable` | The shared table: sideways scroll, stuck names, movable widths, labelled parts, three layouts. |
 | `DataTableSkeleton` | The shared table's placeholder, its head and rows in the table's own columns, box and height. |
 | `DateCalendar` | The one calendar a date is chosen on, the library's own, each paging button named in the host's words in the shared tooltip. |
+| `EmptyState` | The one line a place with nothing in it says: the host's words, muted, on one line, centred across the container the content would fill. |
 | `ErrorScreen` | A page that cannot be shown, as one of four cases read off its status: the case's icon, the status small, its title and line, and the way to the app's start beside going back or loading again; the error's own message and stack in development alone. |
 | `FilesConflictDialog` | The one question when a change would land on names already taken. |
 | `FilesNameField` | A name renamed in place, chosen up to its ending. |
