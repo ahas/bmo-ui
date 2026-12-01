@@ -1,18 +1,28 @@
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
 import { mkdir, mkdtemp, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
-import { LEDGER, Refused, releaseFile, sha256 } from "../../scripts/release";
+import { LEDGER, Refused, claimsOf, releaseFile, sha256 } from "../../scripts/release";
 import { vendor, vendorAsked } from "../../scripts/vendor";
 
-import type { Ledger } from "../../scripts/release";
+import type { Claims, Ledger } from "../../scripts/release";
 
 // The vendor verb (the README, "Version"), over checkouts and a releases folder made for each test.
 
 const root = new URL("../../", import.meta.url).pathname;
 const FROM = "1.0.0-rev.1";
 const TO = "1.0.0-rev.2";
+
+function ledgerOf(releases: string): Ledger {
+  return JSON.parse(readFileSync(join(releases, LEDGER), "utf8")) as Ledger;
+}
+
+/** The claims a releases folder's own ledger gives, each name standing under the bytes that ledger names. */
+function claimsFor(releases: string): Claims {
+  return claimsOf([ledgerOf(releases)], []);
+}
 
 let scratch = "";
 let cache = "";
@@ -135,7 +145,7 @@ describe("the vendor verb", () => {
       4
     );
 
-    const said = await vendor(releases, TO, [checkout]);
+    const said = await vendor(releases, TO, [checkout], claimsFor(releases));
 
     expect((await json(app)).dependencies).toEqual({ "bmo-ui": `file:vendor/${releaseFile(TO)}` });
     expect(await json(panel)).toMatchObject({ peerDependencies: { "bmo-ui": TO }, devDependencies: { "bmo-ui": `file:./vendor/${releaseFile(TO)}` } });
@@ -167,7 +177,7 @@ describe("the vendor verb", () => {
 
     await host(checkout, ".", { name: "first-app", private: true, dependencies: { "bmo-ui": `file:vendor/${releaseFile(FROM)}` } }, FROM);
     commitAll(checkout);
-    await vendor(releases, TO, [checkout]);
+    await vendor(releases, TO, [checkout], claimsFor(releases));
 
     expect(git(["status", "--porcelain", "--no-renames", "--untracked-files=all"], checkout).trimEnd().split("\n")).toEqual([
       "M  bun.lock",
@@ -187,7 +197,7 @@ describe("the vendor verb", () => {
       `{\n  "name": "first-app",\n  "private": true,\n  "files": ["app", "docs"],\n  "peerDependencies": { "bmo-ui": "${version}" },\n  "dependencies": {\n    "bmo-ui": "file:vendor/${releaseFile(version)}"\n  }\n}\n`;
 
     await Bun.write(app, laidOut(FROM));
-    await vendor(releases, TO, [checkout]);
+    await vendor(releases, TO, [checkout], claimsFor(releases));
 
     expect(await Bun.file(app).text()).toBe(laidOut(TO));
   });
@@ -200,7 +210,7 @@ describe("the vendor verb", () => {
     const app = await host(checkout, ".", { name: "first-app", private: true, dependencies: { "bmo-ui": `file:vendor/${releaseFile(TO)}` } }, TO);
     const before = { manifest: await Bun.file(app).text(), lockfile: await Bun.file(join(checkout, "bun.lock")).text() };
 
-    expect(await vendor(releases, TO, [checkout])).toBe(`${checkout}\n  package.json: already on ${TO}, left as it stands`);
+    expect(await vendor(releases, TO, [checkout], claimsFor(releases))).toBe(`${checkout}\n  package.json: already on ${TO}, left as it stands`);
     expect({ manifest: await Bun.file(app).text(), lockfile: await Bun.file(join(checkout, "bun.lock")).text() }).toEqual(before);
   });
 
@@ -218,9 +228,9 @@ describe("the vendor verb", () => {
     await Bun.write(join(bare, "node_modules", "inner", "package.json"), JSON.stringify({ dependencies: { "bmo-ui": `file:vendor/${releaseFile(FROM)}` } }));
     await rm(join(releases, releaseFile(TO)));
 
-    expect(await refusal(vendor(releases, "1.0.0-rev.9", [checkout]))).toContain("1.0.0-rev.9 has no line in the ledger");
-    expect(await refusal(vendor(releases, TO, [checkout]))).toContain(`${TO} has no packed file under releases/`);
-    expect(await refusal(vendor(releases, FROM, [checkout, bare]))).toBe(`${bare} holds no manifest that vendors a packed file of bmo-ui.`);
+    expect(await refusal(vendor(releases, "1.0.0-rev.9", [checkout], claimsFor(releases)))).toContain("1.0.0-rev.9 has no line in the ledger");
+    expect(await refusal(vendor(releases, TO, [checkout], claimsFor(releases)))).toContain(`${TO} has no packed file under releases/`);
+    expect(await refusal(vendor(releases, FROM, [checkout, bare], claimsFor(releases)))).toBe(`${bare} holds no manifest that vendors a packed file of bmo-ui.`);
     expect(await Bun.file(app).text()).toBe(before);
   });
 
@@ -234,7 +244,22 @@ describe("the vendor verb", () => {
 
     await Bun.write(join(releases, releaseFile(TO)), "other bytes");
 
-    expect(await refusal(vendor(releases, TO, [checkout]))).toContain(`${releaseFile(TO)} does not match the sha256 the ledger names`);
+    expect(await refusal(vendor(releases, TO, [checkout], claimsFor(releases)))).toContain(`${releaseFile(TO)} does not match the sha256 the ledger names`);
+    expect(await Bun.file(app).text()).toBe(before);
+    expect(await Bun.file(join(checkout, "vendor", releaseFile(TO))).exists()).toBe(false);
+  });
+
+  test("refuses a version another branch or checkout holds under other bytes, changing nothing", async () => {
+    scratch = await mkdtemp(join(tmpdir(), "bmo-ui-vendor-"));
+
+    const releases = await releasesOf(FROM, TO);
+    const checkout = await checkoutAt("checkout");
+    const app = await host(checkout, ".", { name: "first-app", private: true, dependencies: { "bmo-ui": `file:vendor/${releaseFile(FROM)}` } }, FROM);
+    const before = await Bun.file(app).text();
+    // A pack of the same name holding other bytes, named in another checkout and not merged yet.
+    const rival: Ledger = { [releaseFile(TO)]: { sha256: "f".repeat(64), bound: TO, why: "a reason" } };
+
+    expect(await refusal(vendor(releases, TO, [checkout], claimsOf([ledgerOf(releases), rival], [])))).toContain(`${releaseFile(TO)} stands for`);
     expect(await Bun.file(app).text()).toBe(before);
     expect(await Bun.file(join(checkout, "vendor", releaseFile(TO))).exists()).toBe(false);
   });
@@ -251,8 +276,8 @@ describe("the vendor verb", () => {
 
     await Bun.write(join(ignoring, ".gitignore"), "*.tgz\n");
 
-    expect(await refusal(vendor(releases, TO, [plain]))).toStartWith(`${plain} is no git work tree`);
-    expect(await refusal(vendor(releases, TO, [ignoring]))).toStartWith(`git ignores vendor/${releaseFile(TO)} in ${ignoring}`);
+    expect(await refusal(vendor(releases, TO, [plain], claimsFor(releases)))).toStartWith(`${plain} is no git work tree`);
+    expect(await refusal(vendor(releases, TO, [ignoring], claimsFor(releases)))).toStartWith(`git ignores vendor/${releaseFile(TO)} in ${ignoring}`);
     expect(await Promise.all(apps.map((app) => Bun.file(app).text()))).toEqual(before);
 
     for (const checkout of [plain, ignoring]) expect(await Bun.file(join(checkout, "vendor", releaseFile(TO))).exists()).toBe(false);

@@ -109,7 +109,10 @@ on any release from that bound up to its own.
   the set's release, packed from the commit its tag names, or a day's nightly packed between releases,
   as `1.1.0-0.nightly.20261124` and `1.1.0-0.nightly.20261124.2` after `1.0.0`. A service and a console
   vendor that file as it stands, checked against the ledger, and never pack the layer from its source;
-  so one version names one set of bytes wherever it runs.
+  so one version names one set of bytes wherever it runs. That holds across the checkouts a set is
+  packed from because a pack's name is chosen over every pack the repository's branch tips and
+  checkouts already carry, and a checkout already holding one is moved off a name two of them claim
+  under different bytes.
 - **The bundle build names the layer.** A bundle is built with the layer's bundle build
   (`docs/boundary.md`, "The bundle build"), which leaves the shared libraries unbundled and writes
   the layer's version into `layer.json` beside the module. The service answers that version as the

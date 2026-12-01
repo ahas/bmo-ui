@@ -100,7 +100,11 @@ testbed declaration, the Korean ledger the quick checks read, `CLAUDE.md`, and t
   while a beta or a release candidate of `X.Y.Z` is, since its first beta cut `release/X.Y`; and to
   `1.0.0`, the set's first release, before any release tag. A tag of major 0 or of another pre-release word,
   an upstream's among them, names no release. A second pack the same
-  day is `1.1.0-0.nightly.20261124.2`, a third `.3`, and so on. The nightly's name stands in its
+  day is `1.1.0-0.nightly.20261124.2`, a third `.3`, and so on, counting every pack of that day the
+  repository carries rather than this checkout's ledger alone: the ledger at the tip of each of its
+  branches and remote-tracking branches, and the `releases/` folder of each of its checkouts as it
+  stands, a pack written there and not yet committed among them. Two checkouts packing the same day
+  never write two packs under one name. The nightly's name stands in its
   packed file alone, in the manifest and the layer's version file packed there, never in the
   committed manifest; semver orders every nightly after the release before it and before every
   alpha, beta, release candidate and stable release of the version it leads to. A pack named in the
@@ -113,10 +117,15 @@ testbed declaration, the Korean ledger the quick checks read, `CLAUDE.md`, and t
   version where the committed tree is the commit its `v<version>` tag names, and under the day's nightly
   otherwise. It refuses a pack that names no bound or no reason, a bound the ledger does
   not name at or before this pack or that is earlier than the last pack's, a nightly that does not
-  stand after the last nightly the ledger names in that order, a working tree with changes and a name
-  that already has a file or a ledger line; it exports the committed tree (`git archive`)
-  into a scratch folder, installs it, writes the pack's version into the manifest there and the
-  version, the bound and the packs from the bound up to this one into the layer's version file there,
+  stand after the last nightly the ledger names in that order, a working tree with changes, and a
+  version the repository already carries a pack under (where the commit is a release's tagged commit
+  that is the release packed once, and where it is a nightly, a name another checkout or branch holds
+  only moves the day's count on). Before naming a pack the verb fetches each remote the repository
+  has, so a pack another machine pushed stands among the names taken, and it refuses where a fetch
+  fails rather than name a pack it cannot see the others of. It exports the committed tree
+  (`git archive`) into a scratch folder, installs it, writes the pack's version into the manifest
+  there and the version, the bound and the packs from the bound up to this one into the layer's
+  version file there,
   packs it once into `releases/` under the pack's name, and adds the file's sha256, its bound and the
   reason to the ledger `releases/sha256.json`, saying all three. A pack's file is never written again.
 - **Every release names its bound:** the oldest release whose bundles still run on it unchanged. A
@@ -151,9 +160,12 @@ testbed declaration, the Korean ledger the quick checks read, `CLAUDE.md`, and t
   with every tracked change. It prints, under each checkout, what it changed in each manifest and
   what it staged, and commits nothing: the job that runs it commits in each repository.
   Before changing anything it refuses a version with no packed file or no ledger line, a file whose
-  bytes do not match the ledger, a checkout path that is not absolute or not a folder, a checkout
-  holding no manifest that vendors the layer, a vendored file lying outside its checkout, a checkout
-  that is no git work tree, and a new packed file git would ignore there, naming each.
+  bytes do not match the ledger, a version whose name another branch or checkout of this repository
+  holds for other bytes, which would change under the host that took them once the two merge, a
+  checkout path that is not absolute or not a folder, a checkout holding no manifest that vendors the
+  layer, a vendored file lying outside its checkout, a checkout that is no git work tree, and a new
+  packed file git would ignore there, naming each. What it reads for that is only what the
+  repository's branch tips and checkouts already carry here, so it asks nothing of a remote.
 - A path dependency on a checkout serves a repository's own work and tests while a change
   waits for a release; the layer it installs names its version marked `+source`, so no console
   takes a bundle built on it.

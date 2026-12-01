@@ -604,8 +604,11 @@ Every token is a custom property stated by the layer's stylesheet on the root un
   a set release; the README states what may change at which release.
 - **One packed file per pack,** under the set's release, an alpha, a beta, a release candidate, a
   stable release or a patch, on the commit its `v<version>` tag names, and under the day's nightly,
-  `X.Y.Z-0.nightly.<YYYYMMDD>` of the version main leads to with `.<n>` from 2 for a later pack of the
-  same day, on any other commit (the README, "Version"). A pack named in the earlier nightly form,
+  `X.Y.Z-0.nightly.<YYYYMMDD>` of the version main leads to with `.<n>` from 2 for each later pack of the
+  same day, on any other commit (the README, "Version"). The day's packs are counted among every pack
+  the repository's branch tips and checkouts carry, not one checkout's ledger alone, and a host is
+  never moved onto a name two of them claim under different bytes, so no two packs ever stand under
+  one name. A pack named in the earlier nightly form,
   `X.Y.Z-nightly.<YYYYMMDD>[.<n>]`, keeps its name and is read as the same day's pack of the present
   form. Each is written by the release verb alone under `releases/`, its sha256
   in the ledger `releases/sha256.json`: a JSON object holding, under each packed file's name, an

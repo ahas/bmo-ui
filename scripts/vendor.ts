@@ -5,16 +5,17 @@ import { parseArgs } from "node:util";
 
 import { applyEdits, modify } from "jsonc-parser";
 
-import { LEDGER, Refused, releaseFile, sha256, versionOf } from "./release";
+import { LEDGER, Refused, bytesRefusal, readClaims, releaseFile, sha256, versionOf } from "./release";
 
 import type { JSONPath } from "jsonc-parser";
 
-import type { Ledger } from "./release";
+import type { Claims, Ledger } from "./release";
 
 // The vendor verb (the README, "Version"): it moves every host manifest under the checkouts it is
 // handed onto one release and stages what it wrote in each checkout's git index. The checkouts are the
 // caller's; the verb knows no host and finds the manifests by reading them. Everything it refuses, it
-// refuses before changing a file.
+// refuses before changing a file, and among what it refuses is a pack whose name the layer's own
+// repository holds for other bytes, which would change under a host that took them once it merged.
 
 const PACKAGE = "bmo-ui";
 const FILE_SPEC = "file:";
@@ -81,8 +82,11 @@ export function vendorAsked(args: string[]): { version: string; checkouts: strin
   return { version, checkouts };
 }
 
-/** The release a version names under `releases/`, or a refusal where it has no file, no ledger line or other bytes. */
-export async function releaseOf(releases: string, version: string): Promise<Release> {
+/**
+ * The release a version names under `releases/`, or a refusal where it has no file, no ledger line or other
+ * bytes, or where `claims` holds the same name under bytes other than this pack's.
+ */
+export async function releaseOf(releases: string, version: string, claims: Claims): Promise<Release> {
   const file = releaseFile(version);
   const path = join(releases, file);
   const ledger = (await Bun.file(join(releases, LEDGER)).json()) as Ledger;
@@ -94,6 +98,10 @@ export async function releaseOf(releases: string, version: string): Promise<Rele
   if (sha256(await Bun.file(path).bytes()) !== entry.sha256) {
     throw new Refused(`${file} does not match the sha256 the ledger names for it; it is no file the release verb wrote.`);
   }
+
+  const refused = bytesRefusal(claims, file, entry.sha256);
+
+  if (refused !== null) throw new Refused(refused);
 
   return { version, file, path, sha256: entry.sha256 };
 }
@@ -337,11 +345,12 @@ async function vendorCheckout(checkout: string, hosts: HostManifest[], release: 
 
 /**
  * Puts a release into every manifest under the checkouts that vendors the layer, stages what it wrote in each
- * checkout's git index, and says what it changed and staged. It refuses a version that is not released, a checkout
- * holding no such manifest and one whose git would leave the new file out before it changes anything, and commits nothing.
+ * checkout's git index, and says what it changed and staged. It refuses a version that is not released, one whose
+ * name the layer's repository holds for other bytes, a checkout holding no such manifest and one whose git would
+ * leave the new file out before it changes anything, and commits nothing.
  */
-export async function vendor(releases: string, version: string, checkouts: string[]): Promise<string> {
-  const release = await releaseOf(releases, version);
+export async function vendor(releases: string, version: string, checkouts: string[], claims: Claims): Promise<string> {
+  const release = await releaseOf(releases, version, claims);
   const planned = await Promise.all(checkouts.map(async (checkout) => ({ checkout: resolve(checkout), hosts: await hostManifests(resolve(checkout)) })));
   const said: string[] = [];
 
@@ -358,7 +367,9 @@ if (import.meta.main) {
 
     if (typeof asked === "string") throw new Refused(asked);
 
-    process.stdout.write(`${await vendor(join(new URL("../", import.meta.url).pathname, "releases"), asked.version, asked.checkouts)}\n`);
+    const root = new URL("../", import.meta.url).pathname;
+
+    process.stdout.write(`${await vendor(join(root, "releases"), asked.version, asked.checkouts, await readClaims(root))}\n`);
   } catch (fault) {
     if (!(fault instanceof Refused)) throw fault;
 

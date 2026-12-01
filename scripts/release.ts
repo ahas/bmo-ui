@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 import { createHash } from "node:crypto";
-import { copyFile, mkdir, mkdtemp, rm } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
@@ -12,7 +12,8 @@ import { compare, parse } from "semver";
 // file's sha256 to the ledger beside it with the pack's bound: the oldest pack whose bundles still run
 // on it unchanged (`docs/console-bundles.md`, "The layer a bundle is built on"). The pack's version is
 // the set's release where the committed tree is that release's tagged commit, else the day's nightly, read off the
-// tags alone.
+// tags alone, stepping over every name the repository's branches and other checkouts already carry so
+// that no two packs ever stand under one name.
 // It is handed the bound and the reason for it, and writes the bound and the packs from it up to this
 // one into the layer's version file it packs, which the shared module answers a console from.
 
@@ -145,13 +146,14 @@ export function packOrder(left: string, right: string): number {
 /**
  * The version the committed tree packs under, from `declared`, the set's last release the tree reaches: that
  * release where the tree is its commit, tagged `v<version>`, else the day's nightly, with `.<n>` from 2 for each
- * later pack of the same day in either nightly form.
+ * later pack of the same day in either nightly form. `claimed` names every version a pack already holds, from
+ * every checkout and branch of the repository and not this one's ledger alone, each read in either nightly form.
  */
-export function packVersion(declared: string, tags: string[], day: string, ledger: Ledger): string {
+export function packVersion(declared: string, tags: string[], day: string, claimed: Iterable<string>): string {
   if (tags.includes(`v${declared}`)) return declared;
 
   const first = nightly(declared, day);
-  const packed = new Set(released(ledger).map(presentForm));
+  const packed = new Set([...claimed].map(presentForm));
   let version = first;
 
   for (let n = 2; packed.has(version); n += 1) version = `${first}.${n}`;
@@ -202,6 +204,55 @@ export function versionOf(file: string): string | null {
 /** The versions the ledger names, in the order they were released. */
 export function released(ledger: Ledger): string[] {
   return Object.keys(ledger).flatMap((file) => versionOf(file) ?? []);
+}
+
+/** What the layer's packs hold claimed: which names no pack may take again, and which bytes each name stands for. */
+export interface Claims {
+  /** Each claimed pack's version, read in the present nightly form, so a day's packs count in one series. */
+  names: Set<string>;
+  /** The sha256 each claimed packed file stands for in every ledger naming it; a name two packs claim holds both. */
+  bytes: Map<string, Set<string>>;
+}
+
+/** The claims of `ledgers`, the ledger of each checkout and branch of one repository, beside `files`, the packed file names standing in each checkout's `releases/`. */
+export function claimsOf(ledgers: Iterable<Ledger>, files: Iterable<string>): Claims {
+  const names = new Set<string>();
+  const bytes = new Map<string, Set<string>>();
+
+  for (const ledger of ledgers) {
+    for (const [file, held] of Object.entries(ledger)) {
+      const version = versionOf(file);
+
+      if (version === null) continue;
+
+      names.add(presentForm(version));
+
+      const claimed = bytes.get(file) ?? new Set<string>();
+
+      claimed.add(held.sha256);
+      bytes.set(file, claimed);
+    }
+  }
+
+  for (const file of files) {
+    const version = versionOf(file);
+
+    if (version !== null) names.add(presentForm(version));
+  }
+
+  return { names, bytes };
+}
+
+/**
+ * Why a pack may not be handed to a host: its name stands for more bytes than `packed`, the bytes of the file
+ * under it here, so the name would change its contents under that host once the two packs merge.
+ */
+export function bytesRefusal(claims: Claims, file: string, packed: string): string | null {
+  const claimed = claims.bytes.get(file);
+
+  if (claimed === undefined || (claimed.size === 1 && claimed.has(packed))) return null;
+
+  return `${file} stands for ${[...claimed].map((one) => one.slice(0, 8)).join(" and ")} among this repository's branches and checkouts, where the pack here holds ${packed.slice(0, 8)}: one name must name one set of bytes for every host that takes it, so pack under a name none of them holds, or merge the branch holding this one first.`;
 }
 
 /**
@@ -270,6 +321,127 @@ function runShown(command: string[], cwd: string): void {
   if (!done.success) throw new Refused(`\`${command.join(" ")}\` failed in ${cwd}`);
 }
 
+const NEWLINE = 0x0a;
+
+/** Each remote of the repository, whose branches carry the packs named on other machines. */
+function remotesOf(root: string): string[] {
+  return run(["git", "remote"], root)
+    .split("\n")
+    .map((one) => one.trim())
+    .filter((one) => one !== "");
+}
+
+/**
+ * Brings each remote's branches among the objects this repository holds, so a pack named on another
+ * machine stands among the names taken before any pack is named here. A remote-tracking branch the
+ * remote has dropped keeps its claim: a pack a host took stays claimed whatever became of its branch.
+ */
+export function fetchRemotes(root: string): void {
+  for (const remote of remotesOf(root)) {
+    // Nothing to prompt on: a remote that would ask for a credential is refused at once, not waited on.
+    const done = Bun.spawnSync(["git", "fetch", "--quiet", remote], {
+      cwd: root,
+      stdin: "ignore",
+      stdout: "ignore",
+      stderr: "pipe",
+      env: { ...process.env, GIT_TERMINAL_PROMPT: "0", GIT_SSH_COMMAND: "ssh -o BatchMode=yes" }
+    });
+
+    if (!done.success) {
+      throw new Refused(
+        `\`git fetch ${remote}\` failed: ${done.stderr.toString().trim()}\nA pack's name avoids every pack this repository's remotes carry, so the verb names none without reading them.`
+      );
+    }
+  }
+}
+
+/** Each checkout of the repository: this one and every worktree of it, each holding its own `releases/` folder. */
+function checkoutsOf(root: string): string[] {
+  return run(["git", "worktree", "list", "--porcelain"], root)
+    .split("\n")
+    .filter((line) => line.startsWith("worktree "))
+    .map((line) => line.slice("worktree ".length));
+}
+
+/** Each blob `git cat-file --batch` answered, in the order its names were asked; a name holding nothing answers nothing. */
+function blobsOf(answer: Uint8Array): string[] {
+  const decoded = new TextDecoder();
+  const found: string[] = [];
+  let at = 0;
+
+  while (at < answer.length) {
+    const end = answer.indexOf(NEWLINE, at);
+
+    if (end < 0) break;
+
+    const header = decoded.decode(answer.subarray(at, end)).split(" ");
+
+    at = end + 1;
+
+    if (header[1] !== "blob") continue;
+
+    const size = Number(header[2]);
+
+    found.push(decoded.decode(answer.subarray(at, at + size)));
+    at += size + 1;
+  }
+
+  return found;
+}
+
+/** The ledger text at the tip of every ref the repository holds, each branch of another machine's among them. */
+function tipLedgers(root: string): string[] {
+  const tips = run(["git", "for-each-ref", "--format=%(objectname)"], root)
+    .split("\n")
+    .map((one) => one.trim())
+    .filter((one) => one !== "");
+
+  if (tips.length === 0) return [];
+
+  const answer = Bun.spawnSync(["git", "cat-file", "--batch"], {
+    cwd: root,
+    stdin: new TextEncoder().encode(`${tips.map((tip) => `${tip}:releases/${LEDGER}`).join("\n")}\n`),
+    stdout: "pipe",
+    stderr: "pipe"
+  });
+
+  if (!answer.success) throw new Refused(`\`git cat-file --batch\` failed in ${root}:\n${answer.stderr.toString()}`);
+
+  return blobsOf(answer.stdout);
+}
+
+/** A ledger's JSON, or nothing where a file holds no ledger. */
+function ledgersIn(text: string): Ledger[] {
+  try {
+    const read = JSON.parse(text) as unknown;
+
+    return typeof read === "object" && read !== null && !Array.isArray(read) ? [read as Ledger] : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Every name and byte this repository's packs already claim: each named in the ledger at the tip of one
+ * of its refs, and each standing packed in one of its checkouts, where a checkout has written a pack no
+ * branch holds yet.
+ */
+export async function readClaims(root: string): Promise<Claims> {
+  const standing = await Promise.all(
+    checkoutsOf(root).map(async (checkout) => {
+      const releases = join(checkout, "releases");
+
+      return {
+        ledger: await Bun.file(join(releases, LEDGER)).text().catch(() => ""),
+        files: (await readdir(releases).catch(() => [] as string[])).filter((name) => PACKED.test(name))
+      };
+    })
+  );
+  const ledgers = [...tipLedgers(root), ...standing.map((checkout) => checkout.ledger)].filter((text) => text !== "").flatMap(ledgersIn);
+
+  return claimsOf(ledgers, standing.flatMap((checkout) => checkout.files));
+}
+
 async function release(root: string, args: string[]): Promise<string> {
   const releases = join(root, "releases");
   const asked = boundAsked(args);
@@ -279,6 +451,8 @@ async function release(root: string, args: string[]): Promise<string> {
   if (run(["git", "status", "--porcelain", "--untracked-files=normal"], root).trim() !== "") {
     throw new Refused("The working tree has changes: commit or set them aside first, so the release is the committed tree.");
   }
+
+  fetchRemotes(root);
 
   const scratch = await mkdtemp(join(tmpdir(), "bmo-ui-release-"));
 
@@ -299,11 +473,12 @@ async function release(root: string, args: string[]): Promise<string> {
     const ledgerPath = join(releases, LEDGER);
     const ledger = (await Bun.file(ledgerPath).json()) as Ledger;
     const tags = run(["git", "tag", "--points-at", "HEAD"], root).split("\n").map((tag) => tag.trim());
-    const version = packVersion(declared, tags, platformDay(new Date()), ledger);
+    const claims = await readClaims(root);
+    const version = packVersion(declared, tags, platformDay(new Date()), claims.names);
     const file = releaseFile(version);
 
-    if (file in ledger || (await Bun.file(join(releases, file)).exists())) {
-      throw new Refused(`${version} has a packed file already; a release is packed once.`);
+    if (claims.names.has(version)) {
+      throw new Refused(`${version} has a pack already among this repository's branches and checkouts; a release is packed once.`);
     }
 
     const behind = nightlyRefusal(ledger, version);
