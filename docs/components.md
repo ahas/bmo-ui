@@ -62,7 +62,8 @@ default; a screen supplies what it holds and what a press means there. Every exp
   move, from where to where in the items it was handed, for its host to save. It is a `MovingList` too, so an item
   that comes, goes or changes place for any other reason moves as a moving list's item does.
 - **The handle.** It stands compact: a 16px mark in a 24px box, the least a finger presses, so a row keeps the
-  density it has without one. Its name says which item it carries, and its tooltip says that name. A list draws
+  density it has without one. Its name says which item it carries, and its tooltip says that name. It takes a
+  ground on hover and a deeper one from the moment it is pressed until its item is set down. A list draws
   it at each item's left by itself; a host whose rows lay the handle out their own way (a column of its own, the
   top line of a tall row) draws the item whole and stands the list's `SortableHandle` where it wants it. The same
   handle with no item to carry stands as the empty room one would take, so the words of a row that never moves,

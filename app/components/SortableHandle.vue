@@ -7,8 +7,8 @@
   <button
     v-if="carries"
     type="button"
-    class="flex size-6 shrink-0 touch-none items-center justify-center rounded-md text-muted select-none hover:text-highlighted focus-inset"
-    :class="carried === 'pointer' ? 'cursor-grabbing text-highlighted' : 'cursor-grab'"
+    class="flex size-6 shrink-0 touch-none items-center justify-center rounded-md text-muted select-none hover:bg-elevated hover:text-highlighted focus-inset"
+    :class="carried === 'pointer' || pressed ? 'cursor-grabbing bg-accented text-highlighted' : 'cursor-grab'"
     :aria-label="$t('common.aria.move_named', { name: label })"
     :aria-pressed="carried === 'keys'"
     :data-tooltip="carried === null ? $t('common.aria.move_named', { name: label }) : undefined"
@@ -38,4 +38,5 @@ const list = inject(SORTABLE_HANDLE, null);
 const carries = computed(() => list !== null && props.index !== undefined && list.movable(props.index));
 const label = computed(() => (list !== null && props.index !== undefined ? list.label(props.index) : ""));
 const carried = computed(() => (list !== null && props.index !== undefined ? list.carried(props.index) : null));
+const pressed = computed(() => list !== null && props.index !== undefined && list.pressed(props.index));
 </script>

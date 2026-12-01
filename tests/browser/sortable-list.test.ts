@@ -161,9 +161,20 @@ describe("the sortable list, worked by hand", () => {
     await page.waitForFunction(() => document.querySelector("[data-sortable-carried]") === null);
     expect(await order(page)).toEqual(before);
 
-    // A press let go where it went down carries nothing.
+    // A press let go where it went down carries nothing, and the handle shows it is held down until it lets go.
+    const ground = async (): Promise<string> => await page.$$eval(HANDLE, (handles) => getComputedStyle(handles[1]!).backgroundColor);
+
+    await page.mouse.move(0, 0);
+    const resting = await ground();
+
     await page.mouse.move(start.x, start.y);
+    const hovered = await ground();
+
     await page.mouse.down();
+    const pressed = await ground();
+
+    expect(hovered).not.toBe(resting);
+    expect(pressed).not.toBe(resting);
     await page.mouse.up();
     expect(await page.locator(CARRIED).count()).toBe(0);
     expect(await order(page)).toEqual(before);

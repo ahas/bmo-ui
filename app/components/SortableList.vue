@@ -120,6 +120,8 @@ const reach: SortableReach = {
 
 // A press on a handle not yet carrying anything: where it went down and on which handle.
 let pending: { index: number; x: number; y: number; pointer: number; touch: boolean; handle: Element } | null = null;
+// The place whose handle that press holds down, which the handle shows as pressed until it carries or lets go.
+const pressing = ref<number | null>(null);
 // The pointer's height while it carries, the box that scrolls the list and where that box stood at the lift.
 let pointerY = 0;
 let scroller: HTMLElement | null = null;
@@ -194,6 +196,7 @@ function press(index: number, event: PointerEvent): void {
     touch: event.pointerType === "touch",
     handle: event.currentTarget as Element
   };
+  pressing.value = index;
   listen();
 }
 
@@ -222,6 +225,7 @@ function lift(index: number, y: number, by: Carry["by"]): void {
   if (own === undefined) return;
 
   pending = null;
+  pressing.value = null;
   scroller = scrollerOf(list());
   scrolledFrom = scroller.scrollTop;
   pointerY = y;
@@ -349,6 +353,7 @@ function listen(): void {
 
 function stopListening(): void {
   pending = null;
+  pressing.value = null;
   cancelAnimationFrame(frame);
   window.removeEventListener("pointermove", moved);
   window.removeEventListener("pointerup", released);
@@ -467,6 +472,7 @@ provide(SORTABLE_HANDLE, {
   movable: (index) => reach.movable(index),
   label: labelOf,
   carried: (index) => (carry.value !== null && carry.value.from === index ? carry.value.by : null),
+  pressed: (index) => pressing.value === index,
   press,
   key,
   blur

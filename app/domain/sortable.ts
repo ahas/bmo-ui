@@ -123,6 +123,8 @@ export interface SortableHandleContext {
   label: (index: number) => string;
   // Whether the item at a place is the one carried now, and by the keys.
   carried: (index: number) => "pointer" | "keys" | null;
+  // Whether the handle at a place is held down by a pointer that has not yet carried anything.
+  pressed: (index: number) => boolean;
   press: (index: number, event: PointerEvent) => void;
   key: (index: number, event: KeyboardEvent) => void;
   blur: (index: number) => void;
