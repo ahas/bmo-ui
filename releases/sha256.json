@@ -458,5 +458,10 @@
     "sha256": "1b3aefd413762fcb900bd15916596faefb4cc3a58a9e63f8a878548c40c7a969",
     "bound": "0.1.0-rev.23",
     "why": "It carries the day's packs and lifts a sortable list's item in place with the others sliding, adds SortableHandle, the sortable module and the list's fixed items, groups and placed handle; a bundle built on an earlier pack reads the same list props and move, so the bound stays."
+  },
+  "bmo-ui-1.1.0-0.nightly.20261201.4.tgz": {
+    "sha256": "7a0cafbdc1813524600dcb284753178607d81c09f7b3a0b1ee84a1a05a42a57b",
+    "bound": "0.1.0-rev.23",
+    "why": "It carries the day's packs and has the long press take a scroll that moves nothing for no scroll, so a held finger lifts a row in a scrolled dialog; it only adds, so the bound stays."
   }
 }
