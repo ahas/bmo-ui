@@ -448,5 +448,10 @@
     "sha256": "af205aee79473ba77799c5e9638384fcbf070a16feafaee81065cfe045fb36f0",
     "bound": "0.1.0-rev.23",
     "why": "A page read into a moving list, first or next, stands where it lands with no fade, and a page read in place of what it held unfolds; the stagger token and the first page's fade class go, which a bundle built on an earlier pack only loses as a fade, so the bound stays."
+  },
+  "bmo-ui-1.1.0-0.nightly.20261201.2.tgz": {
+    "sha256": "773862b66354362e10a77eb912fc4cda6d6b0af1dccdb27a63fcc9f15b671470",
+    "bound": "0.1.0-rev.23",
+    "why": "It carries the day's first pack and adds EmptyState, the one centred line an empty place says, drawn by the layer's own two empty notices too; nothing a bundle built on an earlier pack read changed."
   }
 }
