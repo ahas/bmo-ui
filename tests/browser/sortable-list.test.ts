@@ -10,12 +10,12 @@ import { BROWSER_HOOK_MS, centreOf, openTouch, touchReady } from "./touch";
 import type { Browser, Page } from "playwright-core";
 
 // The sortable list drawn by a real browser (`docs/components.md`, "Sortable lists"), worked as a hand works it.
-// A mouse carrying an item by its handle lifts a floating copy that follows the pointer while its own place stays
-// an empty gap, and the items it passes slide by the item's height to make room; let go over the list, the move is
-// answered and the order changes, while Escape or a drop outside the list leaves it as it was. A press that never
-// travels moves nothing. The keyboard picks up, moves a place at a time and sets down. At a phone's width a
-// finger's long press on the handle carries the item, and a finger swiping over the list without holding scrolls
-// it and moves nothing. Skipped where the browser build is not on the machine.
+// A mouse carrying an item by its handle lifts it where it stands to follow the pointer while its own place stays
+// an empty gap, and the items it passes slide by the item's height to make room; let go over the list, it settles,
+// the move is answered and the order changes with nothing sliding a second time, while Escape or a drop outside the
+// list leaves it as it was. A press that never travels moves nothing. The keyboard picks up, moves a place at a time
+// and sets down, the handle keeping the focus. At a phone's width a finger's long press on the handle carries the
+// item, and a finger swiping over the list without holding scrolls it and moves nothing. Skipped where the browser build is not on the machine.
 
 const ready = touchReady();
 const ROOT = new URL("../../", import.meta.url).pathname;
@@ -25,7 +25,7 @@ const PAGE = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewp
 
 const HANDLE = "[data-sortable-handle]";
 const ITEM = "[data-sortable-item]";
-const FLOATING = "[data-sortable-floating]";
+const CARRIED = "[data-sortable-carried]";
 const DESK = { width: 1280, height: 800 };
 
 let out = "";
@@ -100,9 +100,9 @@ async function shiftOf(page: Page, index: number): Promise<number> {
   return await page.$$eval(
     ITEM,
     (items, at) => {
-      const matrix = new DOMMatrixReadOnly(getComputedStyle(items[at as number]!).transform);
+      const [, y] = getComputedStyle(items[at as number]!).translate.split(" ");
 
-      return Math.round(matrix.m42);
+      return Math.round(Number.parseFloat(y ?? "0"));
     },
     index
   );
@@ -117,21 +117,24 @@ describe("the sortable list, worked by hand", () => {
     await page.mouse.down();
     // Past two items' middles, in steps, the way a hand drags.
     await page.mouse.move(start.x, start.y + start.height * 2.2, { steps: 12 });
-    await page.waitForTimeout(250);
 
-    expect(await page.locator(FLOATING).count()).toBe(1);
-    // The floating copy follows the pointer, and its own place stays an empty gap.
-    const floatTop = await page.$eval(FLOATING, (box) => box.getBoundingClientRect().top);
+    // The carried item follows the pointer where it stands, and the two items it passed slide up by its height
+    // while the one after them stays.
+    const height = Math.round(start.height);
 
-    expect(Math.abs(floatTop - (start.y + start.height * 2.2 - start.height / 2))).toBeLessThan(start.height / 2);
-    expect(await page.$eval(ITEM, (item) => getComputedStyle(item).opacity)).toBe("0");
-    // The two items passed slid up by the lifted item's height; the one after them stands where it was.
-    expect(await shiftOf(page, 1)).toBe(-Math.round(start.height));
-    expect(await shiftOf(page, 2)).toBe(-Math.round(start.height));
+    await page.waitForFunction((h) => {
+      const shifts = [...document.querySelectorAll("[data-sortable-item]")].map((item) => getComputedStyle(item).translate);
+
+      return shifts[1] === `0px -${h}px` && shifts[2] === `0px -${h}px` && document.getAnimations().filter((one) => "transitionProperty" in one && /translate|transform/.test(String(one.transitionProperty))).length === 0;
+    }, height);
+    expect(await page.locator(CARRIED).count()).toBe(1);
+    expect(Math.abs((await shiftOf(page, 0)) - start.height * 2.2)).toBeLessThan(2);
     expect(await shiftOf(page, 3)).toBe(0);
 
     await page.mouse.up();
-    await page.waitForFunction(() => document.querySelector("[data-sortable-floating]") === null);
+    await page.waitForFunction(() => document.querySelector("[data-sortable-carried]") === null);
+    // The new order stands where the carry left every item: nothing slides once more.
+    expect(await page.evaluate(() => document.getAnimations().filter((one) => "transitionProperty" in one && /translate|transform/.test(String(one.transitionProperty))).length)).toBe(0);
 
     expect((await order(page)).slice(0, 4)).toEqual(["Birch", "Cedar", "Alder", "Dogwood"]);
     expect(await page.evaluate(() => (window as unknown as { sortable: { moves: { value: unknown } } }).sortable.moves.value)).toEqual([[0, 2]]);
@@ -148,21 +151,21 @@ describe("the sortable list, worked by hand", () => {
     await page.mouse.move(start.x, start.y + start.height * 2, { steps: 10 });
     await page.keyboard.press("Escape");
     await page.mouse.up();
-    await page.waitForFunction(() => document.querySelector("[data-sortable-floating]") === null);
+    await page.waitForFunction(() => document.querySelector("[data-sortable-carried]") === null);
     expect(await order(page)).toEqual(before);
 
     await page.mouse.move(start.x, start.y);
     await page.mouse.down();
     await page.mouse.move(start.x + 900, start.y + 40, { steps: 10 });
     await page.mouse.up();
-    await page.waitForFunction(() => document.querySelector("[data-sortable-floating]") === null);
+    await page.waitForFunction(() => document.querySelector("[data-sortable-carried]") === null);
     expect(await order(page)).toEqual(before);
 
     // A press let go where it went down carries nothing.
     await page.mouse.move(start.x, start.y);
     await page.mouse.down();
     await page.mouse.up();
-    expect(await page.locator(FLOATING).count()).toBe(0);
+    expect(await page.locator(CARRIED).count()).toBe(0);
     expect(await order(page)).toEqual(before);
     await page.context().close();
   });
@@ -175,9 +178,7 @@ describe("the sortable list, worked by hand", () => {
     await page.mouse.move(start.x, start.y);
     await page.mouse.down();
     await page.mouse.move(start.x, bottom - 8, { steps: 12 });
-    await page.waitForTimeout(600);
-
-    expect(await page.$eval("[data-scroller]", (box) => box.scrollTop)).toBeGreaterThan(0);
+    await page.waitForFunction(() => document.querySelector("[data-scroller]")!.scrollTop > 0);
     await page.mouse.up();
     await page.context().close();
   });
@@ -193,12 +194,15 @@ describe("the sortable list, worked by hand", () => {
     expect(await page.textContent("[role=status]")).toContain("Alder, place 3 of 12");
     await page.keyboard.press("Space");
     expect((await order(page)).slice(0, 3)).toEqual(["Birch", "Cedar", "Alder"]);
+    // The handle that carried it keeps the focus where it landed, so the keys go on answering from there.
+    await page.waitForFunction(() => document.activeElement?.closest("[data-sortable-item]")?.textContent?.includes("Alder") === true);
 
     // Escape puts a carried item back.
     await page.focus(HANDLE);
     await page.keyboard.press("Enter");
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("Escape");
+    await page.waitForFunction(() => document.querySelector("[data-sortable-carried]") === null);
     expect((await order(page)).slice(0, 3)).toEqual(["Birch", "Cedar", "Alder"]);
     await page.context().close();
   });
@@ -212,15 +216,15 @@ describe("the sortable list, worked by hand", () => {
       const at = await centreOf(session.page, HANDLE);
       const height = (await handleAt(session.page, 0)).height;
 
-      await session.swipe(at, { x: at.x, y: at.y + height * 2.2 }, { holdMs: 450, steps: 14, restMs: 250 });
-      await session.page.waitForFunction(() => document.querySelector("[data-sortable-floating]") === null);
+      await session.swipe(at, { x: at.x, y: at.y + height * 2.2 }, { holdMs: 650, steps: 14, restMs: 250 });
+      await session.page.waitForFunction(() => document.querySelector("[data-sortable-carried]") === null);
       expect((await order(session.page)).slice(0, 3)).toEqual(["Birch", "Cedar", "Alder"]);
 
       // A swipe that sets off at once is the finger scrolling, and moves nothing.
       const before = await order(session.page);
 
       await session.swipe(at, { x: at.x, y: at.y + height * 2.2 }, { steps: 14 });
-      await session.page.waitForTimeout(300);
+      expect(await session.page.locator(CARRIED).count()).toBe(0);
       expect(await order(session.page)).toEqual(before);
     } finally {
       await session.close();

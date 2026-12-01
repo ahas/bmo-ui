@@ -1218,6 +1218,13 @@
   transition: transform var(--bmo-motion-unfold) var(--bmo-ease-move);
 }
 
+/* A sortable list's carry (see SortableList): the items making room slide by the translate property, which
+   leaves an item's transform to the moving list's own slides, and the carried item lands the same way. It is one
+   movement along the list's axis, so it shares the moving list's length and easing. */
+.bmo-list-sort {
+  transition: translate var(--bmo-motion-unfold) var(--bmo-ease-move);
+}
+
 .bmo-list-enter-active,
 .bmo-list-leave-active {
   overflow: clip;

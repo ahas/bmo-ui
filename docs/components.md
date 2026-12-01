@@ -58,23 +58,44 @@ default; a screen supplies what it holds and what a press means there. Every exp
 ## Sortable lists
 
 - **A list a person puts in order is a `SortableList`,** each item keyed by its own lasting id and carried by the
-  drag handle at its left; the list says nothing of what an order means and only answers each move, from where
-  to where, for its host to save.
+  drag handle at its left (`SortableHandle`); the list says nothing of what an order means and only answers each
+  move, from where to where in the items it was handed, for its host to save. It is a `MovingList` too, so an item
+  that comes, goes or changes place for any other reason moves as a moving list's item does.
+- **The handle.** It stands compact: a 16px mark in a 24px box, the least a finger presses, so a row keeps the
+  density it has without one. Its name says which item it carries, and its tooltip says that name. A list draws
+  it at each item's left by itself; a host whose rows lay the handle out their own way (a column of its own, the
+  top line of a tall row) draws the item whole and stands the list's `SortableHandle` where it wants it. The same
+  handle with no item to carry stands as the empty room one would take, so the words of a row that never moves,
+  inside the list or under it, start on the same line as the others.
+- **What moves and among what.** By default every item moves among all the others. A host may say an item never
+  moves: it stands no handle, only its room, it is never a landing place and it never slides. A host may also put
+  the items in groups: an item lands only among its own group. The items that move stand together, each group
+  in one run; an item that never moves stands before or after them, never between two that move.
 - **Picking an item up.** A mouse or a pen picks it up once a press on its handle has travelled a few pixels, so a
-  press let go where it went down moves nothing; a finger picks it up by a long press on the handle, so a finger
-  passing over the list still scrolls it. The item lifts — a shadow under it, a touch larger — and follows the
-  pointer, its own place left behind as an empty gap of its height.
+  press let go where it went down moves nothing. A finger picks it up by the interface's one long press on the
+  handle (`useLongPress`): a finger that slides away or lifts before the hold fires moves nothing. The item lifts
+  where it stands, a shadow under it and nothing scaled, and follows the pointer; its own place is left an empty
+  gap of its height.
 - **The others make room.** While the pointer travels, the items it passes slide all at once, the same length,
-  each as far as the lifted item is tall, so the gap stands where the item would land; nothing jumps.
-- **Letting go.** Let go over the list, the item settles into the gap and the move is answered. Let go outside
-  the list, or Escape pressed while it is carried, and it flies back to its own place and nothing is answered.
+  each as far as the lifted item and the space after it, so the gap stands where the item would land; nothing
+  jumps. Where it would land is read from the boxes as they stood when it lifted and how far the list has scrolled
+  since, so a row whose size the browser settles late is never measured twice.
+- **Letting go.** Let go over the list, the item settles into the gap, the list stands in its new order at once
+  and the move is answered. Let go outside the list, or Escape pressed while it is carried, and it flies back to
+  its own place and nothing is answered; that Escape closes nothing around the list. A move whose answer is a
+  promise keeps the new order standing until the promise settles: by then the host's items stand in that order,
+  or, where the host refused it, they still stand in the old one and the item slides back.
 - **Reaching the edge.** Carried to the top or bottom edge of the box that scrolls the list, the list scrolls with
   it, faster the nearer the edge.
 - **The keyboard.** With its handle focused, Space or Enter picks an item up, the up and down arrows move it a
   place at a time with the others sliding as they do for the pointer, Space or Enter sets it down and Escape puts
-  it back; each step is said to a reader of the screen.
-- **Still motion.** Where the person asks for less motion, nothing slides or flies: the items stand in their new
-  places at once.
+  it back; the handle keeps the focus where the item lands, and each step is said to a reader of the screen.
+  Taking the focus away puts it back too.
+- **One movement.** The slides and the landing take the layer's unfold length and move easing, and a list that
+  moves its items as a moving list takes the landing over from where the carry left it, so nothing slides twice.
+  Where the person asks for less motion, nothing slides or flies: the items stand in their new places at once.
+- **The host knows a carry is under way** from the list's carry event, so it can hold back a re-read that would
+  put the rows back under the hand.
 
 ## Avatar groups
 
