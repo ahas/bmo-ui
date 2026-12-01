@@ -25,6 +25,21 @@ export const HOLD_SLOP_PX = 10;
 // return.
 const GLIDE_MS = 100;
 
+// How far what scrolls has to move for a scroll the browser reports to be one: a box settling onto the screen's own
+// pixels reports a scroll that moves it by a fraction of one, which no eye sees and no finger caused.
+export const SCROLL_STILL_PX = 0.5;
+
+export interface ScrollPlace {
+  top: number;
+  left: number;
+}
+
+// Whether a scroll the browser reported moved what it scrolls, from where it was last seen; one never seen before
+// is taken as moving.
+export function scrollMoved(was: ScrollPlace | undefined, now: ScrollPlace): boolean {
+  return was === undefined || Math.abs(now.top - was.top) >= SCROLL_STILL_PX || Math.abs(now.left - was.left) >= SCROLL_STILL_PX;
+}
+
 export interface TouchPoint {
   x: number;
   y: number;
@@ -55,6 +70,8 @@ export function useLongPress(spec: LongPress): void {
   let press: { target: Element; x: number; y: number; timer: ReturnType<typeof setTimeout> } | null = null;
   // What last scrolled anywhere on the page, and when.
   let scrolled: { scroller: EventTarget; at: number } | null = null;
+  // Where each box that scrolled was last seen, so a report that moved nothing is told from a scroll.
+  const seen = new WeakMap<Element, ScrollPlace>();
 
   function cancel(): void {
     if (press !== null) {
@@ -115,6 +132,17 @@ export function useLongPress(spec: LongPress): void {
   function onScroll(event: Event): void {
     if (event.target === null) {
       return;
+    }
+
+    const box = event.target === document ? document.scrollingElement : event.target;
+
+    if (box instanceof Element) {
+      const now = { top: box.scrollTop, left: box.scrollLeft };
+      const moved = scrollMoved(seen.get(box), now);
+
+      seen.set(box, now);
+
+      if (!moved) return;
     }
 
     scrolled = { scroller: event.target, at: Date.now() };

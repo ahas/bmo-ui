@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { pressTravelled, stillGliding } from "~/domain/longpress";
+import { pressTravelled, scrollMoved, stillGliding } from "~/domain/longpress";
 
 describe("a press that has to last half a second", () => {
   test("survives a fingertip's own slide, and is lost to a finger that moves past a phone's touch distance", () => {
@@ -24,5 +24,17 @@ describe("a finger that lands on something still moving", () => {
     expect(stillGliding(landed - 80, landed)).toBe(true);
     // A hand that lifted off its own scroll and came down again to hold.
     expect(stillGliding(landed - 200, landed)).toBe(false);
+  });
+});
+
+describe("a scroll the browser reports", () => {
+  test("is one where what scrolls moved, and none where it settled by a fraction of a pixel", () => {
+    const was = { top: 535, left: 0 };
+
+    expect(scrollMoved(undefined, was)).toBe(true);
+    expect(scrollMoved(was, { top: 535, left: 0 })).toBe(false);
+    expect(scrollMoved(was, { top: 535.3, left: 0 })).toBe(false);
+    expect(scrollMoved(was, { top: 536, left: 0 })).toBe(true);
+    expect(scrollMoved(was, { top: 535, left: 2 })).toBe(true);
   });
 });
