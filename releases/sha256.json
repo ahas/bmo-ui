@@ -473,5 +473,10 @@
     "sha256": "d34496da40c0a4e6f8edb17ca89db4de644bb70e6683499762e43cd6e526d978",
     "bound": "0.1.0-rev.23",
     "why": "It carries the day's packs and grounds a sortable list's handle on hover and press; nothing a bundle reads changed, so the bound stays."
+  },
+  "bmo-ui-1.1.0-0.nightly.20261202.tgz": {
+    "sha256": "f7b5d5d19b4701305f05f81dc9529ffe73e6d971b08aab6229f854721a94aa83",
+    "bound": "0.1.0-rev.23",
+    "why": "It carries the day's packs and gives the catalogue the sortable handle's own example, with its data written again from the sources; nothing a bundle reads changed, so the bound stays."
   }
 }
