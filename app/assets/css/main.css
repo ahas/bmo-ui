@@ -1181,6 +1181,23 @@
   }
 }
 
+/* A running sentence turns its lines between words, never inside a Korean word, and a string with no
+   space in it, an address or a path, still breaks inside its box rather than run past it
+   (`docs/design.md`, "Fonts"). It is said once on the page, so every sentence of every screen inherits
+   it; a screen that breaks a code or a path anywhere says so on that text. Japanese and Chinese write
+   no spaces between words, so there a line breaks as their own rules allow. */
+@layer base {
+  html {
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+
+  :lang(ja),
+  :lang(zh) {
+    word-break: normal;
+  }
+}
+
 /* Words kept whole by `break-keep` break between any two letters in Japanese or Chinese, which
    write no spaces between words: kept whole there, a line could break nowhere until it overflowed.
    Korean keeps its words whole; the other two break as their own rules allow. */

@@ -310,6 +310,10 @@ whole in `docs/boundary.md`; this document says what each is for and how the lay
 
 ## Fonts
 
+- **A running sentence breaks between words.** The page breaks its lines between words, never inside
+  a Korean word, and lets a string with no space in it break inside its box rather than run past it;
+  Japanese and Chinese break as their own rules allow. It is said once on the page in the layer's
+  stylesheet, so every sentence of every screen inherits it.
 - **Nothing is drawn under 14 pixels.** Caption, metadata, badge, table and secondary text are 14;
   normal body 16; a subtitle or a section heading 18; a title 20. The stylesheet draws the step below
   14 at 14 as well (`--text-xs` is 0.875rem), so a library component that asks for it — a badge, a

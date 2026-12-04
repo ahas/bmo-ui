@@ -2,22 +2,34 @@
 // extends the layer.
 import { DEFAULT_THEME } from "../shared/themes";
 
-// What every list dropped from a control stands as: as wide as its longest item, but at most the
-// screen less a gutter each side, its items scrolling sideways together past that. The width is the
-// content's own rather than a floor of "fit": a floor always beats a ceiling, and a list held only by
-// a floor runs off a phone. The floor each kind of list adds is named whole, class and all, since the
-// stylesheet is built from the words written here.
+// What every menu dropped from a button or a pointer stands as: as wide as its longest item, but at
+// most the screen less a gutter each side, its items scrolling sideways together past that. The width
+// is the content's own rather than a floor of "fit": a floor always beats a ceiling, and a list held
+// only by a floor runs off a phone. It is said whole, class and all, since the stylesheet is built
+// from the words written here.
 // An item's trailing column — a check, a key, a submenu's arrow — is drawn on every row whether it
 // holds one or not, and an empty one still costs the row its gap, so it stands only where it holds
 // something; the marks it holds stand on the 4px grid apart.
-function dropdown(floor: string) {
+function menu() {
   return {
-    content: `w-max max-w-[calc(100vw-1rem)] ${floor} ${GROWS}`,
+    content: `w-max max-w-[calc(100vw-1rem)] min-w-0 ${GROWS}`,
     viewport: "overflow-x-auto",
     group: "w-max min-w-full",
     itemTrailing: "empty:hidden gap-2",
     itemLabel: "text-clip whitespace-nowrap",
     itemDescription: "text-clip whitespace-nowrap"
+  };
+}
+
+// What every list dropped for a value its control shows stands as: the control's own width, as the
+// library already sets it, so it lines up under what it replaces whatever its choices hold; only the
+// screen less a gutter each side caps it, for a control wider than a phone. A choice's label and the
+// line under it each stay on one line, cut at its end as the library cuts them. The trailing column
+// takes room only where it holds a check.
+function valueList() {
+  return {
+    content: `max-w-[calc(100vw-1rem)] ${GROWS}`,
+    itemTrailing: "empty:hidden gap-2"
   };
 }
 
@@ -220,38 +232,54 @@ export default defineAppConfig({
     container: {
       base: "[--bmo-inset:2rem] sm:[--bmo-inset:3rem] lg:[--bmo-inset:4rem] max-w-[calc(var(--ui-container)+var(--bmo-inset))]"
     },
-    // A dropdown is never narrower than its longest item, so no choice is cut, and never wider than
-    // the screen, so none runs off a phone. Where the longest item is wider than the screen the list
-    // stands at the screen's width and its items scroll sideways together, uncut: a choice shortened
-    // with an ellipsis is one that cannot be told from its neighbour. Every list that drops from a
-    // control is held to it here, so a list written later cannot be the one that forgot. The cap is
-    // the screen rather than the room measured beside the control: a list opened near an edge is slid
-    // back inside rather than squeezed against it.
+    // A list that drops for a value is its control's width, the library's own, so it lines up under
+    // what it replaces, and a choice longer than that is cut at its end (`docs/components.md`,
+    // "Choosing a value"). A menu dropped from a button or a pointer is its content's own width, never
+    // narrower than its longest item nor wider than the screen, its items scrolling sideways together
+    // past that: the button says nothing of the menu's content, and the library's own fixed minimum
+    // leaves a short menu standing half empty, so it is taken back to none. Every list that drops from
+    // a control is held to one of the two here, so a list written later cannot be the one that forgot.
     // A select's own list stands as a popper, and its growing is said on that position rather than on
     // the list itself, so the layer's timing is said there too.
     select: {
-      slots: dropdown("min-w-[min(var(--reka-select-trigger-width),calc(100vw-1rem))]"),
+      slots: valueList(),
       variants: { position: { popper: { content: GROWS } }, size: ROWS_ON_THE_GRID }
     },
     // A select menu's search field is drawn with no edge of its own, so its focus is said by the
-    // elevated background a field with no edge takes. It fills the width its list's choices and its
-    // control set and sets none of it: a field's own width is that of twenty characters whatever it
-    // holds, which would stand a list of short choices wider than they are, so the field's width is
-    // held out of the list's measure.
+    // elevated background a field with no edge takes. It fills the width of its list.
     selectMenu: {
       slots: {
-        ...dropdown("min-w-[min(var(--reka-combobox-trigger-width),calc(100vw-1rem))]"),
-        input: "border-b border-default has-[input:focus]:bg-elevated contain-inline-size"
+        ...valueList(),
+        input: "border-b border-default has-[input:focus]:bg-elevated"
       },
       variants: { position: { popper: { content: GROWS } }, size: ROWS_ON_THE_GRID }
     },
-    inputMenu: { slots: dropdown("min-w-[min(var(--reka-combobox-trigger-width),calc(100vw-1rem))]"), variants: { size: ROWS_ON_THE_GRID } },
-    // A list that drops for a value it shows is floored at its control's width, so it lines up under
-    // what it replaces. A menu dropped from a button or a pointer is not: the button says nothing of
-    // the menu's content, and the library's own fixed minimum leaves a short menu standing half
-    // empty, so it is taken back to none.
-    dropdownMenu: { slots: dropdown("min-w-0"), variants: { size: KEYED_ROWS_ON_THE_GRID } },
-    contextMenu: { slots: dropdown("min-w-0"), variants: { size: KEYED_ROWS_ON_THE_GRID } },
+    inputMenu: { slots: valueList(), variants: { size: ROWS_ON_THE_GRID } },
+    dropdownMenu: { slots: menu(), variants: { size: KEYED_ROWS_ON_THE_GRID } },
+    contextMenu: { slots: menu(), variants: { size: KEYED_ROWS_ON_THE_GRID } },
+    // A field's words stand under its control (`docs/components.md`, "Forms"): the description the
+    // library draws between the label and the control is drawn after the control instead, 8px under
+    // it as the help and the error already stand, so fields side by side start their controls on one
+    // line whether each carries a description or not. While the field's error stands it takes the
+    // description's place, and the description is not drawn. The label's block is opened out into the
+    // field's column so the description can be ordered after the control; a field whose label stands
+    // beside its control keeps the library's own row. The error is found as the field's own, a child of
+    // its control's box, so a field nested in another hides only its own description.
+    formField: {
+      slots: {
+        root: "group/field",
+        description: "group-has-[>div>[data-slot=error]]/field:hidden"
+      },
+      variants: {
+        orientation: {
+          vertical: {
+            root: "flex flex-col",
+            wrapper: "contents",
+            description: "order-last mt-2"
+          }
+        }
+      }
+    },
     // A dialog stands in the part of the screen that can be seen. On a phone the keyboard covers the
     // foot of the window while a field in the dialog is being written in, and a dialog centred on the
     // whole window puts its field and its buttons behind the keys; centred on what is visible, it

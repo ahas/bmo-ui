@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { choiceCount, choiceFields, cutTyped, cutValues, endsValue, namedChoice, narrowChoices, narrowChoicesInPlace, SEARCH_ABOVE, searchesChoices, typedValue } from "~/domain/choices";
+import { choiceCount, choiceFields, cutTyped, cutValues, endsValue, namedChoice, narrowChoices, narrowChoicesInPlace, repeatedLabels, SEARCH_ABOVE, searchesChoices, typedValue } from "~/domain/choices";
 
 // When the one select searches, what its search keeps, which words free entry offers as a new value
 // and how words are cut into values at a screen's separators (`docs/components.md`, "Choosing a
@@ -116,6 +116,40 @@ describe("the words a choice shows", () => {
 
   test("are its own value where it is a plain value", () => {
     expect(choiceFields(42)[0]!.text).toBe("42");
+  });
+
+  test("leave the line under the label out where another choice shows the same label", () => {
+    const keys = { label: "label", description: "description", repeated: new Set(["ada"]) };
+
+    expect(choiceFields({ label: "Ada", description: "Lead" }, keys).map((field) => field.text)).toEqual(["Ada", "Lead"]);
+    expect(choiceFields({ label: "Ben", description: "Intern" }, keys).map((field) => field.text)).toEqual(["Ben", ""]);
+  });
+});
+
+describe("the labels more than one choice shows", () => {
+  test("are each label shown twice or more, its ends trimmed and letter case folded, across groups", () => {
+    const lists = [[{ label: "Ada" }, { label: "Ben" }], [{ type: "label" as const, label: "Ben" }, { label: " ada " }, { label: "Cora" }]];
+
+    expect([...repeatedLabels(lists)]).toEqual(["ada"]);
+  });
+
+  test("are none where every label is its own", () => {
+    expect(repeatedLabels([fruits]).size).toBe(0);
+  });
+});
+
+describe("the search over choices told apart by the line under them", () => {
+  const keys = { label: "label", description: "description" };
+  const people = [
+    { label: "Ada", description: "Design" },
+    { label: "Ada", description: "Sales" },
+    { label: "Ben", description: "Design" }
+  ];
+
+  test("matches the line only where the choice shows it", () => {
+    const repeated = repeatedLabels([people], keys);
+
+    expect<unknown>(narrowChoices(people, "design", { ...keys, repeated })).toEqual([people[0]]);
   });
 });
 

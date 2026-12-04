@@ -193,16 +193,14 @@ async function fitted(page: Page, control: string): Promise<Fitted> {
   }, control);
 }
 
-// A list stands as wide as its choices, floored at its control and capped at the screen less a
-// gutter each side, its search field filling that width and setting none of it, against the given
-// edge of its control.
-function expectFitted(seen: Fitted, edge: "leading" | "trailing"): void {
-  const width = Math.min(Math.max(seen.control.width, seen.natural), seen.screen - 16);
+// A list stands at its control's width, capped at the screen less a gutter each side, its search
+// field filling that width and setting none of it, against the control's leading edge.
+function expectFitted(seen: Fitted): void {
+  const width = Math.min(seen.control.width, seen.screen - 16);
 
   expect(Math.abs(seen.list.width - width)).toBeLessThanOrEqual(1);
   if (seen.field !== null) expect(Math.abs(seen.field - seen.list.width)).toBeLessThanOrEqual(1);
-  if (edge === "leading") expect(seen.list.left).toBe(seen.control.left);
-  else expect(seen.list.right).toBe(seen.control.right);
+  expect(Math.abs(seen.list.left - seen.control.left)).toBeLessThanOrEqual(1);
 }
 
 async function close(page: Page): Promise<void> {
@@ -286,9 +284,10 @@ describe.skipIf(!ready)("the one select at a desktop's width", () => {
     await listedAs(page, ["# North", "Riga", "# South", "Madrid"]);
     expect(await page.$$eval(`${LIST} mark`, (marks) => marks.map((mark) => mark.textContent))).toEqual(["Ri", "ri"]);
 
-    // The line under a choice is searched as its label is.
+    // A city's label alone tells it apart, so the line under it is not shown, and what is not shown is
+    // not searched.
     await page.fill(FIELD, "warm");
-    await listedAs(page, ["# South", "Athens", "Lisbon", "Madrid", "Rome", "Seville", "Valletta"]);
+    await listedAs(page, []);
 
     await page.fill(FIELD, "zzz");
     await listedAs(page, []);
@@ -400,20 +399,20 @@ describe.skipIf(!ready)("the one select at a desktop's width", () => {
     expect(drawn).toEqual({ visible: true, outline: "none", edge: true });
   });
 
-  test("stands each list as wide as its choices and its control, against an edge of the control", async () => {
+  test("stands each list at its control's width, against its leading edge", async () => {
     for (const control of ["#short", "#long"]) {
       await page.click(control);
-      expectFitted(await fitted(page, control), "leading");
+      expectFitted(await fitted(page, control));
       await close(page);
     }
 
-    // A control at the trailing end opens a list wider than itself against its trailing edge.
+    // Choices wider than their control are cut, and the list keeps the control's width.
     await page.click("#wide");
 
     const wide = await fitted(page, "#wide");
 
     expect(wide.natural).toBeGreaterThan(wide.control.width);
-    expectFitted(wide, "trailing");
+    expectFitted(wide);
     await close(page);
   });
 
@@ -628,7 +627,7 @@ describe.skipIf(!ready)("the one select under a finger at a phone's width", () =
     await close(page);
   });
 
-  test("keeps a long value typed in free entry inside the screen, its words whole, and takes it from a finger", async () => {
+  test("keeps a long value typed in free entry inside the screen, cut at its end, and takes it from a finger", async () => {
     const { page } = touch;
     const words = "Principal platform reliability engineer";
 
@@ -643,10 +642,10 @@ describe.skipIf(!ready)("the one select under a finger at a phone's width", () =
       const box = list.getBoundingClientRect();
       const label = list.querySelector("[data-slot=itemLabel]")!;
 
-      return { inside: box.left >= 0 && box.right <= window.innerWidth, whole: label.scrollWidth <= label.clientWidth };
+      return { inside: box.left >= 0 && box.right <= window.innerWidth, cut: getComputedStyle(label).textOverflow };
     });
 
-    expect(placed).toEqual({ inside: true, whole: true });
+    expect(placed).toEqual({ inside: true, cut: "ellipsis" });
 
     await touch.tap(await centreOf(page, `${LIST} [data-slot=item]`));
     await page.waitForSelector(LIST, { state: "detached" });
@@ -668,24 +667,24 @@ describe.skipIf(!ready)("the one select under a finger at a phone's width", () =
     expect(JSON.parse((await page.textContent("#cut-value")) ?? "[]")).toEqual(["Baking", "Rowing"]);
   });
 
-  test("stands each list as wide as its choices and its control, against an edge of the control", async () => {
+  test("stands each list at its control's width, against its leading edge", async () => {
     const { page } = touch;
 
     for (const control of ["#short", "#long"]) {
       await touch.tap(await centreOf(page, control));
       await page.waitForSelector(LIST);
-      expectFitted(await fitted(page, control), "leading");
+      expectFitted(await fitted(page, control));
       await close(page);
     }
 
-    // Against its leading edge the list would run off the screen, so it stands against the trailing one.
+    // Choices wider than their control are cut, and the list keeps the control's width on a phone too.
     await touch.tap(await centreOf(page, "#wide"));
     await page.waitForSelector(LIST);
 
     const wide = await fitted(page, "#wide");
 
-    expect(wide.control.left + wide.list.width).toBeGreaterThan(wide.screen - 8);
-    expectFitted(wide, "trailing");
+    expect(wide.natural).toBeGreaterThan(wide.control.width);
+    expectFitted(wide);
     await close(page);
   });
 

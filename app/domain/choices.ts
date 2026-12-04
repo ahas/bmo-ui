@@ -14,11 +14,14 @@ import type { SearchField } from "../../shared/search";
 export type ChoiceItems = SelectMenuItem[] | SelectMenuItem[][];
 
 // The fields of a choice that hold the words it shows, its label and the line under it, and the one
-// holding its value where it is not the choice itself.
+// holding its value where it is not the choice itself. Where the labels more than one choice shows are
+// named, only the choices showing one of them show the line under it: the line tells apart choices of
+// one name and is no description of a choice whose name is its own. Unnamed, every choice shows it.
 export interface ChoiceKeys {
   label: string;
   description: string;
   value?: string;
+  repeated?: ReadonlySet<string>;
 }
 
 // The road a list found on the server is searched over: the choices for the words typed.
@@ -63,15 +66,55 @@ export function searchesChoices(items: ChoiceItems, finds: boolean, takesFree = 
   return finds || takesFree || choiceCount(items) > SEARCH_ABOVE;
 }
 
-// The words a choice shows, each a field the search matches: a plain value is its own label.
-export function choiceFields(item: SelectMenuItem, keys: ChoiceKeys = LABEL_KEYS): SearchField[] {
+// A label as two choices are told to show the same one: its ends trimmed and its letter case folded.
+function labelFold(label: string, locale: string | undefined): string {
+  return label.trim().toLocaleLowerCase(locale);
+}
+
+function labelOf(item: SelectMenuItem, keys: ChoiceKeys): string {
+  if (typeof item !== "object" || item === null) return item === null || item === undefined ? "" : String(item);
+
+  const label = (item as Record<string, unknown>)[keys.label];
+
+  return typeof label === "string" ? label : "";
+}
+
+// The labels, folded, that more than one choice of the lists handed shows.
+export function repeatedLabels(lists: readonly ChoiceItems[], keys: ChoiceKeys = LABEL_KEYS, locale?: string): Set<string> {
+  const seen = new Set<string>();
+  const repeated = new Set<string>();
+
+  for (const items of lists) {
+    for (const group of groupsOf(items)) {
+      for (const item of group) {
+        if (structural(item)) continue;
+
+        const folded = labelFold(labelOf(item, keys), locale);
+
+        if (seen.has(folded)) repeated.add(folded);
+        seen.add(folded);
+      }
+    }
+  }
+
+  return repeated;
+}
+
+// The words a choice shows, each a field the search matches: a plain value is its own label, and the
+// line under the label is shown only where the keys say the choice shows it.
+export function choiceFields(item: SelectMenuItem, keys: ChoiceKeys = LABEL_KEYS, locale?: string): SearchField[] {
   if (typeof item !== "object" || item === null) {
-    return [{ label: keys.label, text: item === null || item === undefined ? "" : String(item), shown: true }];
+    return [{ label: keys.label, text: labelOf(item, keys), shown: true }];
   }
 
   const record = item as Record<string, unknown>;
+  const line = typeof record[keys.description] === "string" ? (record[keys.description] as string) : "";
+  const lined = keys.repeated === undefined || keys.repeated.has(labelFold(labelOf(item, keys), locale));
 
-  return [keys.label, keys.description].map((key) => ({ label: key, text: typeof record[key] === "string" ? record[key] : "", shown: true }));
+  return [
+    { label: keys.label, text: labelOf(item, keys), shown: true },
+    { label: keys.description, text: lined ? line : "", shown: true }
+  ];
 }
 
 // One group narrowed to the choices that match: a heading stands while any choice under it does, and
@@ -87,7 +130,7 @@ function narrowGroup(group: Group, words: string, keys: ChoiceKeys, locale: stri
       heading = null;
     } else if (structural(item)) {
       heading = item;
-    } else if (matchFields(choiceFields(item, keys), words, locale) !== null) {
+    } else if (matchFields(choiceFields(item, keys, locale), words, locale) !== null) {
       if (separator !== null) kept.push(separator);
       if (heading !== null) kept.push(heading);
       kept.push(item);
@@ -132,7 +175,7 @@ function holds(item: SelectMenuItem, value: string, keys: ChoiceKeys, locale: st
     return true;
   }
 
-  return choiceFields(item, keys)[0]!.text?.localeCompare(value, locale, { sensitivity: "accent" }) === 0;
+  return choiceFields(item, keys, locale)[0]!.text?.localeCompare(value, locale, { sensitivity: "accent" }) === 0;
 }
 
 // The choice the words typed, their ends trimmed, already are: the first whose label shows them,

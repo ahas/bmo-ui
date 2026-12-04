@@ -232,12 +232,12 @@ default; a screen supplies what it holds and what a press means there. Every exp
   button, the standing one outlined on the page's own ground and the rest ghost, so a hover and a
   press fill only the choice's own rounded shape. The arrow keys, Home and End walk the choices, with
   one of them in the keyboard's order. On a phone it shows its icons alone, each named by its tooltip.
-- **Dropdowns** are never narrower than their longest item nor wider than the screen less a gutter
-  each side, their items scrolling sideways together past that, and open against the edge of the
-  control that opened them. A menu dropped from a button is exactly as wide as its longest item, and
-  an item's trailing column takes no room on a row that has none. A list that drops for a value it
-  shows — a select, an input with a list — is floored at its control's width. The layer's overrides
-  of the library state this once.
+- **Dropdowns** open against the edge of the control that opened them. A menu dropped from a button
+  is exactly as wide as its longest item and never wider than the screen less a gutter each side, its
+  items scrolling sideways together past that, and an item's trailing column takes no room on a row
+  that has none. A list that drops for a value it shows, a select or an input with a list, is exactly
+  its control's width, its choices cut at their end ("Choosing a value"). The layer's overrides of the
+  library state this once.
 - **The toolbar** (`ToolBar`) binds the information and buttons for one target in one line, flush
   against it. It fills its container end to end, its borders continue the rows it touches, and its
   items are cells parted by dividers. What does not fit scrolls sideways within it. A cell pushed to
@@ -490,6 +490,13 @@ default; a screen supplies what it holds and what a press means there. Every exp
 
 ## Forms
 
+- **A field's words stand under its control.** The library's field draws its description between
+  its label and its control; the layer's override draws it under the control instead, 8px down as
+  the help and the error stand, so fields side by side start their controls on one line whether
+  each carries a description or not. While the field's error stands it takes the description's
+  place and the description is not drawn. A field whose label stands beside its control keeps the
+  library's row. A hint in the label's row is a word or a figure; anything longer is a description.
+  No screen places a field's words or its error itself.
 - **A form saves once, from its foot.** A form that edits stored values carries one save in a footer
   that stays put while the body scrolls. What is changed is held in the form until the save sends
   every changed value together; a dialog closes once its save has gone through. The form-save module
@@ -618,8 +625,14 @@ default; a screen supplies what it holds and what a press means there. Every exp
 - **The list opens against the control's leading edge,** as every dropdown does (see "Tab bar and
   toolbar"), and against its trailing edge where the leading one leaves the list no room on the
   screen. Only a list that fits against neither edge is slid back inside the screen.
-- **The list is as wide as its widest choice,** never narrower than its control nor wider than the
-  screen less a gutter each side. The search field fills that width and sets none of it.
+- **The list is its control's width,** never wider than the screen less a gutter each side, so it
+  lines up under what it replaces. A choice's label and the line under it are one line each, cut at
+  their end past that width; a screen gives the control the width its labels need. The search field
+  fills the list's width.
+- **The line under a label tells apart choices of one name.** A choice shows it only where another
+  choice of the list standing shows the same label, its ends trimmed and its letter case folded: the
+  list handed, or over a road the last answer. A line on a choice whose label is its own is not
+  drawn, and the search does not match it.
 - **The control names what is chosen by its label,** each chosen value among them, whatever the words
   typed leave in the list. It knows a label from every choice it is handed, the road's last answer and
   every choice that stands chosen, so a value chosen from an earlier answer is still named by its
@@ -632,7 +645,7 @@ default; a screen supplies what it holds and what a press means there. Every exp
   closing list shows what it showed until it is off the screen, and is cleared as the list opens
   again; a list of several values keeps the library's own clearing when a choice is made, since it
   stays open.
-- **What a choice shows is what is searched:** its label and the line under it, matched by the
+- **What a choice shows is what is searched:** its label and the line under it where it stands, matched by the
   search module as every list search is (see "List search"), the matched part marked where it
   stands. A group's label stays while any of its choices does, and a separator stands only between
   groups that both stay.

@@ -491,14 +491,14 @@ Every token is a custom property stated by the layer's stylesheet on the root un
 - **Components:** the layer's app configuration overrides the library's `icons`, `colors`, `avatar`,
   `badge`, `alert`, `tooltip`, `tabs`, `collapsible`, `navigationMenu`, `kbd`, `checkbox`, `switch`,
   `dashboardSidebar`, `container`, `select`, `selectMenu`, `inputMenu`, `dropdownMenu`,
-  `contextMenu`, `modal`, `drawer`, `slideover`, `dashboardPanel`, `popover`, `chatPrompt` and
+  `contextMenu`, `formField`, `modal`, `drawer`, `slideover`, `dashboardPanel`, `popover`, `chatPrompt` and
   `textarea`. A host's own app configuration merges over them.
 - **What they hold, in short:** icons from Material Symbols; motion retimed onto the motion tokens
   by kind — growing, growing after a delay, unfolding, shading; badges and the small avatars on the
   14-pixel floor with `badge-ink`; soft and subtle alerts with `badge-ink` and their description at
   full colour; the tooltip at caption size; focus inside clipping rows; the reading width on the
   dashboard panel and the container's inset outside it; no floor on the panel or the sidebar;
-  dropdowns as wide as their longest item and no wider than the screen, their rows padded and spaced on the 4px grid; a select menu's search field taking the elevated background while it holds the focus and setting none of its list's width; dialogs growing out of their
+  a value's list at its control's width with its choices cut at their end, a menu as wide as its longest item and no wider than the screen, their rows padded and spaced on the 4px grid; a select menu's search field taking the elevated background while it holds the focus; a field's description under its control, giving its place to the field's error; dialogs growing out of their
   control, standing at once when they fill the screen, keeping one padding in their head, body
   and foot at every width, and their close in the head's row on the title's centre line; sheets
   clear of the safe area; popovers held to their room; the message bar's focus on its bar; text

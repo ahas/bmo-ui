@@ -29,8 +29,7 @@ import type { SelectMenuItem } from "@nuxt/ui";
 // their way until the test lands them, four teams
 // among them a choice of nothing keyed by the empty string with the value chosen written beside them,
 // seven sizes whose control the screen fills with a mark of its own only once the test asks, a
-// narrow control at the page's trailing end opening a list of
-// sessions wider than itself, and a dialog and a drawer each holding the dozen cities once more,
+// narrow control at the page's trailing end whose sessions are wider than itself, and a dialog and a drawer each holding the dozen cities once more,
 // opened from buttons under them all. The page stands outside Nuxt, so the library is installed as a
 // Vue plugin, the words are handed over here and the layer's registry of floating things is started
 // as its plugin starts it.

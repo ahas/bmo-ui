@@ -9,7 +9,9 @@
        cut at them, and the words left typed are taken as the list closes where the screen asks. A
        choice of nothing, keyed by the empty string, is listed and chosen as every choice is. The field stands at the top of the opened list
        with the pack's words for a search, takes the focus unless a finger opened it, and matches what
-       each choice shows, its hits marked where they stand. An empty list says whether nothing matched,
+       each choice shows, its hits marked where they stand. A choice shows the line under its label only
+       where another choice of the list shows the same label, and the list stands at the control's
+       width, a label or a line longer than that cut at its end. An empty list says whether nothing matched,
        nothing is there or the road refused, and the road's first answer, or the first choices the
        screen says are on their way, is awaited under a skeleton line. The list opens against the
        control's leading edge, and against its trailing edge where the leading one leaves it no room.
@@ -81,7 +83,7 @@ import SelectMenu from "@nuxt/ui/components/SelectMenu.vue";
 import { compare, get, getDisplayValue } from "@nuxt/ui/utils";
 import { useI18n } from "vue-i18n";
 
-import { CHOICE_FIND_PAUSE_MS, choiceFields, cutTyped, cutValues, endsValue, namedChoice, narrowChoices, narrowChoicesInPlace, searchesChoices, typedValue } from "../domain/choices";
+import { CHOICE_FIND_PAUSE_MS, choiceFields, cutTyped, cutValues, endsValue, namedChoice, narrowChoices, narrowChoicesInPlace, repeatedLabels, searchesChoices, typedValue } from "../domain/choices";
 import { MOVING_LIST, STANDING_LIST } from "../domain/moving-list";
 import { countLocale } from "../domain/numbers";
 import { TOUCH_QUERY } from "../domain/prompt";
@@ -171,7 +173,15 @@ function passedSlots(): string[] {
   return Object.keys(slots).filter((name) => !OWN_SLOTS.has(name));
 }
 
-const keys = computed(() => ({ label: props.labelKey, description: props.descriptionKey, value: props.valueKey }));
+// The fields a choice shows its words in, and the labels more than one choice of the list standing
+// shows, whose choices alone show the line under their label: the list handed, or over a road the
+// last answer to the words typed.
+const keys = computed(() => {
+  const named = { label: props.labelKey, description: props.descriptionKey, value: props.valueKey };
+  const listed = props.find !== undefined && words.value.trim() !== "" ? (found.value ?? []) : props.items;
+
+  return { ...named, repeated: repeatedLabels([listed], named, countLocale()) };
+});
 
 // The words typed into the search. The library would clear them as the list closes, and a list of one
 // value as its choice is made, which swaps the closing list's choices for all of them while it is
@@ -334,8 +344,9 @@ function passHighlight(highlighted: Highlighted | undefined): void {
 // Every choice the select knows: those it presents and those standing chosen.
 const known = computed(() => [...presented.value, ...kept.value]);
 
-// Whether any choice carries a line under its label; the library draws that line's place for every
-// choice once its slot is filled, so it is filled only then.
+// Whether any choice shows a line under its label; the library draws that line's place for every
+// choice once its slot is filled, so it is filled only then, and a choice whose line is not shown
+// leaves its place empty, which takes no room.
 const described = computed(() => known.value.some((item) => shownWords(item).description !== ""));
 
 // The entries of a list, its groups opened out.
@@ -508,7 +519,7 @@ const emptyWords = computed(() => {
 
 // A choice's label and the line under it, as the list shows them.
 function shownWords(item: SelectMenuItem): { label: string; description: string } {
-  const [label, description] = choiceFields(item, keys.value);
+  const [label, description] = choiceFields(item, keys.value, countLocale());
 
   return { label: label?.text ?? "", description: description?.text ?? "" };
 }

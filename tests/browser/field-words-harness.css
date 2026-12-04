@@ -1,0 +1,9 @@
+/* The harness page's sheet: the layer's own stylesheet with the utility classes the fields, the
+   select and the page itself are drawn with. */
+@import "../../app/assets/css/main.css";
+
+@source "../../node_modules/@nuxt/ui/dist/runtime/components/FormField.vue";
+@source "../../node_modules/@nuxt/ui/dist/runtime/components/SelectMenu.vue";
+@source "../../app/components/ChoiceSelect.vue";
+@source "../../app/components/SearchText.vue";
+@source "./field-words-harness.ts";
