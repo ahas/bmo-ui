@@ -2688,6 +2688,70 @@
       "example": "<ShareDialog v-model:open=\"open\" :road=\"road\" :spans=\"spans\" span=\"7\" :members=\"members\" :subject=\"'plan.md'\" @shared=\"markShared\" @members=\"countMembers\" />"
     },
     {
+      "name": "SplitHandle",
+      "kind": "component",
+      "line": "The shared line parting two regions, drawn in the shared splitter's style and dragged by pointer or stepped by the arrow keys, holding the pointer from press to release; it sizes the region before or after it in pixels within the host's bounds, or hands the press and the steps to a host that sizes the region itself.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "orientation",
+          "type": "\"vertical\" | \"horizontal\" | undefined",
+          "required": false,
+          "default": "\"horizontal\""
+        },
+        {
+          "name": "size",
+          "type": "number | undefined",
+          "required": false,
+          "default": "undefined"
+        },
+        {
+          "name": "min",
+          "type": "number | undefined",
+          "required": false,
+          "default": "0"
+        },
+        {
+          "name": "max",
+          "type": "number | undefined",
+          "required": false,
+          "default": "Number.POSITIVE_INFINITY"
+        },
+        {
+          "name": "sized",
+          "type": "\"before\" | \"after\" | undefined",
+          "required": false,
+          "default": "\"before\""
+        },
+        {
+          "name": "step",
+          "type": "number | undefined",
+          "required": false,
+          "default": "16"
+        }
+      ],
+      "slots": [],
+      "events": [
+        {
+          "name": "nudge",
+          "type": "[by: number]"
+        },
+        {
+          "name": "update:size",
+          "type": "[size: number]"
+        },
+        {
+          "name": "dragging",
+          "type": "[dragging: boolean]"
+        }
+      ],
+      "example": "<div class=\"flex h-40 border border-default\">\n  <div class=\"shrink-0 overflow-hidden p-2 text-sm\" :style=\"{ width: `${width}px` }\">List</div>\n  <SplitHandle v-model:size=\"width\" label=\"List width\" :min=\"96\" :max=\"320\" />\n  <div class=\"min-w-0 flex-1 p-2 text-sm\">Body</div>\n</div>"
+    },
+    {
       "name": "ShellClose",
       "kind": "component",
       "line": "The close of a modal or a side sheet.",

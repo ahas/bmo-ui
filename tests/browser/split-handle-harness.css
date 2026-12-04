@@ -1,0 +1,7 @@
+/* The harness page's sheet: the layer's own stylesheet with the utility classes the shared splitter
+   handle and the pages around it are drawn with. */
+@import "../../app/assets/css/main.css";
+
+@source "../../app/components/SplitHandle.vue";
+@source "../../app/domain/side-parts.ts";
+@source "./split-handle-harness.ts";

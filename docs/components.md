@@ -663,6 +663,37 @@ default; a screen supplies what it holds and what a press means there. Every exp
   the focus, so the preview hears the select's highlight; a list that moves its focus onto the
   choice it rests on is heard by the focus moving between its items.
 
+## Parting two regions
+
+Every line that parts two regions of a screen and is dragged to size them wears one look and is
+dragged one way, whoever lays the regions out: the component library's splitter, its handle given
+the shared style (`SPLIT_HANDLE`), or a host that sizes a region itself behind the shared handle
+(`SplitHandle`), which draws itself in that same style.
+
+- **One line on the boundary,** one pixel in the border colour on whole device pixels, and no second
+  line beside it. The handle takes only the line's own pixel in the layout, so the regions reach the
+  line itself; a region whose own border stands on the boundary has the handle laid over that border,
+  so the two are one line.
+- **The room a hand aims at is wider than the line:** eight pixels across it, centred on the line's
+  far edge, drawn over the regions' edges, so thinning what is seen does not thin what can be
+  grabbed. Over that room the pointer takes the resize cursor of the direction the line moves in.
+- **The line keeps its colour at rest and under the pointer, and takes the accent while it is
+  dragged.** Focus brought by the keyboard fills the grab room with the accent at two fifths, with no
+  ring; a press of the mouse gives no focus.
+- **It is dragged by mouse, finger or pen and moved by the arrow keys.** From the press to the
+  release the handle holds the pointer, and while any handle is dragged no frame on the page takes
+  the pointer, so the size follows the pointer over a frame, past the window's edge and anywhere
+  else, and the drag ends wherever the button is let go. The page shows the resize cursor and
+  selects no text meanwhile. An arrow key along the line's direction of travel moves it one step.
+- **`SplitHandle` serves two kinds of host.** One binds the size in pixels with its bounds and says
+  whether the sized region stands before the handle or after it; the handle then sizes it as it is
+  dragged and stepped, mirrored in a right-to-left page, and the host keeps the size where it likes.
+  The other keeps its own sizing, as a component that measures its own drag does, and leaves the size
+  unbound: it takes the press itself and each arrow press as a step along the screen's axis, while
+  the handle still holds the pointer, shields the frames and draws the look. Either way the handle
+  tells the host when a drag begins and ends, and the host names the handle in words of its own and
+  places it, between the regions or over a region's own border.
+
 ## Choosing from a side list
 
 `ChoiceSidebar` is how a screen chooses the one thing its body stands for out of many — an
@@ -690,8 +721,8 @@ are the component's.
   entries it stands as a skeleton of rows; a list the host says failed shows the reason in its place,
   with a refresh that spins while the host reads it again and hands the press to the host. An empty
   list says so, in the host's words where it names them.
-- **On a wide screen the list and the body stand side by side,** parted by a splitter whose hairline
-  is dragged to widen either (`SPLIT_HANDLE`): the list takes about a quarter of the width, at least
+- **On a wide screen the list and the body stand side by side,** parted by the shared splitter
+  ("Parting two regions"), dragged to widen either: the list takes about a quarter of the width, at least
   enough for its search and a name and at most two fifths, and the width is kept in the browser
   under the key the host names. Each scrolls on its own, the list's scrollbar on the list's edge, and
   the list's head stands as tall as a tab row, its line under it.

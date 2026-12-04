@@ -85,6 +85,7 @@ wording keys listed here are the ones the layer's list holds.
 | `SettingsRow` | One setting: its name, a muted line, its control. |
 | `SettingsSegment` | A choice of two or three as one segmented control. |
 | `ShareDialog` | The one dialog a thing is shared in: its link made, shown, copied and ended, and the members it is shared with found, listed and taken off, over the roads the host hands it. |
+| `SplitHandle` | The shared line parting two regions, drawn in the shared splitter's style and dragged by pointer or stepped by the arrow keys, holding the pointer from press to release; it sizes the region before or after it in pixels within the host's bounds, or hands the press and the steps to a host that sizes the region itself. |
 | `ShellClose` | The close of a modal or a side sheet. |
 | `SkeletonBar` | The one shimmering bar. |
 | `SkeletonLine` | One line of text not yet arrived. |
