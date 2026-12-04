@@ -134,3 +134,5 @@ function press(event: KeyboardEvent): void {
   emit("nudge", by);
 }
 </script>
+
+<style src="../assets/css/split-handle.css"></style>

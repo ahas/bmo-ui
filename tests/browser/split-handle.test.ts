@@ -16,7 +16,7 @@ import type { Browser, Page } from "playwright-core";
 // while dragged, in the light theme and the dark; the keyboard's focus fills the grab room and draws no
 // ring, and a mouse press gives no focus. A mouse drag follows the pointer over a frame and ends where
 // the button is let go, over the frame too, for the shared handle and the library's splitter alike; a
-// finger drags it, and the arrow keys step it along its travel. Skipped where the browser build is not
+// finger drags it over a wider grab room, and the arrow keys step it along its travel. Skipped where the browser build is not
 // on the machine.
 
 const ready = touchReady();
@@ -295,6 +295,10 @@ describe.skipIf(!ready)("dragging the shared splitter", () => {
 
       const at = await centre(session.page, OWN);
 
+      // A finger aims at a room twenty-four pixels across, centred on the line as the mouse's is.
+      const room = await look(session.page, OWN);
+
+      expect([room.roomLeft, room.roomWidth]).toEqual([-11, 24]);
       await session.swipe(at, { x: at.x + 120, y: at.y }, { steps: 12 });
       expect((await split(session.page)).width).toBeGreaterThan(300);
       expect((await look(session.page, OWN)).state).toBe("inactive");

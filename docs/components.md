@@ -676,7 +676,8 @@ the shared style (`SPLIT_HANDLE`), or a host that sizes a region itself behind t
   so the two are one line.
 - **The room a hand aims at is wider than the line:** eight pixels across it, centred on the line's
   far edge, drawn over the regions' edges, so thinning what is seen does not thin what can be
-  grabbed. Over that room the pointer takes the resize cursor of the direction the line moves in.
+  grabbed; where the screen's main pointer is a finger it is twenty-four pixels, centred the same way.
+  Over that room the pointer takes the resize cursor of the direction the line moves in.
 - **The line keeps its colour at rest and under the pointer, and takes the accent while it is
   dragged.** Focus brought by the keyboard fills the grab room with the accent at two fifths, with no
   ring; a press of the mouse gives no focus.
@@ -684,7 +685,9 @@ the shared style (`SPLIT_HANDLE`), or a host that sizes a region itself behind t
   release the handle holds the pointer, and while any handle is dragged no frame on the page takes
   the pointer, so the size follows the pointer over a frame, past the window's edge and anywhere
   else, and the drag ends wherever the button is let go. The page shows the resize cursor and
-  selects no text meanwhile. An arrow key along the line's direction of travel moves it one step.
+  selects no text meanwhile. The layer's stylesheet carries that shield, and `SplitHandle` brings it
+  with itself, so a page drawing the handle without the layer's stylesheet keeps it. An arrow key
+  along the line's direction of travel moves it one step.
 - **`SplitHandle` serves two kinds of host.** One binds the size in pixels with its bounds and says
   whether the sized region stands before the handle or after it; the handle then sizes it as it is
   dragged and stepped, mirrored in a right-to-left page, and the host keeps the size where it likes.

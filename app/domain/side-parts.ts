@@ -6,22 +6,23 @@ import type { SearchField } from "../../shared/search";
 // from the bottom edge on a phone.
 
 // The line parting two regions, on the component library's splitter handle and on the shared handle
-// alike (`docs/components.md`, "Parting two regions"): one hairline in the border colour, which takes
-// the accent while it is dragged and nothing under a resting pointer, and the room a hand aims at
-// around it, filled with the accent while the keyboard holds the focus. The handle takes only the
-// hairline's own pixel in the layout, so the parts on either side reach the line itself and leave no
-// strip beside it; the grab room is drawn over their edges instead, eight pixels centred on the
-// line's far edge, so thinning what is seen does not thin what can be grabbed. Nothing is placed with a
-// transform: a shifted line lands between device pixels and is drawn across two of them, which reads
-// as a doubled edge. The attributes are the library's splitter's own: its orientation names how the
-// parts stand, side by side or stacked, and its state names the drag. The `split-handle` class is what
-// the stylesheet finds a dragged handle by, to keep every frame from taking the pointer meanwhile.
+// alike (`docs/components.md`, "Parting two regions"): one hairline in the border colour, which
+// takes the accent while it is dragged and nothing under a resting pointer, and the room a hand
+// aims at around it, filled with the accent while the keyboard holds the focus. The handle takes
+// only the hairline's own pixel in the layout, so the parts on either side reach the line itself
+// and leave no strip beside it; the grab room is drawn over their edges instead, eight pixels
+// centred on the line's far edge and twenty-four where the main pointer is a finger, so thinning
+// what is seen does not thin what can be grabbed. Nothing is placed with a transform: a shifted
+// line lands between device pixels and is drawn across two of them, which reads as a doubled edge.
+// The attributes are the library's splitter's own: its orientation names how the parts stand, side
+// by side or stacked, and its state names the drag. The `split-handle` class is what the stylesheet
+// finds a dragged handle by, to keep every frame from taking the pointer meanwhile.
 export const SPLIT_HANDLE = [
   "split-handle relative shrink-0 touch-none select-none focus-visible:outline-none",
   "before:absolute before:inset-0 before:bg-(--ui-border) before:transition-colors data-[state=drag]:before:bg-primary",
   "after:absolute after:z-10 focus-visible:after:bg-primary/40",
-  "data-[orientation=horizontal]:w-px data-[orientation=horizontal]:cursor-col-resize data-[orientation=horizontal]:after:inset-y-0 data-[orientation=horizontal]:after:-start-[3px] data-[orientation=horizontal]:after:w-2",
-  "data-[orientation=vertical]:h-px data-[orientation=vertical]:cursor-row-resize data-[orientation=vertical]:after:inset-x-0 data-[orientation=vertical]:after:-top-[3px] data-[orientation=vertical]:after:h-2"
+  "data-[orientation=horizontal]:w-px data-[orientation=horizontal]:cursor-col-resize data-[orientation=horizontal]:after:inset-y-0 data-[orientation=horizontal]:after:-start-[3px] data-[orientation=horizontal]:after:w-2 pointer-coarse:data-[orientation=horizontal]:after:-start-[11px] pointer-coarse:data-[orientation=horizontal]:after:w-6",
+  "data-[orientation=vertical]:h-px data-[orientation=vertical]:cursor-row-resize data-[orientation=vertical]:after:inset-x-0 data-[orientation=vertical]:after:-top-[3px] data-[orientation=vertical]:after:h-2 pointer-coarse:data-[orientation=vertical]:after:-top-[11px] pointer-coarse:data-[orientation=vertical]:after:h-6"
 ].join(" ");
 
 // A side part risen from the bottom edge of a phone: the part reaches the sheet's edges and keeps its

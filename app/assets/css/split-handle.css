@@ -1,0 +1,20 @@
+/* A line parting two regions while it is dragged (`docs/components.md`, "Parting two regions"): no
+   frame on the page takes the pointer, so a frame's own document never swallows the moves or the
+   release, the page selects no text, and every place shows the resize cursor of the line's travel.
+   The layer's stylesheet carries it for every splitter in the shared style, and the shared handle
+   brings it itself, so a page that draws the handle without the layer's stylesheet keeps it too. */
+:root:has(.split-handle[data-state="drag"]) iframe {
+  pointer-events: none;
+}
+
+:root:has(.split-handle[data-state="drag"]) body {
+  user-select: none;
+}
+
+:root:has(.split-handle[data-state="drag"][data-orientation="horizontal"]) * {
+  cursor: col-resize !important;
+}
+
+:root:has(.split-handle[data-state="drag"][data-orientation="vertical"]) * {
+  cursor: row-resize !important;
+}
