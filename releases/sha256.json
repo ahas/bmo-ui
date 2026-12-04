@@ -478,5 +478,10 @@
     "sha256": "f7b5d5d19b4701305f05f81dc9529ffe73e6d971b08aab6229f854721a94aa83",
     "bound": "0.1.0-rev.23",
     "why": "It carries the day's packs and gives the catalogue the sortable handle's own example, with its data written again from the sources; nothing a bundle reads changed, so the bound stays."
+  },
+  "bmo-ui-1.1.0-0.nightly.20261204.tgz": {
+    "sha256": "0e3f15cec1d02b734b212e39f2d8c56a60001034d2b340cd340a6091591f02af",
+    "bound": "0.1.0-rev.23",
+    "why": "It adds the shared splitter handle and gives the splitter style the right panel's one-line look with a frame shield; nothing a bundle reads was taken away, so the bound stays."
   }
 }
