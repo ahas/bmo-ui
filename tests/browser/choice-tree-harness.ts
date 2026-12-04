@@ -13,9 +13,10 @@ import type { SideNode } from "../../app/domain/side-parts";
 import type { Component } from "vue";
 
 // The side tree (`docs/components.md`, "Choosing from a side tree") on a page that says nothing else:
-// three companies, the first holding a unit with a team under it and a second unit wearing a badge, the second named
-// with an icon and holding nothing until the test hands it its units, the key chosen written in the
-// body. The test reaches the page's state through `window.tree`: it hands the second company its
+// three companies, the first plain and holding a unit with a team under it and a second unit wearing
+// a badge and an icon, the second leading with a picture and holding nothing until the test hands it
+// its units, one of which wears both a picture and an icon, the third plain, the key chosen written in
+// the body. The test reaches the page's state through `window.tree`: it hands the second company its
 // units, chooses another node of its own accord, takes the nodes away as unread, says the read failed, has the body place the phone's opener
 // in a toolbar row of its own, and counts the choices, the refreshes and the drops handed over; the rows
 // take a drag of the harness's own kind, every row but the third company's. The page stands outside Nuxt, so the library is installed as a Vue plugin and the words
@@ -40,10 +41,11 @@ const WORDS = {
 // The kind of data a drag carries that the rows take.
 const HARNESS_DRAG = "application/x-harness-rows";
 
-// The second company's units, handed over by the test once the company is chosen.
+// The second company's units, handed over by the test once the company is chosen; Indigo wears both a
+// picture and an icon, the picture leading it.
 const ATLAS_UNITS: SideNode[] = [
   { key: 6, label: "Harbor", children: [{ key: 8, label: "Night shift" }] },
-  { key: 7, label: "Indigo" }
+  { key: 7, label: "Indigo", icon: "i-material-symbols-person", picture: "/pictures/indigo" }
 ];
 
 function nodesOf(atlasUnits: readonly SideNode[] | null): SideNode[] {
@@ -52,11 +54,11 @@ function nodesOf(atlasUnits: readonly SideNode[] | null): SideNode[] {
       key: "north",
       label: "Northwind",
       children: [
-        { key: 2, label: "Sales", children: [{ key: 3, label: "Field team" }] },
+        { key: 2, label: "Sales", icon: "i-material-symbols-domain", children: [{ key: 3, label: "Field team" }] },
         { key: 4, label: "Support", badge: "Desk" }
       ]
     },
-    { key: "atlas", label: "Atlas", icon: "i-material-symbols-domain", ...(atlasUnits === null ? {} : { children: [...atlasUnits] }) },
+    { key: "atlas", label: "Atlas", picture: "/pictures/atlas", ...(atlasUnits === null ? {} : { children: [...atlasUnits] }) },
     { key: "beacon", label: "Beacon" }
   ];
 }

@@ -42,7 +42,7 @@ wording keys listed here are the ones the layer's list holds.
 | `CardRow` | A heading over one line of cards that scrolls sideways, paged by a pointer's buttons and swiped by a finger, with the link that opens it whole. |
 | `ChoiceSelect` | The one select a value is chosen from a list in, the library's select menu searching once it holds more than seven choices, or always over a road that finds them or in free entry, where words no choice shows are offered as a new value, and a list of several values may end one at the separators the screen names. |
 | `ChoiceSidebar` | The list a screen chooses what its body stands for from: the host's choices, headings and indented rows under a search box that narrows them, beside the body behind a splitter whose width is kept on a wide screen, and a bottom drawer opened from one button carrying the chosen label on a narrow one, in a row of its own or placed by the body in a row of the body's; laid aside where the reader has one choice or none; its rows may be drawn by another part standing in their place, the search's words bound both ways. |
-| `ChoiceTree` | The side list for a tree: the host's nodes as the library's tree in the side list's place, each opened and closed by its chevron, the way to the chosen node standing open and marked, the search matching a label or a badge and keeping the nodes above every match, a row taking a drop of the kinds the host names, and nothing moving as the choice or the nodes change. |
+| `ChoiceTree` | The side list for a tree: the host's nodes as the library's tree in the side list's place, each row led by the library's avatar where its node carries a picture's address and by the node's icon otherwise, each opened and closed by its chevron, the way to the chosen node standing open and marked, the search matching a label or a badge and keeping the nodes above every match, a row taking a drop of the kinds the host names, and nothing moving as the choice or the nodes change. |
 | `ChooseAll` | The three-state checkbox that takes every row shown or gives the choice up. |
 | `ColumnResizeHandle` | The right edge of a column's name, dragged or moved with the arrow keys. |
 | `CreateButton` | The one button a screen creates from: a grey icon in its row on a wide screen, a floating primary icon on a phone drawn under every overlay, its key named in its tooltip; marked `contained`, an add that belongs to a row, a sidebar's or a list's head, a tab bar or a dialog's or a drawer's row, is that row's grey icon at every width, answering no key. |
@@ -111,7 +111,7 @@ Each is named with everything it exports.
 | `artwork` | `PictureSize`, `ArtworkShape`, `PORTRAIT`, `LANDSCAPE`, `SQUARE`, `ARTWORK_SHAPES`, `LANDSCAPE_FROM`, `SQUARE_PAST`, `FILLS_WITHIN`, `shapeOf`, `rowShape`, `fillsShape` |
 | `avatar-group` | `AvatarFace`, `FaceSize`, `FACE_FRAMES`, `facesShown` |
 | `bars` | `BarColor`, `BAR_SIZE`, `STACKED_LEGEND`, `INLINE_LEGEND`, `FOLDED_LEGEND` |
-| `choices` | `ChoiceItems`, `ChoiceKeys`, `ChoiceFind`, `SEARCH_ABOVE`, `CHOICE_FIND_PAUSE_MS`, `choiceCount`, `searchesChoices`, `choiceFields`, `narrowChoices`, `narrowChoicesInPlace`, `namedChoice`, `typedValue`, `cutValues`, `cutTyped`, `endsValue` |
+| `choices` | `ChoiceItems`, `ChoiceKeys`, `ChoiceFind`, `SEARCH_ABOVE`, `CHOICE_FIND_PAUSE_MS`, `choiceCount`, `searchesChoices`, `repeatedLabels`, `choiceFields`, `narrowChoices`, `narrowChoicesInPlace`, `namedChoice`, `typedValue`, `cutValues`, `cutTyped`, `endsValue` |
 | `chooseall` | `ChooseAllState`, `chooseAllState`, `chosenRuns`, `chooseAllPress`, `chooseAllLabel`, `CHOOSE_CELL`, `CHOOSE_GUTTER` |
 | `closing` | `OVERLAY_CLOSE_MS`, `useHeldWhileClosing` |
 | `clipboard` | `copyText` |
@@ -179,6 +179,10 @@ Each is named with everything it exports.
 
 - **`player` and `video` take a sound's and a video's address as given.** Where either is fetched
   from is the host's.
+- **`side-parts` takes a picture's address as given.** A side tree's node carries the address of its
+  holder's profile picture where one is kept, and the layer names no address of its own: where the
+  picture's bytes are read from is the host's, and the tree's rows lead with the library's avatar at
+  the address the host gives.
 - **`share-links` takes a link's road as given.** How a link is read, made and ended, the page it
   opens and the spans offered are the host's; the module holds their shapes and the one reading of a
   link's end, as the date it stands until.

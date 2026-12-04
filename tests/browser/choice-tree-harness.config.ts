@@ -17,14 +17,15 @@ const here = (path: string): string => fileURLToPath(new URL(path, import.meta.u
 const { default: appConfig } = (await import("../../app/app.config.ts")) as { default: { ui: Record<string, unknown> & { icons: Record<string, string> } } };
 
 // The marks the side tree draws: the library's own as the layer's app configuration names them, the
-// list's search, refresh and unfolding marks, the tree's chevron and the one node icon the page names.
+// list's search, refresh and unfolding marks, the tree's chevron and the node icons the page names.
 const TREE_ICONS = [
   ...["loading", "close"].map((name) => appConfig.ui.icons[name]!),
   "i-material-symbols-search",
   "i-material-symbols-refresh",
   "i-material-symbols-unfold-more",
   "i-material-symbols-keyboard-arrow-down",
-  "i-material-symbols-domain"
+  "i-material-symbols-domain",
+  "i-material-symbols-person"
 ];
 
 export default defineConfig({

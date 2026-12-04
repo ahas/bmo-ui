@@ -11,8 +11,9 @@ import type { Browser, Page } from "playwright-core";
 
 // The side tree drawn by a real browser (`docs/components.md`, "Choosing from a side tree"). At a desk's
 // width the tree stands beside the body, the search sharing one padding with its rows, its box, icon
-// and words on a row's leading with an icon, and each level standing in by the tree's own step; the way down to the chosen node stands open, each node above it
-// marked and heard as holding it. A node's badge stands on its label's line, and a drag of the host's kind lights the row it
+// and words on a row leading with a picture, and each level standing in by the tree's own step; the way down to the chosen node stands open, each node above it
+// marked and heard as holding it. Each row leads with its node's picture where it keeps one, the library's avatar at the mark's
+// own size and place, and with the mark where it keeps none; a node's badge stands on its label's line, and a drag of the host's kind lights the row it
 // stands over where the host takes it and hands its key over on the drop. The chosen row stands in the list's view
 // as it stands and as the host chooses another. Choosing another company and then handing that company its units
 // moves nothing: no row runs a transition or an animation, and every row stands at its own depth in
@@ -37,6 +38,36 @@ const PHONE = { width: 360, height: 780 };
 let out = "";
 let script = "";
 let browser: Browser;
+
+// A square of one colour as an uncompressed 24-bit BMP, which every browser decodes and which names no host.
+function square(side: number, colour: string): Buffer {
+  const [red, green, blue] = [1, 3, 5].map((at) => Number.parseInt(colour.slice(at, at + 2), 16)) as [number, number, number];
+  const row = Math.ceil((side * 3) / 4) * 4;
+  const pixels = row * side;
+  const file = Buffer.alloc(54 + pixels);
+
+  file.write("BM", 0, "ascii");
+  file.writeUInt32LE(54 + pixels, 2);
+  file.writeUInt32LE(54, 10);
+  file.writeUInt32LE(40, 14);
+  file.writeInt32LE(side, 18);
+  file.writeInt32LE(side, 22);
+  file.writeUInt16LE(1, 26);
+  file.writeUInt16LE(24, 28);
+  file.writeUInt32LE(pixels, 34);
+
+  for (let y = 0; y < side; y += 1) {
+    for (let x = 0; x < side; x += 1) {
+      const at = 54 + y * row + x * 3;
+
+      file[at] = blue;
+      file[at + 1] = green;
+      file[at + 2] = red;
+    }
+  }
+
+  return file;
+}
 
 beforeAll(async () => {
   if (!ready) return;
@@ -70,6 +101,7 @@ async function opened(viewport: { width: number; height: number }, reducedMotion
 
     if (path === "/choice-tree-harness.js") return route.fulfill({ contentType: "text/javascript", body: script });
     if (path === "/") return route.fulfill({ contentType: "text/html; charset=utf-8", body: PAGE });
+    if (path.startsWith("/pictures/")) return route.fulfill({ contentType: "image/bmp", body: square(20, "#8a8f98") });
 
     return route.fulfill({ status: 404, body: "" });
   });
@@ -111,37 +143,38 @@ interface Lines {
   searchIcon: number;
   searchWords: number;
   rowBox: number;
-  rowIcon: number;
+  rowPicture: number;
   rowWords: number;
   plainWords: number;
 }
 
 // Where the search and the top-level rows of the list in the scope start: the search's box, its icon
-// and its words; the box, the icon and the words of a row leading with an icon; and the words of one
-// with none.
+// and its words; the box, the picture and the words of a row leading with a picture; and the words of
+// one with neither.
 async function lines(page: Page, scope: string): Promise<Lines> {
   return await page.$eval(scope, (list) => {
     const left = (element: Element | null | undefined): number => element!.getBoundingClientRect().left;
     const input = list.querySelector<HTMLInputElement>("[data-choice-sidebar-search]")!;
-    const iconRow = list.querySelector('[data-choice-tree-row="string:atlas"]')!.closest("[role=treeitem]")!;
+    const pictureRow = list.querySelector('[data-choice-tree-row="string:atlas"]')!.closest("[role=treeitem]")!;
 
     return {
       searchBox: left(input),
       searchIcon: left(input.parentElement!.querySelector("[data-slot=leadingIcon]")),
       searchWords: left(input) + Number.parseFloat(getComputedStyle(input).paddingInlineStart),
-      rowBox: left(iconRow),
-      rowIcon: left(iconRow.querySelector("[data-choice-tree-icon]")),
-      rowWords: left(iconRow.querySelector("[data-choice-tree-row]")),
+      rowBox: left(pictureRow),
+      rowPicture: left(pictureRow.querySelector("[data-choice-tree-picture]")),
+      rowWords: left(pictureRow.querySelector("[data-choice-tree-row]")),
       plainWords: left(list.querySelector('[data-choice-tree-row="string:north"]'))
     };
   });
 }
 
 // The search and the rows share one padding: the search's box stands on the rows' box, its icon on
-// the rows' icons and its words on their words, and a row with no icon has its words on the icon line.
+// the rows' leading marks and its words on their words, and a row with neither has its words on the
+// mark line.
 function linedUp(at: Lines): void {
   expect(at.searchBox).toBe(at.rowBox);
-  expect(at.searchIcon).toBe(at.rowIcon);
+  expect(at.searchIcon).toBe(at.rowPicture);
   expect(at.searchWords).toBe(at.rowWords);
   expect(at.plainWords).toBe(at.searchIcon);
 }
@@ -248,6 +281,40 @@ describe.skipIf(!ready)("the side tree at a desk's width", () => {
     // Each node above the chosen one is heard as holding it, and no other.
     expect(await page.getByRole("treeitem", { name: /Holds the chosen/ }).count()).toBe(2);
     expect(await page.getByRole("treeitem", { name: /^Northwind\s*Holds the chosen$/ }).count()).toBe(1);
+    await page.close();
+  });
+
+  test("leads each row with its node's picture where it keeps one and with its mark otherwise", async () => {
+    const page = await opened(DESK);
+
+    // The picture is read once the browser has really drawn it.
+    await page.waitForFunction(() => [...document.querySelectorAll<HTMLImageElement>("[data-choice-tree-picture]")].every((image) => image.complete && image.naturalWidth > 0));
+
+    // The face a row leads with: whether it carries a picture or an icon, and the picture's address and box.
+    const faceOf = async (rowId: string) =>
+      await page.evaluate((rowId) => {
+        const item = document.querySelector(`[data-choice-tree-row="${rowId}"]`)!.closest("[role=treeitem]")!;
+        const picture = item.querySelector("[data-choice-tree-picture]");
+        const box = picture?.getBoundingClientRect();
+
+        return { picture: picture !== null, src: picture?.getAttribute("src"), width: box?.width, height: box?.height, icon: item.querySelector("[data-choice-tree-icon]") !== null };
+      }, rowId);
+
+    // Atlas keeps a picture and no icon: the library's avatar leads at the mark's own size, and no icon stands.
+    expect(await faceOf("string:atlas")).toEqual({ picture: true, src: "/pictures/atlas", width: 20, height: 20, icon: false });
+    // Sales keeps an icon and no picture: the mark leads.
+    expect(await faceOf("number:2")).toEqual({ picture: false, src: undefined, width: undefined, height: undefined, icon: true });
+    // Northwind and Beacon keep neither: no picture and no icon lead.
+    expect(await faceOf("string:north")).toEqual({ picture: false, src: undefined, width: undefined, height: undefined, icon: false });
+    expect(await faceOf("string:beacon")).toEqual({ picture: false, src: undefined, width: undefined, height: undefined, icon: false });
+
+    // A node keeping both leads with the picture, the mark standing aside: Indigo, a unit of Atlas.
+    await row(page, "Atlas").click();
+    await page.waitForFunction(() => document.querySelector("#chosen")?.textContent === "atlas");
+    await setState(page, { atlasUnits: true });
+    await page.waitForFunction(() => document.querySelectorAll("[data-choice-tree] [role=treeitem]").length === 8);
+
+    expect(await faceOf("number:7")).toEqual({ picture: true, src: "/pictures/indigo", width: 20, height: 20, icon: false });
     await page.close();
   });
 

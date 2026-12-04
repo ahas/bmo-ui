@@ -49,7 +49,7 @@ const TREE: SideNode[] = [
       { key: 4, label: "Support", badge: "Help line" }
     ]
   },
-  { key: "atlas", label: "Atlas", icon: "i-material-symbols-domain", children: [{ key: 5, label: "Sales desk" }] },
+  { key: "atlas", label: "Atlas", picture: "/pictures/atlas", icon: "i-material-symbols-domain", children: [{ key: 5, label: "Sales desk" }] },
   { key: "beacon", label: "Beacon" }
 ];
 
@@ -76,8 +76,12 @@ describe("the nodes a side tree's search keeps", () => {
   });
 
   test("leave a match none of whose nodes stays standing as a leaf, and nothing where nothing holds the words", () => {
-    expect(sideNodesMatching(TREE, "atlas")).toEqual([{ key: "atlas", label: "Atlas", icon: "i-material-symbols-domain" }]);
+    expect(sideNodesMatching(TREE, "atlas")).toEqual([{ key: "atlas", label: "Atlas", picture: "/pictures/atlas", icon: "i-material-symbols-domain" }]);
     expect(sideNodesMatching(TREE, "nothing like it")).toEqual([]);
+  });
+
+  test("carry a kept node's picture address through where it stands under the nodes above it", () => {
+    expect(sideNodesMatching(TREE, "sales desk")).toEqual([{ key: "atlas", label: "Atlas", picture: "/pictures/atlas", icon: "i-material-symbols-domain", children: [{ key: 5, label: "Sales desk" }] }]);
   });
 });
 

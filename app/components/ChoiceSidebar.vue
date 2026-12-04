@@ -15,8 +15,8 @@
 
   <DefineList v-slot="{ drawer }">
     <nav class="flex min-h-0 min-w-0 flex-1 flex-col" :aria-label="props.label" data-choice-sidebar-list>
-      <!-- Over rows leading with an icon the search stands on the rows' own box at their size, so its icon
-           and its words stand on theirs; over words alone its box stands on the words' line. -->
+      <!-- Over rows leading with an icon or a picture the search stands on the rows' own box at their size,
+           so its icon and its words stand on theirs; over words alone its box stands on the words' line. -->
       <div class="flex shrink-0 items-center gap-2" :class="[SIDE_HEAD.height, drawer ? '' : TAB_ROW_LINE, props.leadingIcons ? 'ps-1 pe-4' : 'px-4']">
         <UInput
           v-model="words"
@@ -123,8 +123,8 @@ interface Props {
   // The host's words for an empty list and for a search nothing matched, the pack's otherwise.
   emptyText?: string;
   noMatchText?: string;
-  // Whether the rows a part draws in the list's place lead with an icon, as the library's tree rows
-  // at their large size do, so the search lines up with them part for part.
+  // Whether the rows a part draws in the list's place lead with an icon or a picture, as the library's
+  // tree rows at their large size do, so the search lines up with them part for part.
   leadingIcons?: boolean;
   // Whether the body places the phone's opener itself, taken from its slot's `opener`, so the list
   // draws no row of its own for it.

@@ -105,12 +105,15 @@ function holdsWords(row: { label: string; line?: string }, words: string, locale
 }
 
 // The side tree a screen chooses what its body stands for from (`ChoiceTree`, `docs/components.md`,
-// "Choosing from a side tree"): each node by its key, the label it is shown by, the icon leading it
-// where it has one, the word of its kind drawn as a badge after the label where it has one, and the
-// nodes under it.
+// "Choosing from a side tree"): each node by its key, the label it is shown by, the address of the
+// profile picture where its holder keeps one, the icon leading it where it keeps no picture and the
+// host names one, the word of its kind drawn as a badge after the label where it has one, and the
+// nodes under it. A picture's address is the host's: the layer names no address of its own, and a
+// host reads the picture's bytes from its own service (`docs/boundary.md`, "Domain modules").
 export interface SideNode {
   key: string | number;
   label: string;
+  picture?: string;
   icon?: string;
   badge?: string;
   children?: readonly SideNode[];

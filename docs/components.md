@@ -769,9 +769,9 @@ are the component's.
   rows stays the list's: the head, the search box, the skeleton, the failure and the empty lines, the
   button and the drawer. The entries it is handed still name the chosen label and say whether the
   words leave anything, so the part standing in is drawn only where they do. A part whose rows lead
-  with an icon says so (`leadingIcons`), and the search lines up with those rows part for part: its
-  box stands on the rows' own box at the rows' size, its icon on their icons and its words on their
-  words.
+  with an icon or a picture says so (`leadingIcons`), and the search lines up with those rows part
+  for part: its box stands on the rows' own box at the rows' size, its icon on their leading marks
+  and its words on their words.
 
 ## Choosing from a side tree
 
@@ -782,15 +782,21 @@ in the same way, from the same component, and the props it shares with the side 
 there. What the tree holds, which node is chosen, what choosing does and what the body shows are the
 host's; how the tree is searched, drawn, opened and laid beside the body are the component's.
 
-- **The tree is the host's nodes, in its order.** Each node is a key, the label it is shown by, an
-  icon leading it where the host names one, a badge after its label where the host names one — a
+- **The tree is the host's nodes, in its order.** Each node is a key, the label it is shown by, the
+  address of its holder's profile picture where one is kept, an icon leading it where the host names
+  one and it keeps no picture, a badge after its label where the host names one — a
   word saying what kind of node it is, drawn as a small neutral badge on the label's line — and the
   nodes under it. How far a row stands in comes
   from its depth in the tree alone, at the library's own step for each level; the host computes no
-  indent. Where a node at the top level leads with an icon, the search and the rows share one
-  padding: the search's box stands on the rows' box, its icon on the rows' icons and its words on
-  their words, and a row with no icon has its words on the icon line. With no icon at the top level
-  the rows' words start on the search box's line, as the side list's do.
+  indent.
+- **A row leads with the picture where its node keeps one,** the library's avatar at the size and
+  place of the mark the row leads with otherwise, and with the mark where it keeps none; where a node
+  keeps both, the picture leads. The layer names no address of its own: the address is the host's,
+  and a host reads the picture's bytes from its own service.
+- Where a node at the top level leads with an icon or a picture, the search and the rows share one
+  padding: the search's box stands on the rows' box, its icon on the rows' leading marks and its
+  words on their words, and a row with neither has its words on the mark line. With neither at the
+  top level the rows' words start on the search box's line, as the side list's do.
 - **A node holding others opens and closes** by the chevron at its row's trailing end, which turns
   to say which, or by the library's own keys. The chevron is the only part of the row a press opens
   and closes it by. Its tooltip, the shared one (`HintTip`), names what a press does, in the pack's

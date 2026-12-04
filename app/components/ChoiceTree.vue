@@ -43,10 +43,13 @@
           :on-toggle="toggled"
           @update:expanded="setExpanded"
         >
-          <!-- A node's own icon alone, never the library's folder; a slot drawing nothing would hand the
-               library back its own, so a node with none draws a part that takes no room. -->
+          <!-- A node's picture leads where it keeps one, the library's avatar at the mark's own size and
+               place, its picture decorative as the row is named by its label; otherwise the node's own icon
+               alone, never the library's folder; a slot drawing nothing would hand the library back its
+               own, so a node with neither draws a part that takes no room. -->
           <template #item-leading="{ item }">
-            <UIcon v-if="item.icon" :name="item.icon" class="size-5 shrink-0" data-choice-tree-icon />
+            <UAvatar v-if="item.picture" :src="item.picture" alt="" size="2xs" data-choice-tree-picture />
+            <UIcon v-else-if="item.icon" :name="item.icon" class="size-5 shrink-0" data-choice-tree-icon />
             <span v-else class="hidden" />
           </template>
 
@@ -130,6 +133,7 @@ interface TreeRow extends TreeItem {
   id: string;
   key: string | number;
   label: string;
+  picture?: string;
   icon?: string;
   badge?: string;
   children?: TreeRow[];
@@ -171,8 +175,8 @@ const shown = computed(() => sideNodesMatching(props.nodes ?? [], words.value, c
 const rows = computed(() => shown.value.map(rowOf));
 const choices = computed(() => (props.nodes === null ? null : sideNodeChoices(props.nodes)));
 const expanded = computed(() => (searching.value ? searchOpened.value : opened.value));
-// Whether a row at the top level leads with an icon, which the search then lines up with.
-const leadingIcons = computed(() => (props.nodes ?? []).some((node) => node.icon !== undefined));
+// Whether a row at the top level leads with an icon or a picture, which the search then lines up with.
+const leadingIcons = computed(() => (props.nodes ?? []).some((node) => node.icon !== undefined || Boolean(node.picture)));
 // The way down to the chosen node, its own row last.
 const path = computed(() => sideNodePath(props.nodes ?? [], props.chosen).map(idOf));
 // The rows above the chosen one, each marked.
@@ -191,7 +195,7 @@ function idOfRow(row: TreeRow): string {
 function rowOf(node: SideNode): TreeRow {
   const children = node.children?.map(rowOf);
 
-  return { id: idOf(node.key), key: node.key, label: node.label, icon: node.icon, badge: node.badge, ...(children === undefined || children.length === 0 ? {} : { children }) };
+  return { id: idOf(node.key), key: node.key, label: node.label, picture: node.picture, icon: node.icon, badge: node.badge, ...(children === undefined || children.length === 0 ? {} : { children }) };
 }
 
 function findRow(among: readonly TreeRow[], id: string): TreeRow | undefined {
