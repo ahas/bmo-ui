@@ -493,5 +493,10 @@
     "sha256": "d2f6b09da1d13f53a60e015715e1e38c3240343caba8b6b11e9a0517c8b2002a",
     "bound": "0.1.0-rev.23",
     "why": "It stands a field's description under its control and a value's list at its control's width, showing the line under a label only on choices of one label, and breaks running sentences between words; nothing a bundle reads was taken away, so the bound stays."
+  },
+  "bmo-ui-1.1.0-0.nightly.20261205.2.tgz": {
+    "sha256": "0cd0a95831291e370e60e7e0dc4be04f0d1edb80a9bc312bb58863d2880bf7ff",
+    "bound": "0.1.0-rev.23",
+    "why": "It has a dragged split handle mark the page's root, which the frame shield reads, instead of a rule that asked the whole page at every state change; nothing a bundle reads was taken away, so the bound stays."
   }
 }
