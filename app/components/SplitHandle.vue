@@ -2,8 +2,9 @@
   <!-- The line parting two regions (`docs/components.md`, "Parting two regions"), in the shared
        splitter's look. It takes the line's own pixel in the layout and draws its grab room over the
        regions beside it; the host names it and places it. A press holds the pointer until the release,
-       wherever that happens, and the drag's state is what the stylesheet keeps every frame from taking
-       the pointer by. A mouse press gives it no focus, so only the keyboard fills its grab room. -->
+       wherever that happens, and the mark the drag sets on the page's root is what the stylesheet keeps
+       every frame from taking the pointer by. A mouse press gives it no focus, so only the keyboard
+       fills its grab room. -->
   <div
     role="separator"
     tabindex="0"
@@ -23,7 +24,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, onBeforeUnmount, ref } from "vue";
 
 import { SPLIT_HANDLE } from "../domain/side-parts";
 
@@ -54,6 +55,11 @@ const emit = defineEmits<{
 }>();
 
 const dragging = ref(false);
+// The page's root carries the drag's direction while a handle is dragged, and the stylesheet's shield reads it
+// there alone: a rule that asked the whole page whether some handle is dragged would be asked again at every
+// change of any element's state, and restyle the whole page each time.
+const DRAG_MARK = "data-split-drag";
+let marked: Document | null = null;
 const bounded = computed(() => props.size !== undefined);
 
 function clamp(size: number): number {
@@ -93,6 +99,7 @@ function hold(event: PointerEvent): void {
 
     if (dragging.value) {
       dragging.value = false;
+      unmark();
       emit("dragging", false);
     }
   };
@@ -108,8 +115,18 @@ function hold(event: PointerEvent): void {
   handle.addEventListener("pointercancel", end);
   handle.addEventListener("lostpointercapture", end);
   dragging.value = true;
+  handle.ownerDocument.documentElement.setAttribute(DRAG_MARK, props.orientation);
+  marked = handle.ownerDocument;
   emit("dragging", true);
 }
+
+function unmark(): void {
+  marked?.documentElement.removeAttribute(DRAG_MARK);
+  marked = null;
+}
+
+// A handle taken away mid-drag leaves no shield behind.
+onBeforeUnmount(unmark);
 
 const KEYS: Record<"horizontal" | "vertical", Record<string, number>> = {
   horizontal: { ArrowLeft: -1, ArrowRight: 1 },

@@ -2,19 +2,21 @@
    frame on the page takes the pointer, so a frame's own document never swallows the moves or the
    release, the page selects no text, and every place shows the resize cursor of the line's travel.
    The layer's stylesheet carries it for every splitter in the shared style, and the shared handle
-   brings it itself, so a page that draws the handle without the layer's stylesheet keeps it too. */
-:root:has(.split-handle[data-state="drag"]) iframe {
+   brings it itself, so a page that draws the handle without the layer's stylesheet keeps it too. It reads
+   the mark the dragged handle sets on the page's root, never the page's elements, so no other change on
+   the page restyles the whole page. */
+:root[data-split-drag] iframe {
   pointer-events: none;
 }
 
-:root:has(.split-handle[data-state="drag"]) body {
+:root[data-split-drag] body {
   user-select: none;
 }
 
-:root:has(.split-handle[data-state="drag"][data-orientation="horizontal"]) * {
+:root[data-split-drag="horizontal"] * {
   cursor: col-resize !important;
 }
 
-:root:has(.split-handle[data-state="drag"][data-orientation="vertical"]) * {
+:root[data-split-drag="vertical"] * {
   cursor: row-resize !important;
 }

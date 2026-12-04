@@ -699,7 +699,9 @@ the shared style (`SPLIT_HANDLE`), or a host that sizes a region itself behind t
   the pointer, so the size follows the pointer over a frame, past the window's edge and anywhere
   else, and the drag ends wherever the button is let go. The page shows the resize cursor and
   selects no text meanwhile. The layer's stylesheet carries that shield, and `SplitHandle` brings it
-  with itself, so a page drawing the handle without the layer's stylesheet keeps it. An arrow key
+  with itself, so a page drawing the handle without the layer's stylesheet keeps it. The dragged handle
+  marks the page's root and the shield reads that mark alone, so a change anywhere else on the page
+  never restyles the whole page. An arrow key
   along the line's direction of travel moves it one step.
 - **`SplitHandle` serves two kinds of host.** One binds the size in pixels with its bounds and says
   whether the sized region stands before the handle or after it; the handle then sizes it as it is

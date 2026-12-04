@@ -211,8 +211,10 @@ describe.skipIf(!ready)("dragging the shared splitter", () => {
     await page.mouse.move(at.x, at.y);
     await page.mouse.down();
 
-    // Every frame on the page stops taking the pointer while a handle is dragged.
+    // Every frame on the page stops taking the pointer while a handle is dragged, by the mark the handle sets
+    // on the page's root.
     expect(await page.$$eval("iframe", (frames) => frames.map((one) => getComputedStyle(one).pointerEvents))).toEqual(["none", "none"]);
+    expect(await page.evaluate(() => document.documentElement.getAttribute("data-split-drag"))).toBe("horizontal");
 
     for (let step = 1; step <= 10; step += 1) await page.mouse.move(at.x + step * 30, at.y);
 
@@ -225,6 +227,7 @@ describe.skipIf(!ready)("dragging the shared splitter", () => {
     expect([ended.drags, ended.ends]).toEqual([1, 1]);
     expect((await look(page, OWN)).state).toBe("inactive");
     expect(await page.$$eval("iframe", (frames) => frames.map((one) => getComputedStyle(one).pointerEvents))).toEqual(["auto", "auto"]);
+    expect(await page.evaluate(() => document.documentElement.hasAttribute("data-split-drag"))).toBe(false);
 
     // With the button up, the pointer moves nothing.
     await page.mouse.move(at.x - 100, at.y);
