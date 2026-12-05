@@ -638,7 +638,7 @@
     {
       "name": "ChoiceTree",
       "kind": "component",
-      "line": "The side list for a tree: the host's nodes as the library's tree in the side list's place, each opened and closed by its chevron, the way to the chosen node standing open and marked, the search matching a label or a badge and keeping the nodes above every match, a row taking a drop of the kinds the host names, and nothing moving as the choice or the nodes change.",
+      "line": "The side list for a tree: the host's nodes as the library's tree in the side list's place, each row led by the library's avatar where its node carries a picture's address and by the node's icon otherwise, each opened and closed by its chevron, the way to the chosen node standing open and marked, the search matching a label or a badge and keeping the nodes above every match, a row taking a drop of the kinds the host names, and nothing moving as the choice or the nodes change.",
       "props": [
         {
           "name": "label",
