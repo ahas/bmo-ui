@@ -3238,7 +3238,7 @@
     {
       "name": "overlays",
       "kind": "page-plugin",
-      "line": "What the library floats closes to the back gesture and to a finger's tap away from it."
+      "line": "What the library floats closes to the back gesture and to a finger's tap away from it, and stands over what it was opened from."
     },
     {
       "name": "painted",
