@@ -20,10 +20,13 @@ import NumberInput from "../../app/components/NumberInput.vue";
 import ImageViewer from "../../app/components/ImageViewer.vue";
 import MarkupButtonTip from "../../app/components/MarkupButtonTip.vue";
 import SettingsDialog from "../../app/components/SettingsDialog.vue";
+import SettingsGroup from "../../app/components/SettingsGroup.vue";
+import SettingsRow from "../../app/components/SettingsRow.vue";
 import TabBar from "../../app/components/TabBar.vue";
 import TabSwitch from "../../app/components/TabSwitch.vue";
 import ToolBar from "../../app/components/ToolBar.vue";
 import { copyFromPress } from "../../app/domain/code-copy";
+import HeldTooltip from "../../app/overrides/Tooltip.vue";
 import { menuContent } from "../../app/domain/create-button";
 import { closeLayer, openLayer } from "../../app/domain/layers";
 import sheet from "./toolbar-harness.css?inline";
@@ -56,7 +59,10 @@ import type { CreateButtonHandle } from "../../app/domain/create-button";
 // the dialogs it opens over any screen; opened with `?window`, it holds a floating window, open and
 // drawn as the app is first mounted, and a dialog opened over it on the page's word. The page stands
 // outside Nuxt, so the library is installed as a Vue plugin and the words are handed over here, and
-// the router the floating window's Back reads stands in as one that changes nothing. Opened with
+// the router the floating window's Back reads stands in as one that changes nothing. Opened with `?held`, it
+// holds buttons under the tooltip a screen writes by the library's name, the layer's own standing in it as it
+// does in a host, one with words and one with none, each press counted, and two settings groups, one with a
+// button beside its heading. Opened with
 // `?viewer-over-sheet`, it holds the picture viewer set up ahead of a sheet standing open, and a button in
 // the sheet opening the viewer, as a screen sets up its viewer beside a sheet it is opened from.
 
@@ -252,6 +258,23 @@ const Page = defineComponent(() => {
         h(FloatingWindow, { open: true, name: "harness-window", label: "Window", pillLabel: "Window" }, () => h("p", { class: "p-4" }, "Inside")),
         h(UModal, { open: dialog.value, "onUpdate:open": (value: boolean) => (dialog.value = value), title: "Dialog" }, { body: () => h("p", "Words") })
       ]);
+  }
+
+  if (new URLSearchParams(location.search).has("held")) {
+    const pressed: string[] = [];
+
+    (window as unknown as { pressed: string[] }).pressed = pressed;
+    const press = (id: string) => () => pressed.push(id);
+    const button = (id: string) => h(UButton, { id, icon: "i-material-symbols-refresh", color: "neutral", variant: "ghost", square: true, "aria-label": id, onClick: press(id) });
+
+    return () =>
+      h(UApp, null, () =>
+        h("div", { class: "flex flex-col gap-4 p-4" }, [
+          h("div", { class: "flex items-center gap-4" }, [h(HeldTooltip, { text: "Change" }, () => button("change")), h(HeldTooltip, {}, () => button("wordless"))]),
+          h(SettingsGroup, { id: "plain-group", title: "Plain" }, () => h(SettingsRow, { label: "One" }, () => "1")),
+          h(SettingsGroup, { id: "aside-group", title: "Beside" }, { default: () => h(SettingsRow, { label: "Two" }, () => "2"), aside: () => h(UButton, { variant: "outline", color: "neutral", label: "Add" }) })
+        ])
+      );
   }
 
   if (new URLSearchParams(location.search).has("markup")) {

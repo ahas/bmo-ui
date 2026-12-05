@@ -8,7 +8,7 @@
        inside a box no wider than a phone has room for, so a long name is read whole. Its own box
        around what it stands on is marked where it holds one element and no words, so a row that
        lays out its controls reads the box as the control inside it. -->
-  <UTooltip
+  <LibraryTooltip
     v-model:open="shown"
     :text="props.text"
     :kbds="props.kbds"
@@ -39,10 +39,14 @@
     >
       <slot />
     </component>
-  </UTooltip>
+  </LibraryTooltip>
 </template>
 
 <script setup lang="ts">
+// The library's own tooltip, beneath the layer's own that a screen's tooltip is: this one answers a
+// finger itself.
+import LibraryTooltip from "@nuxt/ui/components/Tooltip.vue";
+
 import { pressTravelled, useLongPress } from "../domain/longpress";
 import { focusHandedBack, focusTakenOnOpen } from "../domain/overlays";
 import { TOOLTIP_PROVIDER, TOOLTIP_UI } from "../domain/tooltip";

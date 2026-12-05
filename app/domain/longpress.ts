@@ -44,6 +44,22 @@ export function scrollMoved(was: ScrollPlace | undefined, now: ScrollPlace): boo
 // nothing is told from a scroll whichever surface saw the box before.
 const seen = new WeakMap<Element, ScrollPlace>();
 
+// What a held element stops while the finger is on it: the phone's own selection and its menu over
+// the words, which would otherwise take the hold.
+const SELECTION_PROPERTIES = ["user-select", "-webkit-user-select", "-webkit-touch-callout"];
+
+// Turns the phone's selection and its own menu off on an element a finger rests on, or back on as
+// the finger lifts.
+export function holdSelection(element: HTMLElement, off: boolean): void {
+  for (const property of SELECTION_PROPERTIES) {
+    if (off) {
+      element.style.setProperty(property, "none");
+    } else {
+      element.style.removeProperty(property);
+    }
+  }
+}
+
 export interface TouchPoint {
   x: number;
   y: number;

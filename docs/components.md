@@ -347,6 +347,7 @@ default; a screen supplies what it holds and what a press means there. Every exp
   the host's; the layer supplies what a section is built from.
 - **A section's content stands in groups** (`SettingsGroup`) under small headings, each group a column
   of rows parted by hairlines, with room beside its heading for something centred on it at its right.
+  The heading's line stands 8px clear above and below, on the 4px grid, whatever stands beside it.
 - **A row** (`SettingsRow`) carries its name and, where needed, one muted line under it at the left,
   and its control at the right: a choice of two or three a segmented control (`SettingsSegment`, a
   group of radios to a screen reader, named by the setting it stands for), a longer one a list, an
@@ -915,13 +916,18 @@ host's; how the tree is searched, drawn, opened and laid beside the body are the
   anywhere puts it away, and so does the resting finger moving on past the held finger's ten pixels
   while it is still down, as it does to drag what it rested on; a finger that moved on lifts as the
   drag's, and the next tap on what it stands on presses it.
+- **Every tooltip a screen writes with the library's own name answers a held finger the same way.**
+  The layer stands its own tooltip under that name: it draws the library's with everything the screen
+  hands it, and a finger resting on what it stands on brings it up by the one held finger, lifting
+  presses nothing, the next touch anywhere puts it away, and the finger moving on past the held
+  finger's ten pixels while it is still down puts it away at once. A tooltip with no words, or switched
+  off, holds nothing, and a tap presses what it stands on. The layer's own tooltips and page layers
+  answer a finger themselves and draw the library's directly.
 - **What a tap acts on is named the shared tooltip's way too:** an icon button through the layer's
   icon button, a choice of the view switch shown as its icon alone through the shared tooltip
   marked as standing on a press, and a button a host writes as markup, or the library draws inside a
   component of its own where the layer can stand nothing around it, through the markup button
-  layer. The library's own tooltip comes up for a pointer and a focus alone, so nothing the layer
-  draws, and nothing a host draws, names a control with it, and the stylesheet draws no name of its
-  own over any control.
+  layer. The stylesheet draws no name of its own over any control.
 - **A control a key presses names that key in its tooltip,** after its words, in the library's key
   marks; the shared tooltip and the layer's icon button take the keys to show beside the name.
 - **A tooltip switched off comes up for nothing:** no hover, no focus, no tap and no resting finger opens it, so

@@ -1,11 +1,21 @@
 import { fileURLToPath } from "node:url";
 
+import { standHeldTooltip } from "./shared/held-tooltip";
 import { DEFAULT_SCHEME, SCHEME_COOKIE } from "./shared/screen-mode";
+
+import type { Nuxt } from "nuxt/schema";
 
 // The layer a consumer extends. It brings the component library and what every screen built on it
 // stands on; the host brings its own modules, its language pack, its address and its pages.
 export default defineNuxtConfig({
-  modules: ["@nuxt/ui"],
+  // The library's tooltip is stood by the layer's own under the same name, so every tooltip a screen
+  // writes answers a held finger (`docs/components.md`, "Tooltips").
+  modules: [
+    "@nuxt/ui",
+    (_options: unknown, nuxt: Nuxt) => {
+      nuxt.hook("components:extend", (components) => standHeldTooltip(components, fileURLToPath(new URL("./app/overrides/Tooltip.vue", import.meta.url))));
+    }
+  ],
   // The layer's stylesheet, named from the layer's own folder: an alias in a layer's configuration
   // is read against the host that extends it.
   css: [fileURLToPath(new URL("./app/assets/css/main.css", import.meta.url))],

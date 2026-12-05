@@ -3,7 +3,7 @@
        (`docs/components.md`, "Tooltips"): a button carrying its name in `data-tooltip`, found under
        a pointer, a keyboard focus or a held finger and named in the shared tooltip over it. Its words
        follow the button's, so a name a press changes comes up over the button at once. -->
-  <UTooltip
+  <LibraryTooltip
     v-model:open="shown"
     :text="words"
     :content="content"
@@ -16,6 +16,10 @@
 </template>
 
 <script setup lang="ts">
+// The library's own tooltip, beneath the layer's own that a screen's tooltip is: this one answers a
+// finger itself.
+import LibraryTooltip from "@nuxt/ui/components/Tooltip.vue";
+
 import { markupButtonAt, markupButtonIn, markupButtonWords } from "../domain/markup-buttons";
 import { PAGE_TIP_UI, usePageTip } from "../domain/page-tip";
 

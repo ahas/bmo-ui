@@ -140,7 +140,7 @@ Each is named with everything it exports.
 | `list-place` | `scrollable`, `reached`, `useListPlace` |
 | `list-preview` | `PREVIEW_ITEM`, `HighlightedItem`, `ListPreview`, `useListPreview` |
 | `loading` | `useInitialRead`, `useLastRead`, `markPainted`, `usePainted` |
-| `longpress` | `HOLD_MS`, `HOLD_SLOP_PX`, `SCROLL_STILL_PX`, `TouchPoint`, `ScrollPlace`, `pressTravelled`, `stillGliding`, `scrollMoved`, `LongPress`, `useLongPress`, `followSurface` |
+| `longpress` | `HOLD_MS`, `HOLD_SLOP_PX`, `SCROLL_STILL_PX`, `TouchPoint`, `ScrollPlace`, `pressTravelled`, `stillGliding`, `scrollMoved`, `LongPress`, `useLongPress`, `followSurface`, `holdSelection` |
 | `markup-buttons` | `MARKUP_BUTTON`, `markupButtonAt`, `markupButtonIn`, `markupButtonWords` |
 | `marquee` | `MARQUEE_SLACK_PX`, `MARQUEE_SPEED_PX_PER_SECOND`, `MARQUEE_TRAVEL_SHARE`, `MARQUEE_MIN_SECONDS`, `MarqueeVars`, `MarqueeMotion`, `marqueeDistance`, `marqueeSeconds`, `marqueeVars`, `useMarquee` |
 | `modality` | `InputModality`, `MODALITY_ATTRIBUTE`, `modalityOfKey`, `watchInputModality` |
@@ -227,6 +227,7 @@ Each is named with everything it exports.
 | `files` | `FileConflict` |
 | `code-language` | `codeLanguage` |
 | `screen-mode` | `DocumentScheme`, `DEFAULT_SCHEME`, `SCHEME_COOKIE`, `isDocumentScheme` |
+| `held-tooltip` | `RegisteredComponent`, `standHeldTooltip` |
 | `console-manifest` | `CONSOLE_MANIFEST_ROUTE`, `OWNER_KEY_HEADER`, `OWNER_ROLE_HEADER`, `CONSOLE_ROLES`, `ConsoleRole`, `CONSOLE_SIDEBAR_SECTIONS`, `ConsoleSidebarSection`, `RELAY_METHODS`, `RelayMethod`, `LAYER_VERSION`, `LAYER_BOUND`, `LAYER_RANGE`, `CONSOLE_SHARED_LIBRARIES`, `ConsoleManifest`, `CONSOLE_MANIFEST_SCHEMA`, `consoleManifest`, `onThisLayer`, `missingUses`, `LAYER_OFFERS`, `roleAllows`, `sectionFor`, `titleFor`, `screensCall`, `relaysRoute`, `shareRead`, `ShareHead`, `SHARE_HEAD_LANGUAGE_QUERY`, `shareHeadPath`, `shareHead`, `noticePlace`, `NoticeReaders`, `noticeReaders`, `movedScreenAddress`, `ConsoleWords`, `ConsoleBundleModule` |
 
 - **`search` folds letter case in the locale each call is handed,** the runtime's own where none is.
@@ -507,6 +508,10 @@ Every token is a custom property stated by the layer's stylesheet on the root un
   and foot at every width, and their close in the head's row on the title's centre line; sheets
   clear of the safe area; popovers held to their room; the message bar's focus on its bar; text
   areas at full width.
+- **The library's tooltip** is stood by the layer's own under its name (`docs/components.md`,
+  "Tooltips"): the layer's Nuxt configuration points `UTooltip`, as the host's components resolve it,
+  at a component that draws the library's tooltip with everything it is handed and adds a held
+  finger. Nothing changes for a pointer or the keyboard, and a screen writes nothing for it.
 - **The layer's error page** (`docs/components.md`, "The error page") stands in place of the
   framework's own in every host that brings none of its own.
 - **The layer's Nuxt configuration** brings the library as its module with its semantic colours, the

@@ -1,6 +1,6 @@
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
 
-import { pressTravelled, useLongPress } from "./longpress";
+import { holdSelection, pressTravelled, useLongPress } from "./longpress";
 import { focusHandedBack, focusTakenOnOpen } from "./overlays";
 import { TOOLTIP_UI } from "./tooltip";
 
@@ -16,9 +16,6 @@ import type { ComputedRef, Ref, ShallowRef, WritableComputedRef } from "vue";
 // the next answers at once.
 const HOVER_WAIT_MS = 700;
 const SKIP_WAIT_MS = 300;
-// What a held element stops while the finger is on it: the phone's own selection and its menu over
-// the words, which would otherwise take the hold.
-const SELECTION_PROPERTIES = ["user-select", "-webkit-user-select", "-webkit-touch-callout"];
 
 // A layer is mounted with the app, before any dialog or notice opens, so its tooltip is put in front
 // of them all by its stacking order rather than its place in the page: what it names is always the
@@ -187,13 +184,7 @@ export function usePageTip(finder: PageTipFinder): PageTip {
   function stillResting(off: boolean): void {
     if (resting === null) return;
 
-    for (const property of SELECTION_PROPERTIES) {
-      if (off) {
-        resting.style.setProperty(property, "none");
-      } else {
-        resting.style.removeProperty(property);
-      }
-    }
+    holdSelection(resting, off);
 
     if (!off) resting = null;
   }

@@ -111,6 +111,8 @@ async function open(width: (typeof WIDTHS)[number], scheme: (typeof SCHEMES)[num
           ? WINDOW
           : query === "?icons"
             ? "#menu-opener"
+            : query === "?held"
+              ? "#aside-group"
             : query === "?viewer-over-sheet"
               ? "#open-viewer"
               : "[role=dialog] [data-slot=footer] [data-slot=base]"
@@ -524,6 +526,115 @@ describe.skipIf(!ready)("an icon button under a finger", () => {
         { timeout: 3_000 }
       );
       expect(await tips()).not.toContain(button.label);
+    });
+  }
+});
+
+// The tooltip a screen writes by the library's name (`docs/components.md`, "Tooltips"), the layer's own
+// standing in it, under a real finger: held on a button it names it and, lifting, presses nothing; the next
+// touch anywhere puts it away; a tap presses the button. One with no words holds nothing, so the finger's
+// lift is its press.
+describe.skipIf(!ready)("a screen's own tooltip under a finger", () => {
+  const HELD_MS = HOLD_MS + 400;
+  let touch: TouchSession;
+
+  beforeAll(async () => {
+    touch = await openTouch();
+    await touch.page.route(`${ORIGIN}/**`, (route) => {
+      const path = new URL(route.request().url()).pathname;
+
+      if (path === "/toolbar-harness.js") return route.fulfill({ contentType: "text/javascript", body: script });
+      if (path === "/") return route.fulfill({ contentType: "text/html; charset=utf-8", body: PAGE });
+
+      return route.fulfill({ status: 404, body: "" });
+    });
+  }, BROWSER_HOOK_MS);
+
+  afterAll(async () => {
+    await touch?.close();
+  });
+
+  async function pressed(): Promise<string[]> {
+    return await touch.page.evaluate(() => [...(window as unknown as { pressed: string[] }).pressed]);
+  }
+
+  async function tipShown(words: string): Promise<boolean> {
+    return await touch.page.evaluate((text) => [...document.querySelectorAll("[role=tooltip]")].some((tip) => tip.textContent === text), words);
+  }
+
+  test("names the button under a held finger, presses nothing as the finger lifts, and presses it on a tap", async () => {
+    const { page } = touch;
+
+    await page.goto(`${ORIGIN}/?held`);
+    await page.waitForSelector("#change");
+
+    const at = await centreOf(page, "#change");
+
+    await touch.press(at, { holdMs: HELD_MS });
+    await page.waitForFunction(() => [...document.querySelectorAll("[role=tooltip]")].some((tip) => tip.textContent === "Change"), undefined, { timeout: 3_000 });
+    expect(await pressed()).toEqual([]);
+    expect(await tipShown("Change")).toBe(true);
+
+    await touch.tap({ x: 2, y: page.viewportSize()!.height - 2 });
+    await page.waitForFunction(() => ![...document.querySelectorAll("[role=tooltip]")].some((tip) => tip.textContent === "Change"), undefined, { timeout: 3_000 });
+    expect(await pressed()).toEqual([]);
+
+    await touch.tap(at);
+    await page.waitForFunction(() => (window as unknown as { pressed: string[] }).pressed.length > 0, undefined, { timeout: 3_000 });
+    expect(await pressed()).toEqual(["change"]);
+    expect(await tipShown("Change")).toBe(false);
+  });
+
+  test("puts the name away as the resting finger moves on past the held finger's distance", async () => {
+    const { page } = touch;
+
+    await page.goto(`${ORIGIN}/?held`);
+    await page.waitForSelector("#change");
+
+    const at = await centreOf(page, "#change");
+
+    await touch.swipe(at, { x: at.x + 40, y: at.y + 40 }, { holdMs: HELD_MS });
+    await page.waitForFunction(() => ![...document.querySelectorAll("[role=tooltip][data-state]")].some((tip) => tip.textContent === "Change"), undefined, { timeout: 3_000 });
+    expect(await pressed()).toEqual([]);
+  });
+
+  test("holds nothing on a tooltip with no words, so the finger's lift presses the button", async () => {
+    const { page } = touch;
+
+    await page.goto(`${ORIGIN}/?held`);
+    await page.waitForSelector("#wordless");
+
+    await touch.press(await centreOf(page, "#wordless"), { holdMs: HELD_MS });
+    await page.waitForFunction(() => (window as unknown as { pressed: string[] }).pressed.length > 0, undefined, { timeout: 3_000 });
+    expect(await pressed()).toEqual(["wordless"]);
+  });
+});
+
+// A settings group's heading (`docs/components.md`, "Settings") stands its line of words 8px clear above and
+// below, on the 4px grid, with or without a button beside it.
+describe.skipIf(!ready)("a settings group's heading", () => {
+  let context: BrowserContext;
+  let page: Page;
+
+  beforeAll(async () => {
+    ({ context, page } = await open(WIDTHS[1]!, "light", "?held"));
+  }, BROWSER_HOOK_MS);
+
+  afterAll(async () => {
+    await context?.close();
+  });
+
+  for (const group of ["#plain-group", "#aside-group"]) {
+    test(`stands its words 8px clear above and below in ${group}`, async () => {
+      const gaps = await page.$eval(group, (section) => {
+        const row = section.firstElementChild!.getBoundingClientRect();
+        const words = section.querySelector("h3")!.getBoundingClientRect();
+        const body = section.lastElementChild!.getBoundingClientRect();
+
+        return { above: words.top - row.top, below: body.top - words.bottom };
+      });
+
+      expect(gaps).toEqual({ above: 8, below: 8 });
     });
   }
 });
