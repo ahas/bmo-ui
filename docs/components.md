@@ -728,6 +728,14 @@ are the component's.
   may carry a muted line under its label. The chosen value is marked as the page's current one, and
   choosing a row hands its value to the host, which chooses it in its own way — a step of the
   history, a value of its own. Rows are the library's ghost buttons, the chosen one soft.
+- **A row may carry a place of the host's at its trailing end** (the `trailing` slot, handed the
+  entry and whether it is the chosen one): an icon button, or the trigger of a menu that sets the
+  entry's state in place. The place stands over the row's button as its sibling, never inside it,
+  inset by the row's own small step from the row's end and centred on the row's height, and the
+  row's words end where it begins, however wide the host's place stands. A press on it chooses
+  nothing and leaves the drawer open; the host's menu opens over the phone's drawer, every item
+  taking its press, and Back takes the menu off alone. What the place holds and what it does are
+  the host's.
 - **A search box heads the list,** with the search icon leading and the host's name for the list in
   its accessible name, and an action of the host's beside it at the head's trailing end, an add among
   them. Typing narrows the rows to those whose label or line under it holds the words, through the

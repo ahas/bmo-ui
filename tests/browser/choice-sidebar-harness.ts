@@ -4,6 +4,7 @@ import { createI18n } from "vue-i18n";
 
 import UApp from "@nuxt/ui/components/App.vue";
 import UButton from "@nuxt/ui/components/Button.vue";
+import UDropdownMenu from "@nuxt/ui/components/DropdownMenu.vue";
 import UInput from "@nuxt/ui/components/Input.vue";
 import UModal from "@nuxt/ui/components/Modal.vue";
 import USelect from "@nuxt/ui/components/Select.vue";
@@ -16,7 +17,7 @@ import { markPainted } from "../../app/domain/loading";
 import { watchOverlays } from "../../app/domain/overlays";
 import sheet from "./choice-sidebar-harness.css?inline";
 
-import type { SideEntry } from "../../app/domain/side-parts";
+import type { SideChoice, SideEntry } from "../../app/domain/side-parts";
 import type { Component } from "vue";
 
 // The side list (`docs/components.md`, "Choosing from a side list") on a page that says nothing else:
@@ -24,11 +25,13 @@ import type { Component } from "vue";
 // the team carrying a line under its label, then nine more companies, with an add at the head and the
 // value chosen written in the body. The add opens the screen's dialog, set up with the page ahead of
 // the list and so ahead of its phone drawer, holding a name field, a kind chosen from a select, a
-// clear button with its tooltip, and a save that writes the kind and the name onto the body's words. The test reaches the page's state through `window.sidebar`: it
+// clear button with its tooltip, and a save that writes the kind and the name onto the body's words.
+// The test reaches the page's state through `window.sidebar`: it
 // lays the list aside, has the body place the phone's opener in a toolbar row of its own, takes the
-// entries away as unread, says the read failed, counts the refreshes asked for, and heads the body
-// with the shared table or its placeholder above the words. The page stands outside Nuxt, so the
-// library is installed as a Vue plugin and the words are handed over here.
+// entries away as unread, says the read failed, counts the refreshes asked for, heads the body with
+// the shared table or its placeholder above the words, and stands a menu at each row's trailing end.
+// The page stands outside Nuxt, so the library is installed as a Vue plugin and the words are handed
+// over here.
 
 Object.assign(globalThis, {
   watch,
@@ -74,9 +77,12 @@ interface SidebarState {
   entries: SideEntry[] | null;
   failure: string;
   retries: number;
+  // Whether each row carries a menu at its trailing end, and what its menu last set, as `value:state`.
+  trailing: boolean;
+  set: string;
 }
 
-const state = ref<SidebarState>({ body: "words", listed: true, openerInBody: false, entries: ENTRIES, failure: "", retries: 0 });
+const state = ref<SidebarState>({ body: "words", listed: true, openerInBody: false, entries: ENTRIES, failure: "", retries: 0, trailing: false, set: "" });
 const chosen = ref<string | number>(1);
 const adding = ref(false);
 const name = ref("");
@@ -130,6 +136,7 @@ const Page = defineComponent(() => {
             onRetry: () => (state.value.retries += 1)
           },
           {
+            ...(state.value.trailing ? { trailing: ({ entry }: { entry: SideChoice }) => rowMenu(entry) } : {}),
             actions: () => h(IconButton, { size: "sm", icon: "i-material-symbols-search", label: "Add", "data-add": "", onClick: () => (adding.value = true) }),
             default: ({ opener }: { opener: Component }) => [
               state.value.openerInBody ? h("div", { class: "flex h-12 shrink-0 items-center gap-2 px-2", "data-toolbar": "" }, [h(opener), h(IconButton, { size: "sm", icon: "i-material-symbols-search", label: "Filter", "data-filter": "" })]) : null,
@@ -142,6 +149,13 @@ const Page = defineComponent(() => {
       ])
     ]);
 });
+
+// A row's menu: the states a row may be set to, each press written to the page's state.
+function rowMenu(entry: SideChoice) {
+  const items = ["Open", "Done"].map((label) => ({ label, onSelect: () => (state.value.set = `${entry.value}:${label}`) }));
+
+  return h(UDropdownMenu, { items, content: { align: "end" } }, () => h(IconButton, { size: "sm", icon: "i-material-symbols-more-vert", label: `State of ${entry.label}`, "data-row-menu": entry.value }));
+}
 
 const style = document.createElement("style");
 

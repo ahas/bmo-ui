@@ -311,6 +311,89 @@ describe.skipIf(!ready)("the side list at a phone's width", () => {
   });
 });
 
+// Where a row's words end and where its menu stands, and the row's own box, each by its edges.
+async function rowParts(page: Page, scope: string, value: number): Promise<{ wordsRight: number; menuLeft: number; menuRight: number; rowLeft: number; rowRight: number }> {
+  return await page.$eval(`${scope} [data-choice-sidebar-row="${value}"]`, (row) => {
+    const entry = row.parentElement!;
+    const words = row.querySelector("span")!.getBoundingClientRect();
+    const menu = entry.querySelector("[data-row-menu]")!.getBoundingClientRect();
+    const box = row.getBoundingClientRect();
+
+    return { wordsRight: words.right, menuLeft: menu.left, menuRight: menu.right, rowLeft: box.left, rowRight: box.right };
+  });
+}
+
+describe.skipIf(!ready)("a row's trailing place", () => {
+  test("stands the host's menu at the row's end past its words, chooses nothing when pressed, and hands its item over", async () => {
+    const page = await opened(DESK);
+
+    await setState(page, { trailing: true });
+    await page.waitForSelector(`${LIST} [data-row-menu="12"]`);
+
+    const parts = await rowParts(page, LIST, 12);
+
+    expect(parts.menuRight).toBe(parts.rowRight - 4);
+    expect(parts.wordsRight).toBeLessThanOrEqual(parts.menuLeft);
+    expect(await page.$$eval(`${LIST} [data-row-menu]`, (menus) => menus.length)).toBe(12);
+
+    // The search and the rows' words still start on one line.
+    const edges = await page.evaluate(() => ({
+      search: document.querySelector("[data-choice-sidebar-search]")!.parentElement!.getBoundingClientRect().left,
+      words: document.querySelector('[data-choice-sidebar-row="1"] span')!.getBoundingClientRect().left
+    }));
+
+    expect(edges.words).toBe(edges.search);
+
+    await page.click(`${LIST} [data-row-menu="12"]`);
+    await page.click("[role=menuitem]:has-text('Done')");
+    await page.waitForFunction(() => (window as unknown as { sidebar: { set: string } }).sidebar.set === "12:Done");
+    expect(await page.textContent("#chosen")).toBe("1");
+    await page.close();
+  });
+
+  test("opens its menu over the phone's drawer, every item taking its press, the drawer and the choice standing", async () => {
+    const page = await opened(PHONE);
+
+    await setState(page, { trailing: true });
+    await page.waitForSelector("[data-choice-sidebar-open]");
+    await page.click("[data-choice-sidebar-open]");
+    await page.waitForSelector(`[role=dialog] [data-row-menu="13"]`);
+    await page.waitForFunction(() => document.getAnimations().every((motion) => motion.playState !== "running"));
+
+    const parts = await rowParts(page, "[role=dialog]", 13);
+
+    expect(parts.menuRight).toBe(parts.rowRight - 4);
+    expect(parts.wordsRight).toBeLessThanOrEqual(parts.menuLeft);
+
+    await page.click(`[role=dialog] [data-row-menu="13"]`);
+    await page.waitForSelector("[role=menu]");
+
+    // What a press at the centre of each item lands on is the item itself, not the drawer under it.
+    const hits = await page.$$eval("[role=menuitem]", (items) =>
+      items.map((item) => {
+        const box = item.getBoundingClientRect();
+
+        return item.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2));
+      })
+    );
+
+    expect(hits).toEqual([true, true]);
+
+    await page.click("[role=menuitem]:has-text('Open')");
+    await page.waitForFunction(() => (window as unknown as { sidebar: { set: string } }).sidebar.set === "13:Open");
+    expect(await page.locator(`[role=dialog] ${LIST}`).count()).toBe(1);
+    expect(await page.textContent("#chosen")).toBe("1");
+
+    // Back takes the menu off alone, the drawer standing under it.
+    await page.click(`[role=dialog] [data-row-menu="13"]`);
+    await page.waitForSelector("[role=menu]");
+    await page.goBack();
+    await page.waitForFunction(() => document.querySelector("[role=menu]") === null);
+    expect(await page.locator(`[role=dialog] ${LIST}`).count()).toBe(1);
+    await page.close();
+  });
+});
+
 describe.skipIf(!ready)("the side list under a finger", () => {
   test("opens its drawer from a tap on the button and closes it on a tap on a row, the row chosen", async () => {
     const touch = await openTouch({ device: "Galaxy S24", reducedMotion: "reduce" });
@@ -326,6 +409,29 @@ describe.skipIf(!ready)("the side list under a finger", () => {
       await touch.page.waitForFunction(() => document.querySelector("[role=dialog]") === null);
       expect(await touch.page.textContent("#chosen")).toBe("13");
       expect(await touch.page.textContent("[data-choice-sidebar-open]")).toBe("Delta");
+    } finally {
+      await touch.close();
+    }
+  }, BROWSER_HOOK_MS);
+
+  test("opens a row's menu in the drawer from a tap and takes a tap on its item, the drawer and the choice standing", async () => {
+    const touch = await openTouch({ device: "Galaxy S24", reducedMotion: "reduce" });
+    const still = () => touch.page.waitForFunction(() => document.getAnimations().every((motion) => motion.playState !== "running"));
+
+    try {
+      await served(touch.page);
+      await setState(touch.page, { trailing: true });
+      await touch.page.waitForSelector("[data-choice-sidebar-open]");
+      await touch.tap(await centreOf(touch.page, "[data-choice-sidebar-open]"));
+      await touch.page.waitForSelector(`[role=dialog] [data-row-menu="13"]`);
+      await still();
+      await touch.tap(await centreOf(touch.page, `[role=dialog] [data-row-menu="13"]`));
+      await touch.page.waitForSelector("[role=menuitem]");
+      await still();
+      await touch.tap(await centreOf(touch.page, "[role=menuitem]:last-child"));
+      await touch.page.waitForFunction(() => (window as unknown as { sidebar: { set: string } }).sidebar.set === "13:Done");
+      expect(await touch.page.locator(`[role=dialog] ${LIST}`).count()).toBe(1);
+      expect(await touch.page.textContent("#chosen")).toBe("1");
     } finally {
       await touch.close();
     }

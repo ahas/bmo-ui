@@ -48,21 +48,28 @@
         <MovingList v-else tag="div" class="flex flex-col">
           <template v-for="entry in shown" :key="isSideHeading(entry) ? `heading-${entry.label}` : `choice-${entry.value}`">
             <p v-if="isSideHeading(entry)" class="px-3 pt-3 pb-1 text-sm font-semibold text-muted first:pt-1" data-choice-sidebar-heading>{{ entry.label }}</p>
-            <UButton
-              v-else
-              color="neutral"
-              :variant="entry.value === props.chosen ? 'soft' : 'ghost'"
-              class="w-full justify-start px-3 text-start"
-              :style="indentOf(entry)"
-              :aria-current="entry.value === props.chosen ? 'page' : undefined"
-              :data-choice-sidebar-row="entry.value"
-              @click="choose(entry.value)"
-            >
-              <span class="flex min-w-0 flex-col">
-                <SearchText class="min-w-0 text-sm break-keep text-highlighted [overflow-wrap:anywhere]" :text="entry.label" :query="words" />
-                <SearchText v-if="entry.line" class="min-w-0 text-sm break-keep text-muted [overflow-wrap:anywhere]" :text="entry.line" :query="words" />
-              </span>
-            </UButton>
+            <!-- A row is the choosing button across its whole width with the host's place at its trailing end
+                 standing over it, a sibling and never inside it: the button lays its words on the row's own
+                 columns, so they end where the place begins, however wide the host's place stands. -->
+            <div v-else class="grid grid-cols-[minmax(0,1fr)_auto] items-center" data-choice-sidebar-entry>
+              <UButton
+                color="neutral"
+                :variant="entry.value === props.chosen ? 'soft' : 'ghost'"
+                class="col-span-2 col-start-1 row-start-1 grid grid-cols-subgrid justify-start px-3 text-start"
+                :style="indentOf(entry)"
+                :aria-current="entry.value === props.chosen ? 'page' : undefined"
+                :data-choice-sidebar-row="entry.value"
+                @click="choose(entry.value)"
+              >
+                <span class="flex min-w-0 flex-col">
+                  <SearchText class="min-w-0 text-sm break-keep text-highlighted [overflow-wrap:anywhere]" :text="entry.label" :query="words" />
+                  <SearchText v-if="entry.line" class="min-w-0 text-sm break-keep text-muted [overflow-wrap:anywhere]" :text="entry.line" :query="words" />
+                </span>
+              </UButton>
+              <div v-if="slots.trailing" class="col-start-2 row-start-1 flex items-center pe-1" data-choice-sidebar-trailing>
+                <slot name="trailing" :entry="entry" :chosen="entry.value === props.chosen" />
+              </div>
+            </div>
           </template>
         </MovingList>
       </div>
@@ -134,7 +141,12 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), { listed: true, failure: "", reading: false, emptyText: undefined, noMatchText: undefined, leadingIcons: false, openerInBody: false });
 const emit = defineEmits<{ choose: [value: string | number]; retry: [] }>();
 
-const slots = defineSlots<{ default(props: { opener: Component }): unknown; actions?(): unknown; list?(props: { choose: (value: string | number) => void }): unknown }>();
+const slots = defineSlots<{
+  default(props: { opener: Component }): unknown;
+  actions?(): unknown;
+  list?(props: { choose: (value: string | number) => void }): unknown;
+  trailing?(props: { entry: SideChoice; chosen: boolean }): unknown;
+}>();
 
 // The search's words, which a part drawing the rows in the list's place may hold itself.
 const words = defineModel<string>("words", { default: "" });

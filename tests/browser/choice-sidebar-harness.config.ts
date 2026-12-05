@@ -17,8 +17,8 @@ const here = (path: string): string => fileURLToPath(new URL(path, import.meta.u
 const { default: appConfig } = (await import("../../app/app.config.ts")) as { default: { ui: Record<string, unknown> & { icons: Record<string, string> } } };
 
 // The marks the side list draws: the library's own as the layer's app configuration names them, and
-// the list's search, refresh and unfolding marks.
-const SIDEBAR_ICONS = [...["loading", "close"].map((name) => appConfig.ui.icons[name]!), "i-material-symbols-search", "i-material-symbols-refresh", "i-material-symbols-unfold-more"];
+// the list's search, refresh and unfolding marks, and the mark of each row's menu.
+const SIDEBAR_ICONS = [...["loading", "close"].map((name) => appConfig.ui.icons[name]!), "i-material-symbols-search", "i-material-symbols-refresh", "i-material-symbols-unfold-more", "i-material-symbols-more-vert"];
 
 export default defineConfig({
   root: here("../.."),

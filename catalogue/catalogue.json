@@ -534,7 +534,7 @@
     {
       "name": "ChoiceSidebar",
       "kind": "component",
-      "line": "The list a screen chooses what its body stands for from: the host's choices, headings and indented rows under a search box that narrows them, beside the body behind a splitter whose width is kept on a wide screen, and a bottom drawer opened from one button carrying the chosen label on a narrow one, in a row of its own or placed by the body in a row of the body's; laid aside where the reader has one choice or none; its rows may be drawn by another part standing in their place, the search's words bound both ways.",
+      "line": "The list a screen chooses what its body stands for from: the host's choices, headings and indented rows under a search box that narrows them, beside the body behind a splitter whose width is kept on a wide screen, and a bottom drawer opened from one button carrying the chosen label on a narrow one, in a row of its own or placed by the body in a row of the body's; laid aside where the reader has one choice or none; each row may carry a place of the host's at its trailing end, such as a menu opened over the drawer, that chooses nothing; its rows may be drawn by another part standing in their place, the search's words bound both ways.",
       "props": [
         {
           "name": "label",
@@ -617,6 +617,10 @@
         {
           "name": "list",
           "type": "{ choose: (value: string | number) => void; }"
+        },
+        {
+          "name": "trailing",
+          "type": "{ entry: SideChoice; chosen: boolean; }"
         }
       ],
       "events": [
