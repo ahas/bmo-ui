@@ -498,5 +498,10 @@
     "sha256": "0cd0a95831291e370e60e7e0dc4be04f0d1edb80a9bc312bb58863d2880bf7ff",
     "bound": "0.1.0-rev.23",
     "why": "It has a dragged split handle mark the page's root, which the frame shield reads, instead of a rule that asked the whole page at every state change; nothing a bundle reads was taken away, so the bound stays."
+  },
+  "bmo-ui-1.1.0-0.nightly.20261205.3.tgz": {
+    "sha256": "e1ca6523d6d22e6b60f0ba0c216196efb7aa86c2a73665eee1401ed4d1660ff7",
+    "bound": "0.1.0-rev.23",
+    "why": "It leads a side tree's row with the node's picture where the node keeps one, the library's avatar at the mark's own size and place, an optional field and a face docs/boundary.md names; nothing a bundle reads was taken away, so the bound stays."
   }
 }
