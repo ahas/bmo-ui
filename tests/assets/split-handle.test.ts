@@ -21,12 +21,13 @@ function ruleOf(rule: Rule): string {
   return `${rule.selector} { ${declarations.join("; ")} }`;
 }
 
-// The shield's rules in one sheet, as written: every rule naming the dragged handle's class.
+// The shield's rules in one sheet, as written: every rule naming the mark the dragged handle sets
+// on the page's root.
 async function shieldRules(file: URL): Promise<string[]> {
   const sheet = postcss.parse(await Bun.file(file).text());
   const rules: string[] = [];
   sheet.walkRules((rule) => {
-    if (rule.selector.includes(".split-handle")) rules.push(ruleOf(rule));
+    if (rule.selector.includes("data-split-drag")) rules.push(ruleOf(rule));
   });
   return rules;
 }

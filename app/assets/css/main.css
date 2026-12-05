@@ -1775,19 +1775,21 @@
    release, the page selects no text, and every place shows the resize cursor of the line's travel.
    The stylesheet carries the shield whole for every splitter in the shared style, the sheet standing
    alone and importing no sheet of its own; the shared handle brings it with itself from
-   `split-handle.css`, so a page that draws the handle without this sheet keeps it too. */
-:root:has(.split-handle[data-state="drag"]) iframe {
+   `split-handle.css`, so a page that draws the handle without this sheet keeps it too. It reads the
+   mark the dragged handle sets on the page's root, never the page's elements, so no other change on
+   the page restyles the whole page. */
+:root[data-split-drag] iframe {
   pointer-events: none;
 }
 
-:root:has(.split-handle[data-state="drag"]) body {
+:root[data-split-drag] body {
   user-select: none;
 }
 
-:root:has(.split-handle[data-state="drag"][data-orientation="horizontal"]) * {
+:root[data-split-drag="horizontal"] * {
   cursor: col-resize !important;
 }
 
-:root:has(.split-handle[data-state="drag"][data-orientation="vertical"]) * {
+:root[data-split-drag="vertical"] * {
   cursor: row-resize !important;
 }
