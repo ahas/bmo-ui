@@ -1,6 +1,5 @@
 @import "tailwindcss";
 @import "@nuxt/ui";
-@import "./split-handle.css";
 
 /* Pretendard Variable, Copyright (c) 2021 Kil Hyung-jin, with Reserved Font Name Pretendard, SIL Open Font
    License 1.1, its licence beside the files (`docs/design.md`, "Fonts"). The interface's face in every weight,
@@ -1769,4 +1768,26 @@
   [class*="progress-activity"] {
     animation: none;
   }
+}
+
+/* A line parting two regions while it is dragged (`docs/components.md`, "Parting two regions"): no
+   frame on the page takes the pointer, so a frame's own document never swallows the moves or the
+   release, the page selects no text, and every place shows the resize cursor of the line's travel.
+   The stylesheet carries the shield whole for every splitter in the shared style, the sheet standing
+   alone and importing no sheet of its own; the shared handle brings it with itself from
+   `split-handle.css`, so a page that draws the handle without this sheet keeps it too. */
+:root:has(.split-handle[data-state="drag"]) iframe {
+  pointer-events: none;
+}
+
+:root:has(.split-handle[data-state="drag"]) body {
+  user-select: none;
+}
+
+:root:has(.split-handle[data-state="drag"][data-orientation="horizontal"]) * {
+  cursor: col-resize !important;
+}
+
+:root:has(.split-handle[data-state="drag"][data-orientation="vertical"]) * {
+  cursor: row-resize !important;
 }
