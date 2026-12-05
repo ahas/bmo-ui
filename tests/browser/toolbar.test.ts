@@ -400,8 +400,13 @@ describe.skipIf(!ready)("a toolbar drawn in a browser", () => {
           expect(hover.cell).toBe(rest.cell);
           expect(hover.row).toBe(rest.row);
 
-          // A press on the room round the box is a press of the control.
-          await page.mouse.click(control.left + 2, control.top + control.height / 2);
+          // A press on the room round the box is a press of the control. The press measured above is let
+          // go away from the control, and that drag may have carried the row sideways, so the control is
+          // brought into view and found again before it is pressed.
+          await page.$eval(shape, (element) => element.scrollIntoView({ block: "nearest", inline: "nearest" }));
+          const pressed = await box(page, shape);
+
+          await page.mouse.click(pressed.left + 2, pressed.top + pressed.height / 2);
           expect(await page.$eval("#choose [role=checkbox]", (box) => box.getAttribute("aria-checked"))).toBe("true");
           await page.click("#choose label");
           expect(await page.$eval("#choose [role=checkbox]", (box) => box.getAttribute("aria-checked"))).toBe("false");
