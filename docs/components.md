@@ -1027,10 +1027,17 @@ host's; how the tree is searched, drawn, opened and laid beside the body are the
   takes the focus for itself; the focus goes back only where it was before the state was entered.
 - **What opens over another stands over it.** The one opened last is drawn on top, takes the presses,
   and is the one back and a tap away close first. A floating thing is drawn into the page's body at the
-  place its component took when it was set up, not when it opened, so one set up ahead of what it is
-  opened from is set up afresh each time it opens (`useOpenings`) and lands after everything already
-  standing: one set up ahead of every screen, and the picture viewer, which does so itself, so a viewer
-  a screen set up beside a sheet or a dialog still stands over it when opened from there.
+  place its component took when it was set up, not when it opened, and the library gives none a
+  stacking order of its own, so one set up ahead of what it is opened from would be drawn under it: a
+  screen's dialog set up with the page and opened from a phone's drawer set up later, under the
+  drawer's shade. The heights module, which the overlays plugin starts, gives each floating thing a
+  height as it comes into the page: one more than anything standing after it in the body, and no less
+  than anything standing before it. Nothing out of order is lifted at all; a list, a menu or a tooltip
+  opened from a lifted dialog stands over the dialog, and a drawer opened from it over it again. The
+  height is a mark and a rule of the module's own sheet, so the drawer library rewriting a dragged
+  drawer's style does not take it away. A floating thing set up afresh each time it opens
+  (`useOpenings`) lands after everything already standing with no height at all, as the picture viewer
+  does.
 - **What floats keeps what it holds until it is off the screen** (`useHeldWhileClosing`). Closing is
   animated — half a second for a sheet, a fifth for a dialog — so what it draws is not emptied on the
   press that closed it.

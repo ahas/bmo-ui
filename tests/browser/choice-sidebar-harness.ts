@@ -3,6 +3,10 @@ import { createApp, defineComponent, h, nextTick, onMounted, onScopeDispose, ref
 import { createI18n } from "vue-i18n";
 
 import UApp from "@nuxt/ui/components/App.vue";
+import UButton from "@nuxt/ui/components/Button.vue";
+import UInput from "@nuxt/ui/components/Input.vue";
+import UModal from "@nuxt/ui/components/Modal.vue";
+import USelect from "@nuxt/ui/components/Select.vue";
 
 import ChoiceSidebar from "../../app/components/ChoiceSidebar.vue";
 import DataTable from "../../app/components/DataTable.vue";
@@ -18,7 +22,9 @@ import type { Component } from "vue";
 // The side list (`docs/components.md`, "Choosing from a side list") on a page that says nothing else:
 // two companies under their headings, the first with a unit and a team under it indented by depth and
 // the team carrying a line under its label, then nine more companies, with an add at the head and the
-// value chosen written in the body. The test reaches the page's state through `window.sidebar`: it
+// value chosen written in the body. The add opens the screen's dialog, set up with the page ahead of
+// the list and so ahead of its phone drawer, holding a name field, a kind chosen from a select, a
+// clear button with its tooltip, and a save that writes the kind and the name onto the body's words. The test reaches the page's state through `window.sidebar`: it
 // lays the list aside, has the body place the phone's opener in a toolbar row of its own, takes the
 // entries away as unread, says the read failed, counts the refreshes asked for, and heads the body
 // with the shared table or its placeholder above the words. The page stands outside Nuxt, so the
@@ -72,6 +78,33 @@ interface SidebarState {
 
 const state = ref<SidebarState>({ body: "words", listed: true, openerInBody: false, entries: ENTRIES, failure: "", retries: 0 });
 const chosen = ref<string | number>(1);
+const adding = ref(false);
+const name = ref("");
+const kind = ref("Company");
+const saved = ref("");
+
+// The screen's dialog the add opens: set up ahead of everything the page floats later.
+const AddDialog = defineComponent(
+  () => () =>
+    h(
+      UModal,
+      { open: adding.value, title: "New organisation", "onUpdate:open": (open: boolean) => (adding.value = open) },
+      {
+        body: () =>
+          h("div", { class: "flex flex-col gap-2" }, [
+            h(UInput as Component, { modelValue: name.value, "onUpdate:modelValue": (value: string) => (name.value = value), "data-dialog-name": "" }),
+            h("div", { class: "flex items-center gap-2" }, [
+              h(USelect as Component, { modelValue: kind.value, items: ["Company", "Unit", "Team"], "onUpdate:modelValue": (value: string) => (kind.value = value), "data-dialog-kind": "" }),
+              h(IconButton, { size: "sm", icon: "i-material-symbols-search", label: "Clear", "data-dialog-clear": "", onClick: () => (name.value = "") })
+            ])
+          ]),
+        footer: () => [
+          h(UButton, { label: "Cancel", color: "neutral", variant: "ghost", "data-dialog-cancel": "", onClick: () => (adding.value = false) }),
+          h(UButton, { label: "Save", "data-dialog-save": "", onClick: () => ((saved.value = `${kind.value} ${name.value}`), (adding.value = false)) })
+        ]
+      }
+    )
+);
 
 const Page = defineComponent(() => {
   onMounted(() => {
@@ -79,7 +112,8 @@ const Page = defineComponent(() => {
   });
 
   return () =>
-    h(UApp, null, () =>
+    h(UApp, null, () => [
+      h(AddDialog),
       h("div", { style: "height:100dvh", class: "flex min-h-0 flex-col" }, [
         h(
           ChoiceSidebar,
@@ -96,17 +130,17 @@ const Page = defineComponent(() => {
             onRetry: () => (state.value.retries += 1)
           },
           {
-            actions: () => h(IconButton, { size: "sm", icon: "i-material-symbols-search", label: "Add", "data-add": "" }),
+            actions: () => h(IconButton, { size: "sm", icon: "i-material-symbols-search", label: "Add", "data-add": "", onClick: () => (adding.value = true) }),
             default: ({ opener }: { opener: Component }) => [
               state.value.openerInBody ? h("div", { class: "flex h-12 shrink-0 items-center gap-2 px-2", "data-toolbar": "" }, [h(opener), h(IconButton, { size: "sm", icon: "i-material-symbols-search", label: "Filter", "data-filter": "" })]) : null,
               state.value.body === "table" ? h(DataTable, { data: MORE.map((label, index) => ({ label, value: 10 + index })), columns: COLUMNS, layout: "fill" }) : null,
               state.value.body === "skeleton" ? h(DataTableSkeleton, { headers: COLUMNS.map((column) => column.header), layout: "fill", label: "Loading" }) : null,
-              h("p", { id: "chosen", class: "p-4 text-sm" }, String(chosen.value))
+              h("p", { id: "chosen", class: "p-4 text-sm", "data-saved": saved.value }, String(chosen.value))
             ]
           }
         )
       ])
-    );
+    ]);
 });
 
 const style = document.createElement("style");

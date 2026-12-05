@@ -132,6 +132,7 @@ Each is named with everything it exports.
 | `foot` | `FootOptions`, `useFootInView` |
 | `form-save` | `FormPart`, `FormSave`, `OpenedWith`, `OpenedWithOptions`, `askDiscard`, `useCloseGuard`, `useFormSave`, `useFormPart`, `useLeaveGuard`, `useOpenedWith` |
 | `fullscreen` | `PutBack`, `TakePlace`, `keepPlace`, `holdThroughFullscreen` |
+| `heights` | `watchHeights` |
 | `held-size` | `HeldSize`, `isResizing`, `useHeldSize` |
 | `holdmenu` | `HoldMenu`, `useHoldMenu` |
 | `icon-styles` | `IconStyleOptions`, `isIconStyle` |
@@ -271,7 +272,7 @@ Each runs in the browser alone, on every screen, from the moment the page is up.
 | `fullscreen` | A video let go of full screen finds the parts around it where they were left. |
 | `icon-styles` | The icon library's styles are put in behind the page's other stylesheets, so a first-drawn icon never redraws the letters. |
 | `input-modality` | Which hand last moved the focus is marked on the page's root for the stylesheet. |
-| `overlays` | What the library floats closes to the back gesture and to a finger's tap away from it. |
+| `overlays` | What the library floats closes to the back gesture and to a finger's tap away from it, and stands over what it was opened from. |
 | `painted` | The flag the skeletons wait for is raised once hydration ends. |
 
 ## Custom elements

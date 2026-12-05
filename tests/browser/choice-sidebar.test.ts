@@ -331,3 +331,62 @@ describe.skipIf(!ready)("the side list under a finger", () => {
     }
   }, BROWSER_HOOK_MS);
 });
+
+describe.skipIf(!ready)("the screen's dialog opened from the side list's drawer", () => {
+  // The dialog was set up with the page, ahead of the drawer the add stands in, and still takes
+  // every press: its field is typed into, its select's list and its button's tooltip stand over it,
+  // its save and its cancel are pressed, and the drawer under it is pressed again once it has gone.
+  test("takes every press meant for it, and leaves the drawer to be pressed once it goes", async () => {
+    const page = await opened(PHONE);
+    const DIALOG = "[role=dialog]:has([data-dialog-name])";
+    // What the browser draws on top at the centre of the element the selector finds.
+    const onTop = (selector: string, inside: string): Promise<boolean> =>
+      page.$eval(
+        selector,
+        (element, inside) => {
+          const box = element.getBoundingClientRect();
+
+          return document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)?.closest(inside) !== null;
+        },
+        inside
+      );
+
+    await page.waitForSelector("[data-choice-sidebar-open]");
+    await page.click("[data-choice-sidebar-open]");
+    await page.waitForSelector(`[role=dialog] ${LIST}`);
+    await page.click("[role=dialog] [data-add]", { timeout: 2000 });
+    await page.waitForSelector(`${DIALOG} [data-dialog-save]`);
+    await page.waitForFunction(() => document.getAnimations().every((motion) => motion.playState !== "running"));
+
+    await page.click(`${DIALOG} [data-dialog-name]`, { timeout: 2000 });
+    await page.keyboard.type("Orion");
+    expect(await page.inputValue(`${DIALOG} [data-dialog-name]`)).toBe("Orion");
+
+    await page.click(`${DIALOG} [data-dialog-kind]`, { timeout: 2000 });
+    await page.waitForSelector("[role=listbox] [role=option]");
+    expect(await onTop("[role=option]:has-text('Team')", "[role=listbox]")).toBe(true);
+    await page.click("[role=option]:has-text('Team')", { timeout: 2000 });
+    await page.waitForFunction(() => document.querySelector("[role=listbox]") === null);
+
+    await page.hover(`${DIALOG} [data-dialog-clear]`, { timeout: 2000 });
+    await page.waitForSelector("[role=tooltip]");
+    expect(await onTop("[data-reka-popper-content-wrapper]:has([role=tooltip])", "[data-reka-popper-content-wrapper]")).toBe(true);
+
+    await page.click(`${DIALOG} [data-dialog-save]`, { timeout: 2000 });
+    await page.waitForFunction(() => document.querySelector("[role=dialog]:has([data-dialog-name])") === null);
+    expect(await page.getAttribute("#chosen", "data-saved")).toBe("Team Orion");
+
+    await page.click(`[role=dialog] ${ROW}[data-choice-sidebar-row="16"]`, { timeout: 2000 });
+    await page.waitForFunction(() => document.querySelector("[role=dialog]") === null);
+    expect(await page.textContent("#chosen")).toBe("16");
+
+    await page.click("[data-choice-sidebar-open]");
+    await page.waitForSelector(`[role=dialog] ${LIST}`);
+    await page.click("[role=dialog] [data-add]", { timeout: 2000 });
+    await page.waitForSelector(`${DIALOG} [data-dialog-cancel]`);
+    await page.click(`${DIALOG} [data-dialog-cancel]`, { timeout: 2000 });
+    await page.waitForFunction(() => document.querySelector("[role=dialog]:has([data-dialog-name])") === null);
+    expect(await page.locator(`[role=dialog] ${LIST}`).count()).toBe(1);
+    await page.close();
+  });
+});

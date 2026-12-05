@@ -1,3 +1,4 @@
+import { watchHeights } from "./heights";
 import { closeLayer, listenForBack, openLayer } from "./layers";
 
 // Everything the component library floats over the page — a dialog, a sheet, a drawer, a popover,
@@ -526,6 +527,7 @@ export function watchOverlays(): void {
   }
 
   watching = true;
+  watchHeights();
   listenForBack();
   listenForTaps();
   refuseStalePresses();
