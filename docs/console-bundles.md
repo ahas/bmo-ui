@@ -248,6 +248,15 @@ on any release from that bound up to its own.
   written as the console writes the owner key ("Roles and the owner key") —, `name`, `organization` and
   `jobTitle`. A screen that names people — an assignee, an author — picks them through `search` and draws each
   by the name `person` answers; found without the key, it stands each account as its key.
+- **The side panel.** A console that keeps a panel beside its screens may lend it to a screen, under the
+  injection key `bmo-console-side-panel`, as an object of two calls and one optional: `lend`, given a read of the
+  screen's tabs, draws them in the panel ahead of its own and answers the call that gives the panel back;
+  `choose`, given a tab's `value`, opens the panel on it, drawing it out where it stands folded or as a drawer;
+  `openQuestions`, where the console has one, opens the place a question put to a person is answered. A tab is
+  `value`, `label`, `icon`, `count?` (shown beside the label where above nought), `wide?` (the panel stands wider
+  while it is chosen), `shares?` (a share link pressed in a room embedded in the screen opens in this tab), and
+  the `component` with its `props?`, which draws the tab whole and scrolls its own body. A screen lends from the
+  browser alone, once it stands, and gives the panel back as it goes; found without the key, it draws its own.
 - **The company's members.** A console that keeps accounts with names may answer the members of the reader's
   company itself, as a service under the name `people` that no manifest gives. A screen that needs the whole
   company at hand asks `GET` at the address the `relay` module answers for `people` and `/members`, the one read
@@ -503,6 +512,9 @@ under `calls`, and its screens hand the module texts and a language.
 - **It offers its people directory, where it keeps named accounts,** under the key `bmo-console-people`
   ("How a bundle mounts", the people directory), answering its reads for the signed-in reader alone, with no
   contact detail in them.
+- **It lends its side panel, where it keeps one,** under the key `bmo-console-side-panel` ("How a bundle
+  mounts", the side panel), drawing a lent tab's component as it is given and giving the panel back whole once
+  the screen that lent it goes.
 - **It answers the company's members, where it keeps named accounts,** under the service name `people`
   ("How a bundle mounts", the company's members): a `GET` of `/members`, each member's `user` and `name`
   and nothing more, to a reader signed in as its own permissions let them read its people, the administrator
