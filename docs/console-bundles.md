@@ -286,7 +286,11 @@ on any release from that bound up to its own.
   keys — carries the attribute `data-screen-foot`. What a console floats over the page area of its own accord
   stands above every element so marked, so it never covers that bar until the reader moves it there.
 - **Notices.** A console that raises notices reads the service's event stream for the kinds under
-  `pushKinds` and raises each in the words the bundle's words give that kind, under the bundle's
+  `pushKinds`: a read of `<apiPrefix>/events` on the console's credential alone, with no `Owner-Role` and no
+  `Owner-Key`. The service answers that path outside its console-face guard and sends every event only where the
+  account service says `system:root` is a viewer of `<service>/stream:events`, and otherwise refuses it 403; it
+  writes `system:root` as owner of that object when it starts, trying again until the write holds, and reads no
+  role header for this path. The console raises each in the words the bundle's words give that kind, under the bundle's
   namespace, to the readers whose role allows the manifest's, or to the readers `pushReaders` names for the kind. The
   words' placeholders, and those of the
   place below, are filled from the event's member, the record the event carries under `data`: a placeholder
