@@ -13,8 +13,8 @@ import type { Ref } from "vue";
 
 // The message island (`docs/components.md`, "Messages") on a page that says nothing else, holding
 // one notice that stands until it is pressed. The page's address says which: `?layout=inline` a
-// notice of one line with a key at its end, anything else one that says more with its keys under
-// its words; `&theme=dark` draws it in the dark mode. The page stands outside Nuxt, so it wires
+// notice of one line with a key at its end, `?layout=long` one whose words are long enough to reach
+// the island's widest, anything else one that says more with its keys under its words; `&theme=dark` draws it in the dark mode. The page stands outside Nuxt, so it wires
 // itself as a host's page is wired: the framework's names a host binds, the library's app root and
 // the words handed over here.
 
@@ -38,7 +38,10 @@ Object.assign(globalThis, {
 const WORDS = { common: { aria: { more_notices: "{n} more notices" } } };
 
 const query = new URLSearchParams(location.search);
-const inline = query.get("layout") === "inline";
+const layout = query.get("layout");
+const inline = layout === "inline";
+const long = layout === "long";
+const LONG_WORDS = "A new version is ready to load and every open tab has to be reloaded before it can be used again, so save what you are doing first";
 
 if (query.get("theme") === "dark") document.documentElement.classList.add("dark");
 
@@ -51,8 +54,8 @@ const Page = defineComponent(() => {
   state.value = raise(
     state.value,
     messageOf({
-      title: inline ? "A new version is ready" : "A new version is ready to load",
-      description: inline ? null : "Reload the page to start using it.",
+      title: long ? LONG_WORDS : inline ? "A new version is ready" : "A new version is ready to load",
+      description: inline ? null : long ? LONG_WORDS : "Reload the page to start using it.",
       duration: null,
       actions: inline ? [{ label: "Reload", tone: "primary", press: () => undefined }] : [{ label: "Later", press: () => undefined }, { label: "Reload", tone: "primary", press: () => undefined }]
     })

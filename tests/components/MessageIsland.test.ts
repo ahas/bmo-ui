@@ -65,7 +65,7 @@ describe("where the island stands", () => {
   });
 
   test("and it stands within a phone's width with a gutter either side", () => {
-    expect(island).toContain("max-w-[calc(100vw-2rem)]");
+    expect(island).toContain("max-w-[min(var(--ui-container),calc(100vw-2rem))]");
     expect(island).toContain(`class="pointer-events-none fixed inset-x-0 z-[100] flex justify-center px-4"`);
   });
 });
@@ -106,7 +106,7 @@ describe("the shape it stands as", () => {
   test("it unfolds from no width on its own centre, and only its words fade", () => {
     expect(island).toContain("width: 0 !important;");
     expect(island).toContain("flex items-start justify-center overflow-hidden");
-    expect(island).toContain(`class="bmo-island-content w-max max-w-[calc(100vw-2rem)] shrink-0"`);
+    expect(island).toContain(`class="bmo-island-content w-max max-w-[min(var(--ui-container),calc(100vw-2rem))] shrink-0"`);
     expect(island).toContain(".bmo-island-enter-from .bmo-island-content,\n  .bmo-island-leave-to .bmo-island-content {\n    opacity: 0;");
     expect(island).not.toContain("scale(");
     expect(island).not.toContain("translateY(");

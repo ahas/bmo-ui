@@ -59,7 +59,7 @@ afterAll(async () => {
 });
 
 // The page at one width and mode, holding its notice, once the pill has opened to its full size.
-async function island(width: number, layout: "inline" | "stacked", theme: "light" | "dark"): Promise<{ page: Page; close: () => Promise<void> }> {
+async function island(width: number, layout: "inline" | "stacked" | "long", theme: "light" | "dark"): Promise<{ page: Page; close: () => Promise<void> }> {
   const context = await browser.newContext({ viewport: { width, height: 720 }, reducedMotion: "reduce" });
   const page = await context.newPage();
 
@@ -122,4 +122,29 @@ describe.skipIf(!ready)("hovering a notice's words colours the whole pill, and a
       }
     }
   }
+});
+
+// The island is never wider than the reading width, and on a screen narrower than that it takes the
+// screen's width less a gutter of 16px each side (`docs/components.md`, "Messages").
+describe.skipIf(!ready)("the island's widest", () => {
+  async function widthOf(width: number, layout: "inline" | "long"): Promise<number> {
+    const { page, close } = await island(width, layout, "light");
+    const box = await page.$eval(ISLAND, (element) => element.getBoundingClientRect().width);
+
+    await close();
+
+    return box;
+  }
+
+  test("a long notice stops at 768px on a wide screen", async () => {
+    expect(await widthOf(1280, "long")).toBe(768);
+  });
+
+  test("a long notice takes the screen less a gutter each side on a phone", async () => {
+    expect(await widthOf(360, "long")).toBe(328);
+  });
+
+  test("a short notice stays narrower than the widest", async () => {
+    expect(await widthOf(1280, "inline")).toBeLessThan(768);
+  });
 });

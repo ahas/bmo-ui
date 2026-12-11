@@ -27,7 +27,7 @@
           >
             <div
               ref="body"
-              class="bmo-island-content w-max max-w-[calc(100vw-2rem)] shrink-0"
+              class="bmo-island-content w-max max-w-[min(var(--ui-container),calc(100vw-2rem))] shrink-0"
               :class="[wide ? 'min-w-[16rem]' : '', inline ? 'flex items-center' : '']"
             >
               <!-- A notice of one line keeps its keys on that line, centred on it; one that says more

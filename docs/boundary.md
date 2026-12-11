@@ -424,7 +424,7 @@ Every token is a custom property stated by the layer's stylesheet on the root un
   utilities read the colour alone. `badge-ink` states each at its 800 in the light mode.
 - **Muted words:** the library's `--ui-text-muted`, which the layer states in the same theme cascade
   layer as the neutral's 600 in the light mode and its 400 in the dark.
-- **Width:** `--ui-container`, 48rem, the reading width; `--bmo-inset`, a container's own side room,
+- **Width:** `--ui-container`, 48rem, the reading width and the widest the message island stands; `--bmo-inset`, a container's own side room,
   added outside the reading width.
 - **Height:** the library's `--ui-header-height`, 3rem, one height for a top bar and a panel's head.
 - **Side list head:** `--bmo-list-head`, the height of a side list's head, a tab row's 3rem, stated on

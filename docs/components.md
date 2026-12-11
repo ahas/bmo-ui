@@ -466,6 +466,8 @@ default; a screen supplies what it holds and what a press means there. Every exp
 - **It is a pill of one radius at every size.** With a line to say it is a narrow line; with a
   description or something to press, it widens into a card of the same rounding. It is measured and
   given that size, so it moves between shapes instead of jumping.
+- **It is never wider than the reading width.** Its width stops at `--ui-container`, and on a screen
+  narrower than that it takes the screen's width less a gutter of 16px each side.
 - **It unfolds from its own centre,** from no width to its full width, and folds back the same way.
   Only what it says fades. Its words are laid out at full width from the first frame and hidden past
   its edge until it is open. Where less movement was asked for, it stands and goes at once.
