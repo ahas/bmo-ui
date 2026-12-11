@@ -503,5 +503,10 @@
     "sha256": "e1ca6523d6d22e6b60f0ba0c216196efb7aa86c2a73665eee1401ed4d1660ff7",
     "bound": "0.1.0-rev.23",
     "why": "It leads a side tree's row with the node's picture where the node keeps one, the library's avatar at the mark's own size and place, an optional field and a face docs/boundary.md names; nothing a bundle reads was taken away, so the bound stays."
+  },
+  "bmo-ui-1.1.0-0.nightly.20261211.tgz": {
+    "sha256": "b078b6b2bbfaf0a81ca8e81613addedd83702bd9a4e9a825a06c8a5ea5841009",
+    "bound": "0.1.0-rev.23",
+    "why": "The message island stands no wider than the reading width, --ui-container, and on a narrower screen takes the screen's width less a gutter each side as before; nothing a bundle reads was taken away, so the bound stays."
   }
 }
