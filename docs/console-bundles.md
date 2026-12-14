@@ -230,7 +230,7 @@ on any release from that bound up to its own.
   over it, named by the manifest's title and icon. A screen whose route asks and that finds the key provided
   draws no bar of its own. Found without the key — on its service's own page, or under a console that draws
   no shared bar — it draws its own bar with its name and mark alone. A route that does not ask stands as its
-  bundle draws it.
+  bundle draws it. A framed screen (below) draws no bar either way.
 - **A screen that stays across addresses.** A console stands a new copy of a screen whenever the address
   changes what its route's path names. A route that keeps one copy standing across such changes — a player
   going on to the next video at its own address — names the copy in its meta, `key`, as one fixed word, and
@@ -238,7 +238,11 @@ on any release from that bound up to its own.
 - **The screen's own row.** What acts on a screen as a whole stands at the right end of the screen's own row
   directly under the title bar, and its way back to the screen it was opened from at that row's left end,
   under the console's bar and its own alike. Where the screen already has a row there, its tab bar or its
-  toolbar, that row holds them; otherwise the screen draws one, and never a second.
+  toolbar, that row holds them; otherwise the screen draws one, and never a second. A framed screen draws
+  none.
+- **A framed screen.** A console may frame a screen in a panel whose head names it and opens it whole. Where it
+  does, it provides an empty object under the injection key `bmo-console-framed`. A screen that finds it draws
+  neither a bar of its own nor its own row, whether or not its route asks for the console's title bar.
 - **The people directory.** A console that keeps accounts with names may offer a screen the people of the
   reader's company, every account standing anywhere under the top-level organization unit the reader's own
   unit belongs to, under the injection key `bmo-console-people`, as an object of three reads: `search`,
@@ -513,6 +517,9 @@ under `calls`, and its screens hand the module texts and a language.
   and draws it over a bundle's route that asks for it in its meta ("How a bundle mounts", the title bar): the bar
   stands before that route's screen mounts, on every way to it — the first load, from another of the
   console's screens, from another bundle's — and stay while the screen being left still stands.
+- **It says where it frames a screen,** under the key `bmo-console-framed` ("How a bundle mounts", a framed
+  screen): only where its panel's head names the screen and opens it whole, since the screen then draws neither
+  its bar nor its own row.
 - **It offers its people directory, where it keeps named accounts,** under the key `bmo-console-people`
   ("How a bundle mounts", the people directory), answering its reads for the signed-in reader alone, with no
   contact detail in them.
