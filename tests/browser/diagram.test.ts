@@ -106,6 +106,52 @@ describe.skipIf(!ready)("a diagram in a text", () => {
     }
   }, 60_000);
 
+  // What a draw adds to the page besides the figure: the nodes put straight into the body, those
+  // that show while they stand there, and what is left in the place once it is over.
+  async function added(source: string): Promise<{ body: string[]; shown: string[]; left: string[] }> {
+    return page.evaluate(async (html) => {
+      const out = document.getElementById("out")!;
+
+      out.innerHTML = html;
+
+      const place = out.querySelector<HTMLElement>("div[data-diagram]")!;
+      const body: string[] = [];
+      const shown: string[] = [];
+      const watch = new MutationObserver((records) => {
+        for (const record of records) {
+          for (const node of record.addedNodes) {
+            if (!(node instanceof Element)) continue;
+            if (record.target === document.body) body.push(node.tagName);
+            if (node.closest(".markdown-diagram-figure") === null && node.checkVisibility({ visibilityProperty: true })) shown.push(node.tagName);
+          }
+        }
+      });
+
+      watch.observe(document.body, { childList: true, subtree: true });
+      await (window as unknown as { draw: (dark: boolean) => Promise<void> }).draw(false);
+      watch.disconnect();
+
+      return { body, shown, left: [...place.children].map((child) => child.className || child.tagName) };
+    }, diagramPlace(source));
+  }
+
+  test("is measured out of sight inside its place, nothing added to the body nor shown while it is drawn", async () => {
+    expect(await added(FLOW)).toEqual({ body: [], shown: [], left: ["PRE", "markdown-diagram-figure"] });
+    expect(await added("flowchart TD\n  A --> --> B[")).toEqual({ body: [], shown: [], left: ["PRE"] });
+  }, 60_000);
+
+  test("is drawn at its own size where its text is not laid out", async () => {
+    const inSight = (await drawn(diagramPlace(FLOW), false)).width;
+
+    await page.evaluate(() => (document.getElementById("out")!.style.display = "none"));
+
+    const unseen = await drawn(diagramPlace(FLOW), false);
+
+    await page.evaluate(() => (document.getElementById("out")!.style.display = ""));
+
+    expect(unseen.width).toBe(inSight);
+  }, 60_000);
+
   // The diagram's place with its zoom buttons as a host's renderer stands them.
   function zoomablePlace(source: string): string {
     const tools = ["out", "in", "fit"].map((towards) => `<button type="button" data-diagram-zoom="${towards}" aria-label="${towards}" data-tooltip="${towards}"></button>`).join("");

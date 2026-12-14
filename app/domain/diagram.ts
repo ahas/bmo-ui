@@ -174,6 +174,20 @@ function naturalWidth(svg: SVGSVGElement): number | null {
   return width > 0 ? width : null;
 }
 
+// Where Mermaid measures a diagram, out of sight: given no box it shows its working copy in the body.
+// The box stands in the place for the text's language and width, or in the body where the place is
+// not laid out, since nothing can be measured there.
+function measuringBox(place: HTMLElement): HTMLElement {
+  const box = document.createElement("div");
+  const laidOut = place.getClientRects().length > 0;
+
+  box.style.cssText = "position: absolute; visibility: hidden; pointer-events: none; height: 0; overflow: hidden";
+  box.style.width = laidOut ? `${place.clientWidth}px` : "100%";
+  (laidOut ? place : document.body).append(box);
+
+  return box;
+}
+
 async function drawOne(mermaid: Mermaid, place: HTMLElement, dark: boolean): Promise<void> {
   const mark = theme(dark);
 
@@ -193,8 +207,10 @@ async function drawOne(mermaid: Mermaid, place: HTMLElement, dark: boolean): Pro
     fontFamily: getComputedStyle(place).fontFamily
   });
 
+  const box = measuringBox(place);
+
   try {
-    const { svg } = await mermaid.render(`markdown-diagram-${++drawings}`, source);
+    const { svg } = await mermaid.render(`markdown-diagram-${++drawings}`, source, box);
     let figure = place.querySelector<HTMLElement>(":scope > .markdown-diagram-figure");
 
     if (figure === null) {
@@ -229,6 +245,8 @@ async function drawOne(mermaid: Mermaid, place: HTMLElement, dark: boolean): Pro
     place.querySelector(":scope > .markdown-diagram-figure")?.remove();
     delete place.dataset.drawn;
     place.dataset.failed = "";
+  } finally {
+    box.remove();
   }
 }
 

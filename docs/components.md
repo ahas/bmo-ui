@@ -1502,7 +1502,8 @@ a message holds, which opens the full player large.
   library's small square icon button, over its top right corner, and its language at its top left,
   centred on the button's line, where its fence names one (the code-copy and code-colour
   modules). A diagram fence is drawn as a figure (the diagram module), the source standing until it
-  is drawn and where it cannot be. The figure stands whole in the column, never wider than it, and is
+  is drawn and where it cannot be. It is measured out of sight, so nothing of it shows before it
+  stands in its figure. The figure stands whole in the column, never wider than it, and is
   zoomed and moved as a picture opened whole is: the wheel over it zooms around the pointer, two
   fingers pinch it, a drag moves it once zoomed, a double click zooms in at a point or back to
   fitting, and the zoom buttons beside it zoom out, zoom in and fit. A wheel with nothing left to zoom
