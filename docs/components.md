@@ -159,6 +159,30 @@ default; a screen supplies what it holds and what a press means there. Every exp
   no app configuration, so each call is handed the locale; the layer's own components hand it the
   host's setting.
 
+## Item rows
+
+- **One item of a list of work is one framed row** (`ItemRow`). The row draws its own frame; the list
+  it stands in, the order of its rows and what a press means are the host's. What the host marks the
+  row with, such as the item's id, lands on the frame. The frame takes a ground under a pointer and,
+  where a finger has no hover, while it is pressed.
+- **A leading column** 1.5rem wide always stands and holds the `lead` slot, such as a drag handle or a
+  state's mark; a row given nothing there keeps the column, so every title starts on one edge.
+- **The title line** is the item's number as `#` and its id, then its title as the host hands it,
+  already in the reader's language. A long title wraps. Where the host says the row is narrow, the
+  number takes a line of its own above the title. A chevron stands at the end, pressing the line sends
+  `open` with the id, and the keyboard's focus rings the whole row.
+- **The `actions` slot** stands at the title line's end, outside what a press opens, centred on the
+  first line.
+- **The `lines` slot** stands under the title in a moving list that unfolds: each line carries a key of
+  its own and holds the space above it as its own top padding (`pt-1`), so the space folds with it.
+- **The `chips` slot** stands at the row's foot as one wrapping line, there only where the host gives
+  the slot.
+- **The phrase the list was found with** is marked in the number and the title, and a row found only in
+  hidden data says so under its chips (`SearchHit`).
+- **A row off screen skips its styling and layout** until it comes near.
+- **Its placeholder** (`ItemRowSkeleton`) stands in the same frame and columns, with the number and
+  title line and a line of chips, the number on a line of its own where the row is narrow.
+
 ## Tab bar and toolbar
 
 ### Two kinds of tab

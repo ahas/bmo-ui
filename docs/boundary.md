@@ -62,6 +62,8 @@ wording keys listed here are the ones the layer's list holds.
 | `HintTip` | The shared tooltip for words that say more than what they stand on. |
 | `IconButton` | A button drawn as its icon alone, its one name heard and shown in the shared tooltip with the keys that press it, a held finger included. |
 | `ImageViewer` | A picture opened whole, zoomed and moved by wheel, drag, pinch, double press and buttons. |
+| `ItemRow` | One item of a list of work as a framed row: a leading column, its number and title pressed to open it, the host's actions at the title's end, lines that unfold under it, the host's chips at its foot and where a search found it. |
+| `ItemRowSkeleton` | The place an item row keeps while its list is being read, in the row's own frame and columns. |
 | `LoadingImage` | A picture that keeps its place while it loads and says when it failed. |
 | `LoadingVideo` | A video that keeps its place while it loads and says when it failed. |
 | `MarkupButtonTip` | The one layer that names any button carrying `data-tooltip`, one a host writes as markup or the library draws inside a component of its own, in the shared tooltip. |

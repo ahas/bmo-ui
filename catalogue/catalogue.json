@@ -1960,6 +1960,88 @@
       "example": "<ImageViewer\n  v-model:open=\"open\"\n  :src=\"pictures[at]!.src\"\n  :title=\"pictures[at]!.name\"\n  :can-previous=\"at > 0\"\n  :can-next=\"at < pictures.length - 1\"\n  @previous=\"at -= 1\"\n  @next=\"at += 1\"\n>\n  <template #actions>\n    <UButton icon=\"i-material-symbols-download\" color=\"neutral\" variant=\"ghost\" :aria-label=\"t('notes.action.download')\" :href=\"pictures[at]!.src\" download />\n  </template>\n</ImageViewer>"
     },
     {
+      "name": "ItemRow",
+      "kind": "component",
+      "line": "One item of a list of work as a framed row: a leading column, its number and title pressed to open it, the host's actions at the title's end, lines that unfold under it, the host's chips at its foot and where a search found it.",
+      "props": [
+        {
+          "name": "id",
+          "type": "string | number",
+          "required": true,
+          "description": "The item's number, shown before its title and sent by a press."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The item's title, in the reader's language."
+        },
+        {
+          "name": "query",
+          "type": "string | undefined",
+          "required": false,
+          "default": "\"\"",
+          "description": "The phrase the list was found with, marked where it stands."
+        },
+        {
+          "name": "narrow",
+          "type": "boolean | undefined",
+          "required": false,
+          "default": "false",
+          "description": "Whether the number takes a line of its own above the title."
+        },
+        {
+          "name": "match",
+          "type": "SearchMatch | null | undefined",
+          "required": false,
+          "default": "null",
+          "description": "Where the search found the item, when that is in nothing the row shows."
+        }
+      ],
+      "slots": [
+        {
+          "name": "lead",
+          "type": "any"
+        },
+        {
+          "name": "actions",
+          "type": "any"
+        },
+        {
+          "name": "lines",
+          "type": "any"
+        },
+        {
+          "name": "chips",
+          "type": "any"
+        }
+      ],
+      "events": [
+        {
+          "name": "open",
+          "type": "[id: string | number]"
+        }
+      ],
+      "example": "<UInput v-model=\"query\" icon=\"i-material-symbols-search\" :placeholder=\"t('notes.placeholder.search')\" />\n<ul class=\"flex flex-col gap-1\">\n  <li v-for=\"row in rows\" :key=\"row.task.id\">\n    <ItemRow :id=\"row.task.id\" :title=\"row.task.title\" :query=\"query\" :match=\"row.match\" @open=\"opened = $event\">\n      <template #lead>\n        <UIcon name=\"i-material-symbols-radio-button-unchecked\" class=\"mt-0.5 size-4 text-muted\" />\n      </template>\n      <template #actions>\n        <IconButton icon=\"i-material-symbols-close\" size=\"sm\" :label=\"t('notes.action.remove')\" @click=\"remove(row.task.id)\" />\n      </template>\n      <template #lines>\n        <p v-if=\"row.task.waits\" key=\"waits\" class=\"pt-1 text-sm break-words text-muted\">{{ row.task.waits }}</p>\n      </template>\n      <template #chips>\n        <UBadge color=\"neutral\" variant=\"subtle\" size=\"sm\">{{ row.task.state }}</UBadge>\n      </template>\n    </ItemRow>\n  </li>\n</ul>"
+    },
+    {
+      "name": "ItemRowSkeleton",
+      "kind": "component",
+      "line": "The place an item row keeps while its list is being read, in the row's own frame and columns.",
+      "props": [
+        {
+          "name": "narrow",
+          "type": "boolean | undefined",
+          "required": false,
+          "default": "false",
+          "description": "Whether the row it stands for puts its number on a line of its own."
+        }
+      ],
+      "slots": [],
+      "events": [],
+      "example": "<ContentSkeleton v-if=\"loading\" :rows=\"3\" list-class=\"flex flex-col gap-1\" :label=\"t('notes.status.loading_items')\">\n  <ItemRowSkeleton />\n</ContentSkeleton>"
+    },
+    {
       "name": "LoadingImage",
       "kind": "component",
       "line": "A picture that keeps its place while it loads and says when it failed.",
