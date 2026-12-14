@@ -513,5 +513,10 @@
     "sha256": "647a582392df65ec28f7bcdc4d31e56c440063740193a0bf94ae0d014f12869f",
     "bound": "0.1.0-rev.23",
     "why": "A diagram is measured in a box out of sight before it stands in its figure, so nothing of it flickers into view, and the injection key bmo-console-framed is documented for a screen a console frames in a panel; nothing a bundle reads was taken away, so the bound stays."
+  },
+  "bmo-ui-1.1.0-0.nightly.20261214.2.tgz": {
+    "sha256": "6880f0b9b8eeec8115005ca9e323f398937f2596303f32584c2b562144cf88cd",
+    "bound": "0.1.0-rev.23",
+    "why": "ItemRow and ItemRowSkeleton are added; nothing a bundle reads was taken away, so the bound stays"
   }
 }
