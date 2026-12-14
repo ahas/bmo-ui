@@ -261,6 +261,15 @@ on any release from that bound up to its own.
   while it is chosen), `shares?` (a share link pressed in a room embedded in the screen opens in this tab), and
   the `component` with its `props?`, which draws the tab whole and scrolls its own body. A screen lends from the
   browser alone, once it stands, and gives the panel back as it goes; found without the key, it draws its own.
+- **The job queue rows.** A console that keeps a job queue panel may offer a screen that panel's list for items
+  the screen names, under the injection key `bmo-console-todo-rows`, as an object of one member, `component`. The
+  component takes `items`, the numbers of the items to list, and `query?`, the phrase whose matches the rows
+  mark. It draws those of the items the reader may read with the rows, the row menu, the drag to reorder and the
+  item window of the console's own panel, and opens the item an address names by `?todo=`. A drag reorders the
+  listed items among the places they already hold and moves no other item. It draws no head, tabs or search of
+  its own and grows with its rows inside the screen's own scrolling. A screen draws it in a tab it lends the side
+  panel and keeps it standing while an address may name an item; found without the key, the screen stands without
+  the list.
 - **The company's members.** A console that keeps accounts with names may answer the members of the reader's
   company itself, as a service under the name `people` that no manifest gives. A screen that needs the whole
   company at hand asks `GET` at the address the `relay` module answers for `people` and `/members`, the one read
@@ -526,6 +535,8 @@ under `calls`, and its screens hand the module texts and a language.
 - **It lends its side panel, where it keeps one,** under the key `bmo-console-side-panel` ("How a bundle
   mounts", the side panel), drawing a lent tab's component as it is given and giving the panel back whole once
   the screen that lent it goes.
+- **It offers its job queue rows, where it keeps a job queue panel,** under the key `bmo-console-todo-rows` ("How a
+  bundle mounts", the job queue rows), each reader's rows and acts being those its own panel gives them.
 - **It answers the company's members, where it keeps named accounts,** under the service name `people`
   ("How a bundle mounts", the company's members): a `GET` of `/members`, each member's `user` and `name`
   and nothing more, to a reader signed in as its own permissions let them read its people, the administrator
