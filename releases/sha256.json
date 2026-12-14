@@ -508,5 +508,10 @@
     "sha256": "b078b6b2bbfaf0a81ca8e81613addedd83702bd9a4e9a825a06c8a5ea5841009",
     "bound": "0.1.0-rev.23",
     "why": "The message island stands no wider than the reading width, --ui-container, and on a narrower screen takes the screen's width less a gutter each side as before; nothing a bundle reads was taken away, so the bound stays."
+  },
+  "bmo-ui-1.1.0-0.nightly.20261214.tgz": {
+    "sha256": "647a582392df65ec28f7bcdc4d31e56c440063740193a0bf94ae0d014f12869f",
+    "bound": "0.1.0-rev.23",
+    "why": "A diagram is measured in a box out of sight before it stands in its figure, so nothing of it flickers into view, and the injection key bmo-console-framed is documented for a screen a console frames in a panel; nothing a bundle reads was taken away, so the bound stays."
   }
 }
