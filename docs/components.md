@@ -1532,6 +1532,15 @@ a message holds, which opens the full player large.
   fingers pinch it, a drag moves it once zoomed, a double click zooms in at a point or back to
   fitting, and the zoom buttons beside it zoom out, zoom in and fit. A wheel with nothing left to zoom
   scrolls the page on.
+- **A chart fence is drawn as a chart** (the chart module) from the Vega-Lite specification it
+  holds, the source standing until it is drawn and where it cannot be. It draws only the rows its
+  source carries, loads nothing, links nowhere and needs no `eval`. Every chart takes the layer's one
+  look: the page's typeface and text colour, the hues a diagram's series take, numbers with their
+  thousands separated, faint grid lines with no axis line or tick, rounded bar ends, lines two pixels
+  wide, the legend over the plot and no frame round it. Its title and subtitle stand over it at its start as words that wrap. A chart of
+  one view takes its column's width and follows it, its legend breaks into the columns that width
+  holds, and the names under its bands stand level where each fits its band. Views set side by side
+  or faceted keep the sizes of their cells and shrink to the column whole.
 - **The editor's two code themes are its own with their background taken out** (the code-themes
   module), so a code view stands on the surface the host gives it, and every colour a token takes
   reads at 4.5:1 or better on a fenced block's ground, the muted surface, under every theme in both

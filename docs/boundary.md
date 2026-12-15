@@ -114,6 +114,7 @@ Each is named with everything it exports.
 | `avatar-group` | `AvatarFace`, `FaceSize`, `FACE_FRAMES`, `facesShown` |
 | `bars` | `BarColor`, `BAR_SIZE`, `STACKED_LEGEND`, `INLINE_LEGEND`, `FOLDED_LEGEND` |
 | `choices` | `ChoiceItems`, `ChoiceKeys`, `ChoiceFind`, `SEARCH_ABOVE`, `CHOICE_FIND_PAUSE_MS`, `choiceCount`, `searchesChoices`, `repeatedLabels`, `choiceFields`, `narrowChoices`, `narrowChoicesInPlace`, `namedChoice`, `typedValue`, `cutValues`, `cutTyped`, `endsValue` |
+| `chart` | `isChart`, `drawCharts` |
 | `chooseall` | `ChooseAllState`, `chooseAllState`, `chosenRuns`, `chooseAllPress`, `chooseAllLabel`, `CHOOSE_CELL`, `CHOOSE_GUTTER` |
 | `closing` | `OVERLAY_CLOSE_MS`, `useHeldWhileClosing` |
 | `clipboard` | `copyText` |
@@ -123,7 +124,7 @@ Each is named with everything it exports.
 | `column-widths` | `MIN_COLUMN_PX`, `RESIZE_STEP_PX`, `ColumnWidths`, `tableHeaders`, `setColumnWidth`, `useColumnWidths` |
 | `create-button` | `CreateButtonHandle`, `CreateAnchor`, `CreateMenuContent`, `menuContent` |
 | `cut-lines` | `LineBox`, `boxCuts`, `cutLineAt`, `cutLineIn`, `lineWords` |
-| `diagram` | `isDiagram`, `drawDiagrams` |
+| `diagram` | `isDiagram`, `drawDiagrams`, `seriesColours` |
 | `dialog-origin` | `Press`, `originOf`, `watchDialogOrigins` |
 | `dragselect` | `draggedSelection`, `edgeScroll`, `PressKind`, `DragSelectList`, `useDragSelect` |
 | `error-page` | `ErrorKind`, `ErrorCase`, `ERROR_CASES`, `errorKind` |
@@ -460,20 +461,26 @@ Every token is a custom property stated by the layer's stylesheet on the root un
   `marquee-line` and `marquee-line--moving`; the moving list's and the tab slide's transition
   classes under `bmo-list-*` (the sortable list's carry among them) and `bmo-slide-*`.
 - **Rendered text:** inside a host's container carrying `markdown`, the layer styles a fenced block,
-  its box with the copy button, its language head and a diagram's figure, under the classes
+  its box with the copy button, its language head, a diagram's figure and a chart's, under the classes
   `markdown-code`, `markdown-code-head`, `markdown-code-language`, `markdown-copy`,
-  `markdown-diagram`, `markdown-diagram-figure` and `markdown-diagram-tools`.
-- **A fenced block as the host's renderer stands it,** for the code-copy, code-colour and diagram
-  modules to read: a `markdown-code` box holding the block's `pre` and `code`, the box carrying
+  `markdown-diagram`, `markdown-diagram-figure`, `markdown-diagram-tools`, `markdown-chart`,
+  `markdown-chart-figure`, `markdown-chart-title`, `markdown-chart-subtitle` and
+  `markdown-chart-drawing`.
+- **A fenced block as the host's renderer stands it,** for the code-copy, code-colour, diagram and
+  chart modules to read: a `markdown-code` box holding the block's `pre` and `code`, the box carrying
   `data-language` with its fence's word where the fence names one, and its copy button a `button`
   carrying `data-copy` beside the `pre`, named in the host's words by `aria-label` and
   `data-tooltip`; a diagram's fence a `div` carrying `data-diagram` and
   holding its source as a `pre` and `code`, and after it, where the host gives a diagram zoom
   buttons, a `markdown-diagram-tools` row of `button`s each carrying `data-diagram-zoom` as `out`,
-  `in` or `fit`, named in the host's words by `aria-label` and `data-tooltip`. The modules mark what they did on the same elements:
-  `data-coloured` on a coloured `code`, `data-copied` on a button that has just copied,
-  `data-drawn` or `data-failed` on a diagram's place, `data-zoomed` on a place whose diagram stands
-  zoomed, and `disabled` on a zoom button with nothing left to do.
+  `in` or `fit`, named in the host's words by `aria-label` and `data-tooltip`; a chart's fence a
+  `div` carrying `data-chart` and holding its source as a `pre` and `code`. The modules mark what
+  they did on the same elements: `data-coloured` on a coloured `code`, `data-copied` on a button that
+  has just copied, `data-drawn` or `data-failed` on a diagram's or a chart's place, `data-zoomed` on
+  a place whose diagram stands zoomed, and `disabled` on a zoom button with nothing left to do.
+- **A chart's source** is a Vega-Lite specification written as JSON, carrying its rows itself. One
+  that names an address anywhere but in its rows stays code. Its `config`, `background`, `usermeta`
+  and `$schema` are set aside, since a chart's look and the way it is drawn are the layer's.
 - **A button a host writes as markup,** inside rendered text or anywhere else on the page, is named
   by carrying its name in `data-tooltip` beside its `aria-label`: the markup button layer
   (`MarkupButtonTip`) names every `button` that carries it in the shared tooltip, one the library

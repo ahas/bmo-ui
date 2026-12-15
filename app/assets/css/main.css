@@ -1761,6 +1761,40 @@
   height: 1rem;
 }
 
+/* A chart (the chart module) stands on a line of its own across the column, its title and subtitle
+   over it, and one laid out wider than the column shrinks to it whole, so neither the page nor its
+   own box moves sideways. Until it is drawn, and where its source cannot be drawn, the source stands as the code block it was written
+   as. */
+.markdown .markdown-chart {
+  margin: 1.5rem 0;
+}
+
+.markdown .markdown-chart[data-drawn] > pre {
+  display: none;
+}
+
+.markdown-chart-title {
+  font-weight: 600;
+  color: var(--ui-text-highlighted);
+}
+
+.markdown-chart-subtitle {
+  font-size: var(--text-sm);
+  color: var(--ui-text-muted);
+}
+
+.markdown-chart-title + .markdown-chart-drawing,
+.markdown-chart-subtitle + .markdown-chart-drawing {
+  margin-top: 0.5rem;
+}
+
+.markdown-chart-drawing > svg {
+  display: block;
+  margin-inline: auto;
+  max-width: 100%;
+  height: auto;
+}
+
 /* The mark for work in progress turns only where its screen spins it while the work runs
    (`docs/design.md`, "Motion"); wherever it turns, it stands still where less movement was asked
    for, the library's own loading icons among them. */

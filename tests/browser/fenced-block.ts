@@ -2,8 +2,8 @@ import postcss from "postcss";
 
 // A fenced block as a host's renderer stands it, and the layer's own rules for it read out of the
 // stylesheet as it ships (`docs/boundary.md`, "Classes and keyframes"). The markup is written here
-// by hand, the shape the code-copy, code-colour and diagram modules read, so what they are checked
-// against is the shape the layer states and not any one renderer's.
+// by hand, the shape the code-copy, code-colour, diagram and chart modules read, so what they are
+// checked against is the shape the layer states and not any one renderer's.
 
 const css = await Bun.file(new URL("../../app/assets/css/main.css", import.meta.url)).text();
 
@@ -40,6 +40,11 @@ export function fencedBlock(code: string, language: string | null, copy: string)
   const label = Bun.escapeHTML(copy);
 
   return `<div class="markdown-code"${named}>${head}<pre><code>${Bun.escapeHTML(code)}</code></pre><button type="button" class="markdown-copy" data-copy aria-label="${label}" data-tooltip="${label}">${MARKS}</button></div>`;
+}
+
+// A chart's place, holding its source as the code block it was written as.
+export function chartPlace(source: string): string {
+  return `<div class="markdown-chart" data-chart><pre><code>${Bun.escapeHTML(source)}</code></pre></div>`;
 }
 
 // A diagram's place, holding its source as the code block it was written as.

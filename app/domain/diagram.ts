@@ -63,6 +63,11 @@ const DARK: Colours = {
   wash: 0.4
 };
 
+// The hues a picture's series are told apart by in one screen mode, in their fixed order.
+export function seriesColours(dark: boolean): readonly string[] {
+  return (dark ? DARK : LIGHT).series;
+}
+
 // A hue laid over the surface at the share given, as a colour Mermaid can compute further from.
 function tint(hue: string, surface: string, share: number): string {
   const channels = (colour: string) => [1, 3, 5].map((at) => Number.parseInt(colour.slice(at, at + 2), 16));
