@@ -518,5 +518,10 @@
     "sha256": "6880f0b9b8eeec8115005ca9e323f398937f2596303f32584c2b562144cf88cd",
     "bound": "0.1.0-rev.23",
     "why": "ItemRow and ItemRowSkeleton are added; nothing a bundle reads was taken away, so the bound stays"
+  },
+  "bmo-ui-1.1.0-0.nightly.20261215.tgz": {
+    "sha256": "1f7eaa75dc6d48c807008442cc5c334d890c252e8952f385ae3b8010a2e1e316",
+    "bound": "0.1.0-rev.23",
+    "why": "The chart module draws a fenced Vega-Lite block in the layer's own theme, and the diagram module names its series hues for it; nothing a bundle reads was taken away, so the bound stays."
   }
 }
