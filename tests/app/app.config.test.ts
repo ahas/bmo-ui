@@ -232,3 +232,12 @@ describe("the width a menu dropped from a button stands", () => {
     expect(said).toEqual([]);
   });
 });
+
+describe("the marks the library draws", () => {
+  test("the edit and trash marks are drawn from Material Symbols, the one icon set the layer uses", () => {
+    const icons = appConfig.ui.icons as unknown as Record<string, string>;
+
+    expect(icons.edit).toBe("i-material-symbols-edit-outline");
+    expect(icons.trash).toBe("i-material-symbols-delete-outline");
+  });
+});
