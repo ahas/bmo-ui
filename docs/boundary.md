@@ -604,10 +604,6 @@ Every token is a custom property stated by the layer's stylesheet on the root un
     `ChoiceSelect` hands it the moving-list module's `MOVING_LIST`, and `STANDING_LIST` while the
     list opens. In an install without the patch the select's list changes at once, with no
     movement, and works otherwise as it does with it.
-  - The `@nuxt/icon` patch writes an icon drawn as a stylesheet rule under the name it was loaded
-    for. Without it, an icon whose name moves on while its drawing is still being fetched — a
-    button's spinner giving way to its mark — writes that drawing under the new name, and the new
-    icon shows the old one for as long as the page stands.
 - **The choice of theme and palette.** Where a reader's choice is kept, and stating its declarations
   in the page's head from the first frame, are the host's. Without a theme's declarations the
   library's own colours stand; the palette tokens stand only once a palette's declarations are
@@ -619,7 +615,7 @@ Every token is a custom property stated by the layer's stylesheet on the root un
 
 - **The layer requires** Nuxt 4.5 or later within 4, `@nuxtjs/i18n` 10.6 or later within 10 and
   `vue-i18n` 11.4.8 or later within 11, the engine that module requires, as peers, and brings Nuxt
-  UI 4.12.2 exactly, the version its patches of the library and of `reka-ui` are cut for, with the
+  UI 4.13.3 exactly, the version its patches of the library and of `reka-ui` are cut for, with the
   two icon sets it draws from: Material Symbols and the Material Icon Theme. A host locks the same
   Nuxt UI, so the patches it applies meet the files they were cut from. The command and its MCP
   server run under Bun 1.3 or later, on the MCP SDK 1.32 or later within 1 and zod 4.

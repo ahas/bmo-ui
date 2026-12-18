@@ -10,7 +10,7 @@ describe("the held tooltip in the component registry", () => {
   test("points the library's tooltip at the layer's own, under every name the registry gives it", () => {
     const components = [
       { filePath: "/host/node_modules/@nuxt/ui/dist/runtime/components/Tooltip.vue" },
-      { filePath: "/host/node_modules/.bun/@nuxt+ui@4.12.2/node_modules/@nuxt/ui/dist/runtime/components/Tooltip.vue" },
+      { filePath: "/host/node_modules/.bun/@nuxt+ui@4.13.3/node_modules/@nuxt/ui/dist/runtime/components/Tooltip.vue" },
       { filePath: "C:\\host\\node_modules\\@nuxt\\ui\\dist\\runtime\\components\\Tooltip.vue" }
     ];
 
