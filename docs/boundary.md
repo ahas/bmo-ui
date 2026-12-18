@@ -41,7 +41,7 @@ wording keys listed here are the ones the layer's list holds.
 | `AvatarGroup` | The library's avatars overlapping in one moving row, each on a ring of its ground, the rest past a most counted in a cap. |
 | `CardRow` | A heading over one line of cards that scrolls sideways, paged by a pointer's buttons and swiped by a finger, with the link that opens it whole. |
 | `ChoiceSelect` | The one select a value is chosen from a list in, the library's select menu searching once it holds more than seven choices, or always over a road that finds them or in free entry, where words no choice shows are offered as a new value, and a list of several values may end one at the separators the screen names. |
-| `ChoiceSidebar` | The list a screen chooses what its body stands for from: the host's choices, headings and indented rows under a search box that narrows them, beside the body behind a splitter whose width is kept on a wide screen, and a bottom drawer opened from one button carrying the chosen label on a narrow one, in a row of its own or placed by the body in a row of the body's; laid aside where the reader has one choice or none; each row may carry a place of the host's at its trailing end, such as a menu opened over the drawer, that chooses nothing; its rows may be drawn by another part standing in their place, the search's words bound both ways. |
+| `ChoiceSidebar` | The list a screen chooses what its body stands for from: the host's choices, headings and indented rows under a search box that narrows them, folded to a search button where its room is short, beside the body behind a splitter whose width is kept on a wide screen, and a bottom drawer opened from one button carrying the chosen label on a narrow one, in a row of its own or placed by the body in a row of the body's; laid aside where the reader has one choice or none; each row may carry a place of the host's at its trailing end, such as a menu opened over the drawer, that chooses nothing; its rows may be drawn by another part standing in their place, the search's words bound both ways. |
 | `ChoiceTree` | The side list for a tree: the host's nodes as the library's tree in the side list's place, each row led by the library's avatar where its node carries a picture's address and by the node's icon otherwise, each opened and closed by its chevron, the way to the chosen node standing open and marked, the search matching a label or a badge and keeping the nodes above every match, a row taking a drop of the kinds the host names, and nothing moving as the choice or the nodes change. |
 | `ChooseAll` | The three-state checkbox that takes every row shown or gives the choice up. |
 | `ColumnResizeHandle` | The right edge of a column's name, dragged or moved with the arrow keys. |
@@ -80,6 +80,7 @@ wording keys listed here are the ones the layer's list holds.
 | `RollingNumber` | A number that turns only its changed characters. |
 | `RollingSentence` | A sentence of the pack with turning figures in its placeholders. |
 | `ScreenFrame` | The frame of a screen that stands on no shell, pinned to the visible screen. |
+| `SearchButton` | A search with no room for its box: an icon button named by what it searches, which drops the field, focused, and stands marked while its words narrow. |
 | `SearchHit` | The line under a row that matched only in hidden data. |
 | `SearchText` | A shown text with the search's hits marked. |
 | `SettingsDialog` | A setting's own form as a dialog, asking before it closes on changes. |
@@ -164,6 +165,7 @@ Each is named with everything it exports.
 | `scheme` | `provideBoxScheme`, `useDarkScheme`, `usePageScheme`, `usePreviewScheme` |
 | `screen` | `NARROW_MAX_PX`, `NARROW_QUERY`, `useNarrow`, `VisibleReading`, `VisibleFrame`, `visibleFrame`, `SCREEN_HEIGHT_PROPERTY`, `SCREEN_TOP_PROPERTY`, `SCREEN_FRAME`, `useVisibleScreen`, `STABLE_GUTTER`, `useWidth`, `useScrollGutter` |
 | `scroll-within` | `offsetFor`, `scrollWithin` |
+| `search-fold` | `SEARCH_FOLDS_UNDER_PX`, `searchFolds`, `useSearchFolds` |
 | `share-links` | `ShareLink`, `ShareSpan`, `ShareRoad`, `ShareMark`, `shareEnded`, `shareUntilText` |
 | `share-members` | `SharePerson`, `SHARE_PERMISSIONS`, `SharePermission`, `MEMBER_PERMISSION`, `ShareMember`, `ShareMemberRoad`, `MEMBER_SEARCH_PAUSE_MS`, `PermissionItem`, `permissionItems`, `ShareMembers`, `ShareMembersOptions`, `useShareMembers` |
 | `side-parts` | `SPLIT_HANDLE`, `FULL_SHEET`, `SIDE_HEAD`, `SideChoice`, `SideHeading`, `SideEntry`, `SIDE_LIST_REGION`, `isSideHeading`, `sideEntriesMatching`, `SideNode`, `sideNodeChoices`, `sideNodesMatching`, `sideNodePath`, `sideNodeParents` |

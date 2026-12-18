@@ -159,6 +159,19 @@ default; a screen supplies what it holds and what a press means there. Every exp
   no app configuration, so each call is handed the locale; the layer's own components hand it the
   host's setting.
 
+## A search folded to a button
+
+- **A search with too little room for its box stands as a button** (`SearchButton`). The room is the width
+  of the search's own place, never the window's: under 240px the search folds (the search-fold module), and
+  until the place is measured the box stands inline.
+- **The button** is an icon button with the search icon, named by the host's name for what it searches.
+  Pressing it drops the field below it, against the button's start edge, 288px wide and never wider than
+  the screen less a gutter each side. While the field stands the button shows no tooltip, so nothing
+  covers the field or takes its Esc.
+- **The field takes the focus whenever it opens,** by a finger too: the press is there to type.
+- **Esc, a press outside or the focus leaving closes it,** and the words stay. While words narrow the
+  list, the button stands marked.
+
 ## Item rows
 
 - **One item of a list of work is one framed row** (`ItemRow`). The row draws its own frame; the list
@@ -246,7 +259,8 @@ default; a screen supplies what it holds and what a press means there. Every exp
   opens puts on its trigger. A menu, a popover or a dialog it opens hands the focus back to the
   button as it closes, as one opened from the library's own button does. A screen of the host's or of
   a console bundle draws an icon button this way, never as the library's button inside the library's
-  own tooltip, which no finger reaches.
+  own tooltip, which no finger reaches. A host of it may switch its tooltip off, as while what the
+  button opened lies where the tooltip would stand; it keeps its name.
   `ShellClose` is the close of a modal or a side sheet, named that way.
 - **Properties are the last of the group.** What a file or a document is opens from the properties
   action: a popover on the button on a wide screen, a sheet from the bottom on a narrow one, which
@@ -764,7 +778,8 @@ are the component's.
   the host's.
 - **A search box heads the list,** with the search icon leading and the host's name for the list in
   its accessible name, and an action of the host's beside it at the head's trailing end, an add among
-  them. Typing narrows the rows to those whose label or line under it holds the words, through the
+  them. Where the room left for the box is short, in the drawer too, it stands as the search button
+  ("A search folded to a button"). Typing narrows the rows to those whose label or line under it holds the words, through the
   search module, the matched part marked where it stands (`SearchText`). A heading stays while any
   choice under it does, and goes with the last. The rows are a `MovingList`: as the words narrow them
   and give them back, the rows that stay slide and the rest fold and unfold. The rows' words and the

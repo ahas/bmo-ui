@@ -9,7 +9,7 @@
        the tooltip's box round it for the trigger and hands the focus back there as it closes, so the
        box takes a focus handed to it and passes it straight on to the button. The box stands
        outside the keyboard's order. -->
-  <HintTip class="inline-flex" tabindex="-1" :text="props.label" :kbds="props.kbds" press :keyboard-focus="props.keyboardFocus" :portal="props.portal" @focus="passFocus">
+  <HintTip class="inline-flex" tabindex="-1" :text="props.label" :kbds="props.kbds" press :keyboard-focus="props.keyboardFocus" :disabled="props.tipDisabled" :portal="props.portal" @focus="passFocus">
     <UButton ref="button" color="neutral" variant="ghost" square v-bind="$attrs" :aria-label="props.label" />
   </HintTip>
 </template>
@@ -28,11 +28,13 @@ interface Props extends /* @vue-ignore */ Omit<ButtonProps, "label" | "square"> 
   kbds?: string[];
   // Where its tooltip is drawn, as the shared tooltip takes it.
   portal?: boolean | string | HTMLElement;
+  // Switches its tooltip off, its name still heard.
+  tipDisabled?: boolean;
 }
 
 defineOptions({ inheritAttrs: false });
 
-const props = withDefaults(defineProps<Props>(), { keyboardFocus: undefined, kbds: undefined, portal: true });
+const props = withDefaults(defineProps<Props>(), { keyboardFocus: undefined, kbds: undefined, portal: true, tipDisabled: false });
 
 const button = useTemplateRef<ComponentPublicInstance>("button");
 

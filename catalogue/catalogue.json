@@ -534,7 +534,7 @@
     {
       "name": "ChoiceSidebar",
       "kind": "component",
-      "line": "The list a screen chooses what its body stands for from: the host's choices, headings and indented rows under a search box that narrows them, beside the body behind a splitter whose width is kept on a wide screen, and a bottom drawer opened from one button carrying the chosen label on a narrow one, in a row of its own or placed by the body in a row of the body's; laid aside where the reader has one choice or none; each row may carry a place of the host's at its trailing end, such as a menu opened over the drawer, that chooses nothing; its rows may be drawn by another part standing in their place, the search's words bound both ways.",
+      "line": "The list a screen chooses what its body stands for from: the host's choices, headings and indented rows under a search box that narrows them, folded to a search button where its room is short, beside the body behind a splitter whose width is kept on a wide screen, and a bottom drawer opened from one button carrying the chosen label on a narrow one, in a row of its own or placed by the body in a row of the body's; laid aside where the reader has one choice or none; each row may carry a place of the host's at its trailing end, such as a menu opened over the drawer, that chooses nothing; its rows may be drawn by another part standing in their place, the search's words bound both ways.",
       "props": [
         {
           "name": "label",
@@ -1581,6 +1581,12 @@
           "default": "true"
         },
         {
+          "name": "tipDisabled",
+          "type": "boolean | undefined",
+          "required": false,
+          "default": "false"
+        },
+        {
           "name": "size",
           "type": "\"sm\" | \"xs\" | \"md\" | \"lg\" | \"xl\" | undefined",
           "required": false
@@ -2532,6 +2538,38 @@
       ],
       "events": [],
       "example": "<ScreenFrame>\n  <header class=\"flex h-(--ui-header-height) shrink-0 items-center border-b border-default px-4\">{{ t(\"notes.title.notes\") }}</header>\n  <main class=\"min-h-0 flex-1 overflow-y-auto p-4\">\n    <NuxtPage />\n  </main>\n</ScreenFrame>"
+    },
+    {
+      "name": "SearchButton",
+      "kind": "component",
+      "line": "A search with no room for its box: an icon button named by what it searches, which drops the field, focused, and stands marked while its words narrow.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"xs\" | \"md\" | \"lg\" | \"xl\" | undefined",
+          "required": false,
+          "default": "undefined"
+        },
+        {
+          "name": "modelValue",
+          "type": "string | undefined",
+          "required": false,
+          "default": "\"\""
+        }
+      ],
+      "slots": [],
+      "events": [
+        {
+          "name": "update:modelValue",
+          "type": "[value: string]"
+        }
+      ],
+      "example": "<SearchButton v-model=\"query\" :label=\"t('notes.title.notes')\" />"
     },
     {
       "name": "SearchHit",

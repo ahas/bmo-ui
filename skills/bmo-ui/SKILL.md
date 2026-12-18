@@ -33,7 +33,8 @@ anything of your own, since what the layer already has is the one a screen is me
   and locale.
 - **The layer's modules are imported by the package's path,** and a layer or bundle reaches its own
   files by relative path, never through an alias Nuxt binds to the host's folders.
-- **Lists that search** use the layer's search module and mark hits with its search components.
+- **Lists that search** use the layer's search module and mark hits with its search components. A search in
+  a narrow column, or in one row with tabs or actions, is `SearchButton`, folded by `useSearchFolds`.
 
 ## Writing a console bundle
 
