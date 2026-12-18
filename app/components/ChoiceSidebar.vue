@@ -18,15 +18,21 @@
       <!-- Over rows leading with an icon or a picture the search stands on the rows' own box at their size,
            so its icon and its words stand on theirs; over words alone its box stands on the words' line. -->
       <div class="flex shrink-0 items-center gap-2" :class="[SIDE_HEAD.height, drawer ? '' : TAB_ROW_LINE, props.leadingIcons ? 'ps-1 pe-4' : 'px-4']">
-        <UInput
-          v-model="words"
-          :icon="SEARCH_ICON"
-          :size="props.leadingIcons ? 'lg' : 'md'"
-          :placeholder="$t('common.placeholder.search')"
-          :aria-label="$t('common.aria.search_named', { name: props.label })"
-          class="min-w-0 flex-1"
-          data-choice-sidebar-search
-        />
+        <!-- The search's place takes the room the actions leave, whichever shape stands in it, so the shape
+             never changes the room it is chosen by. -->
+        <div ref="searchPlace" class="flex min-w-0 flex-1 basis-0">
+          <SearchButton v-if="searchFolded" v-model="words" :label="props.label" :size="searchSize" data-choice-sidebar-search />
+          <UInput
+            v-else
+            v-model="words"
+            :icon="SEARCH_ICON"
+            :size="searchSize"
+            :placeholder="$t('common.placeholder.search')"
+            :aria-label="$t('common.aria.search_named', { name: props.label })"
+            class="min-w-0 flex-1"
+            data-choice-sidebar-search
+          />
+        </div>
         <slot name="actions" />
       </div>
 
@@ -107,6 +113,7 @@ import { useI18n } from "vue-i18n";
 
 import { countLocale } from "../domain/numbers";
 import { useNarrow } from "../domain/screen";
+import { useSearchFolds } from "../domain/search-fold";
 import { FULL_SHEET, SIDE_HEAD, SIDE_LIST_REGION, SPLIT_HANDLE, isSideHeading, sideEntriesMatching } from "../domain/side-parts";
 import { TAB_ROW_LINE } from "../domain/tabs";
 
@@ -162,6 +169,9 @@ const DEPTH_INDENT_PX = 16;
 const { t } = useI18n();
 const narrow = useNarrow();
 const open = ref(false);
+const searchPlace = useTemplateRef<HTMLElement>("searchPlace");
+const searchFolded = useSearchFolds(() => searchPlace.value);
+const searchSize = computed(() => (props.leadingIcons ? "lg" : "md"));
 
 const shown = computed(() => sideEntriesMatching(props.entries ?? [], words.value, countLocale()));
 const emptyWords = computed(() => (words.value.trim() === "" ? (props.emptyText ?? t("common.status.no_choices")) : (props.noMatchText ?? t("common.status.no_match"))));

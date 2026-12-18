@@ -6,7 +6,10 @@
 @source "../../app/components/ChoiceSidebar.vue";
 @source "../../app/components/SearchText.vue";
 @source "../../app/components/HintTip.vue";
+@source "../../app/components/IconButton.vue";
+@source "../../app/components/SearchButton.vue";
 @source "../../app/components/ContentSkeleton.vue";
 @source "../../app/components/SkeletonBar.vue";
+@source "../../app/domain/search-fold.ts";
 @source "../../app/domain/side-parts.ts";
 @source "./choice-tree-harness.ts";

@@ -14,7 +14,8 @@ import type { Browser, Page } from "playwright-core";
 // narrows it to the choices whose label or line holds the words, the hits marked and each heading kept
 // while a choice under it stays, a tree's rows standing in by their depth; a row chosen is handed to the
 // host and marked current, and the line under the column names of a table heading the body runs on from
-// the line under the list's head. At a phone's width the body fills the screen and one button carrying the chosen
+// the line under the list's head. Where the list is too narrow for a box its search folds to a button that
+// drops the field. At a phone's width the body fills the screen and one button carrying the chosen
 // label opens the list as a bottom drawer, which closes as a row is chosen; the button stands in a row of
 // its own unless the body places it in its own toolbar row, and draws nothing there at a desk's width. Unread entries stand as a
 // skeleton, a failed read says why with a refresh handed to the host, and a list laid aside leaves the body
@@ -32,6 +33,11 @@ const LIST = "[data-choice-sidebar-list]";
 const ROW = "[data-choice-sidebar-row]";
 const DESK = { width: 1280, height: 800 };
 const PHONE = { width: 360, height: 780 };
+// A desk's width and a phone's so narrow that the head leaves the search less room than a box needs.
+const NARROW_DESK = { width: 900, height: 800 };
+const NARROW_PHONE = { width: 300, height: 700 };
+const SEARCH = "[data-choice-sidebar-search]";
+const SEARCH_BUTTON = 'button[aria-label="Search Organisations"]';
 
 let out = "";
 let script = "";
@@ -184,6 +190,81 @@ describe.skipIf(!ready)("the side list at a desk's width", () => {
     await setState(page, { listed: true });
     await page.waitForSelector("[data-choice-sidebar-list]");
     expect(await page.$eval("#chosen", (body) => (body as HTMLElement & { kept?: boolean }).kept === true)).toBe(true);
+    await page.close();
+  });
+});
+
+// What the search's button is drawn over, which changes as it is marked.
+async function buttonGround(page: Page): Promise<string> {
+  return await page.$eval(SEARCH_BUTTON, (button) => getComputedStyle(button).backgroundColor);
+}
+
+describe.skipIf(!ready)("the side list's search where its room is short", () => {
+  test("stands as a button that drops the field focused, and keeps the words as it closes, the button marked while they narrow", async () => {
+    const page = await opened(NARROW_DESK);
+    const away = () => page.mouse.move(NARROW_DESK.width - 1, NARROW_DESK.height - 1);
+    const closed = () => page.waitForFunction(() => document.querySelector("[data-choice-sidebar-search]") === null);
+
+    await page.waitForSelector(`${LIST} ${SEARCH_BUTTON}`);
+    expect(await page.locator(SEARCH).count()).toBe(0);
+
+    const plain = await buttonGround(page);
+
+    await page.click(SEARCH_BUTTON);
+    await page.waitForFunction(() => document.activeElement?.matches("[data-choice-sidebar-search]"));
+
+    const field = await page.$eval(SEARCH, (input) => {
+      const box = input.getBoundingClientRect();
+
+      return { width: box.width, left: box.left, right: box.right };
+    });
+
+    expect(field.width).toBeGreaterThanOrEqual(288);
+    expect(field.left).toBeGreaterThanOrEqual(0);
+    expect(field.right).toBeLessThanOrEqual(NARROW_DESK.width);
+
+    await page.keyboard.type("sales");
+    await page.waitForFunction(() => document.querySelectorAll("[data-choice-sidebar-row]").length === 2);
+    await page.keyboard.press("Escape");
+    await closed();
+    await away();
+    expect(await listed(page)).toEqual(["# Northwind", "Sales", "Field team"]);
+    expect(await buttonGround(page)).not.toBe(plain);
+
+    await page.click(SEARCH_BUTTON);
+    expect(await page.inputValue(SEARCH)).toBe("sales");
+    await page.fill(SEARCH, "");
+    await page.keyboard.press("Escape");
+    await closed();
+    await away();
+    expect(await buttonGround(page)).toBe(plain);
+    await page.close();
+  });
+
+  test("leaves a phone's drawer its box, and folds it in a narrower one, where the field closes alone", async () => {
+    const page = await opened(PHONE);
+
+    await page.click("[data-choice-sidebar-open]");
+    await page.waitForSelector(`[role=dialog] ${SEARCH}`);
+    expect(await page.locator(`[role=dialog] ${SEARCH_BUTTON}`).count()).toBe(0);
+
+    await page.setViewportSize(NARROW_PHONE);
+    await page.waitForSelector(`[role=dialog] ${SEARCH_BUTTON}`);
+    await page.click(SEARCH_BUTTON);
+    await page.waitForFunction(() => document.activeElement?.matches("[data-choice-sidebar-search]"));
+
+    const field = await page.$eval(SEARCH, (input) => {
+      const box = input.getBoundingClientRect();
+
+      return { left: box.left, right: box.right };
+    });
+
+    expect(field.left).toBeGreaterThanOrEqual(0);
+    expect(field.right).toBeLessThanOrEqual(NARROW_PHONE.width);
+
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => document.querySelector("[data-choice-sidebar-search]") === null);
+    expect(await page.locator(`[role=dialog] ${LIST}`).count()).toBe(1);
     await page.close();
   });
 });
@@ -494,5 +575,5 @@ describe.skipIf(!ready)("the screen's dialog opened from the side list's drawer"
     await page.waitForFunction(() => document.querySelector("[role=dialog]:has([data-dialog-name])") === null);
     expect(await page.locator(`[role=dialog] ${LIST}`).count()).toBe(1);
     await page.close();
-  });
+  }, BROWSER_HOOK_MS);
 });
