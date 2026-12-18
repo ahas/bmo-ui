@@ -28,7 +28,7 @@ import type { SelectMenuItem } from "@nuxt/ui";
 // screen says its choices are on
 // their way until the test lands them, four teams
 // among them a choice of nothing keyed by the empty string with the value chosen written beside them,
-// seven sizes whose control the screen fills with a mark of its own only once the test asks, a
+// eight groups chosen several at a time whose control slots the screen reads the chosen choices from, seven sizes whose control the screen fills with a mark of its own only once the test asks, a
 // narrow control at the page's trailing end whose sessions are wider than itself, and a dialog and a drawer each holding the dozen cities once more,
 // opened from buttons under them all. The page stands outside Nuxt, so the library is installed as a
 // Vue plugin, the words are handed over here and the layer's registry of floating things is started
@@ -93,6 +93,8 @@ let fillLate: () => void = () => undefined;
 Object.assign(window, { letAnswerGo: () => letGo(), landChoices: (labels: string[]) => land(labels), readChoicesAgain: () => readAgain(), fillLateSlot: () => fillLate() });
 
 // Teams with a choice of nothing, keyed by the empty string.
+const GROUPS = [{ label: "Everyone", value: "" }, ...["Design", "Research", "Support", "Sales", "Legal", "Finance", "People", "Ops"].map((label) => ({ label, value: label.toLowerCase() }))];
+
 const TEAMS = [{ label: "Nobody", value: "" }, ...["Design", "Research", "Support"].map((label) => ({ label, value: label.toLowerCase() }))];
 
 async function findPeople(words: string): Promise<SelectMenuItem[]> {
@@ -167,6 +169,7 @@ const Page = defineComponent(() => {
   const team = ref<string>("design");
 
   const tint = ref("teal");
+  const groups = ref<string[]>([]);
   const session = ref<string>();
   const dialog = ref(false);
   const cityInDialog = ref<string>();
@@ -262,6 +265,14 @@ const Page = defineComponent(() => {
           h(ChoiceSelect, { id: "team", items: TEAMS, valueKey: "value", modelValue: team.value, "onUpdate:modelValue": (value: string) => (team.value = value), class: "w-48" }),
           h("output", { id: "team-value" }, JSON.stringify(team.value))
         ]),
+        h(
+          ChoiceSelect,
+          { id: "groups", items: GROUPS, valueKey: "value", multiple: true, modelValue: groups.value, "onUpdate:modelValue": (value: string[]) => (groups.value = value), class: "w-48" },
+          {
+            default: ({ item }: { item: { value: string }[] }) => h("span", { id: "groups-items" }, JSON.stringify(item.map((one) => one.value))),
+            trailing: ({ item }: { item: { value: string }[] }) => h("span", { id: "groups-trailing" }, JSON.stringify(item.map((one) => one.value)))
+          }
+        ),
         h(
           ChoiceSelect,
           { id: "late", items: SIZES, valueKey: "value", modelValue: size.value, "onUpdate:modelValue": (value: string) => (size.value = value), class: "w-48" },

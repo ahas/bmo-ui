@@ -595,6 +595,17 @@ describe.skipIf(!ready)("the one select at a desktop's width", () => {
     await page.waitForSelector(LIST, { state: "detached" });
     expect(await page.textContent("#team-value")).toBe('"support"');
   });
+
+  test("hands the control's slots the chosen choices as they were given, whatever the search leaves in the list", async () => {
+    await page.click("#groups");
+    await page.getByRole("option", { name: "Everyone" }).click();
+    await page.fill(FIELD, "sal");
+    await listedAs(page, ["Sales"]);
+
+    expect(await page.textContent("#groups-items")).toBe('[""]');
+    expect(await page.textContent("#groups-trailing")).toBe('[""]');
+    await close(page);
+  });
 });
 
 describe.skipIf(!ready)("the one select under a finger at a phone's width", () => {

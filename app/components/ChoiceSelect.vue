@@ -47,7 +47,7 @@
     @highlight="passHighlight"
   >
     <template v-for="name in passedSlots()" #[name]="scope" :key="name">
-      <slot :name="name" v-bind="fromListScope(scope)" />
+      <slot :name="name" v-bind="fromListScope(name, scope)" />
     </template>
 
     <template v-if="!slots.default" #default="{ modelValue: value, ui }">
@@ -80,7 +80,7 @@
 
 <script setup lang="ts">
 import SelectMenu from "@nuxt/ui/components/SelectMenu.vue";
-import { compare, get, getDisplayValue } from "@nuxt/ui/utils";
+import { compare, get, getDisplayValue, getSelectedItem } from "@nuxt/ui/utils";
 import { useI18n } from "vue-i18n";
 
 import { CHOICE_FIND_PAUSE_MS, choiceFields, cutTyped, cutValues, endsValue, namedChoice, narrowChoices, narrowChoicesInPlace, repeatedLabels, searchesChoices, typedValue } from "../domain/choices";
@@ -318,15 +318,26 @@ function fromList(value: unknown): unknown {
   return value === NOTHING ? "" : value;
 }
 
+// The slots on the control's own side, which the library hands the chosen item it finds among the
+// choices the words typed leave in the list.
+const CONTROL_SLOTS = new Set(["leading", "default", "trailing"]);
+
 // What a slot of the library's is handed, its choice and its value as the screen knows them. The scope
-// keeps the library's own type for that slot, so the screen's slot reads what the library's would.
-function fromListScope<Scope extends object>(scope: Scope | undefined): Scope {
+// keeps the library's own type for that slot, so the screen's slot reads what the library's would. A
+// slot on the control's side is handed the chosen item found among every choice the select knows, so
+// the words typed never take it away.
+function fromListScope<Scope extends object>(name: string, scope: Scope | undefined): Scope {
   if (scope === undefined) return {} as Scope;
+
+  const value = "modelValue" in scope ? fromList(scope.modelValue) : undefined;
+  const item = CONTROL_SLOTS.has(name)
+    ? getSelectedItem(known.value, value, { valueKey: props.valueKey as never, by: attrs.by as never, multiple: props.multiple })
+    : fromListChoice((scope as { item?: unknown }).item);
 
   return {
     ...scope,
-    ...("item" in scope ? { item: fromListChoice(scope.item) } : {}),
-    ...("modelValue" in scope ? { modelValue: fromList(scope.modelValue) } : {})
+    ...("item" in scope ? { item } : {}),
+    ...("modelValue" in scope ? { modelValue: value } : {})
   };
 }
 

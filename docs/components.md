@@ -678,6 +678,8 @@ default; a screen supplies what it holds and what a press means there. Every exp
   typed leave in the list. It knows a label from every choice it is handed, the road's last answer and
   every choice that stands chosen, so a value chosen from an earlier answer is still named by its
   label once a later answer, or one that found nothing, leaves it out.
+  The slots on the control's own side, leading, default and trailing, are handed the chosen choice,
+  or those chosen in a list of several, whatever the words typed leave in the list.
 - **The search field stands at the top of the opened list,** above the choices, its search mark
   leading and the pack's words for a search as its placeholder. It has no edge of its own, so while
   it holds the focus it takes the elevated background, as a field with no edge does. Opened by a pointer or a key, the
