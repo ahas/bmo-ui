@@ -528,5 +528,10 @@
     "sha256": "d4930f591a0c497fb9434388f27a9963d5876daf0f7aa82cba2e999808f2ac1b",
     "bound": "0.1.0-rev.23",
     "why": "SearchButton and the search-fold module are added; the side list folds its search where it is narrow; nothing a bundle reads was taken away, so the bound stays."
+  },
+  "bmo-ui-1.1.0-0.nightly.20261218.2.tgz": {
+    "sha256": "f190d4bc0cdd09fc05028d9642f748efd9fc043b36b256520936067c49027966",
+    "bound": "0.1.0-rev.23",
+    "why": "Raised Nuxt UI to 4.13.3. Recut the @nuxt/ui patch for 4.13.3. The @nuxt/icon patch is gone because Nuxt UI now needs an icon module that fixes the problem itself, so the console drops its own copy too. What the bundle reads did not shrink, so the bound stays."
   }
 }
