@@ -87,7 +87,7 @@ none of them a dot or two standing for a folder.
 | `pushKinds` | The service's event kinds a console may raise as a notice to a reader who is not on the screen, each written as the stream names it, a resource and its change. | no, none |
 | `pushPlaces` | The place on the bundle's screen a notice of a kind under `pushKinds` opens, by kind: each key one of those kinds, each value a place pattern, a path at or below the screen path whose segments stand as written or as a placeholder, a name in camelCase in braces matching any one segment, which a console fills from the event's member ("How a bundle mounts", notices). | no, none |
 | `pushReaders` | The readers a notice of a kind under `pushKinds` rings, by kind: `{"role": …}`, the readers holding that role, or `{"field": …}`, the one account whose key the event's member holds under that camelCase field ("How a bundle mounts", notices). | no, none |
-| `sidebarUnread` | The route a console reads a sidebar unread count from: `path`, a path of the service's API under the API prefix, whose JSON answer holds the count at its root under `field`, a camelCase name, as a whole number nought or more. A console draws a positive count on the bundle's sidebar entry. | no, none |
+| `sidebarUnread` | The route a console reads a sidebar unread count from: `path`, a path of the service's API under the API prefix, whose JSON answer holds the count at its root under `field`, a camelCase name, as a whole number nought or more, and may hold `rooms`, an array of room ids, whose unread messages the console adds to it ("How a bundle mounts", the sidebar count). A console draws a positive count on the bundle's sidebar entry. | no, none |
 | `calls` | The other services the screens call through the console, each by the service name its own manifest gives it, or `people`, the company's members a console answers itself ("How a bundle mounts", the company's members), in kebab-case; never the bundle's own service, and none twice. | no, none |
 | `relays` | The service's own routes outside the API prefix that a console relays as well, each its `method` (`GET`, `POST`, `PUT`, `PATCH` or `DELETE`) and its `path`, one whole path of the service's API; none twice. | no, none |
 | `shareReads` | The reads a share token alone permits, each a path pattern of the service's API under the API prefix: a path whose segments stand as written or as a placeholder, a name in camelCase in braces matching any one segment, with `{token}` among them once, standing for the token. A console relays a `GET` or a `HEAD` whose path a pattern matches with no session ("Share pages"); none twice. | no, none |
@@ -252,6 +252,12 @@ on any release from that bound up to its own.
   written as the console writes the owner key ("Roles and the owner key") —, `name`, `organization` and
   `jobTitle`. A screen that names people — an assignee, an author — picks them through `search` and draws each
   by the name `person` answers; found without the key, it stands each account as its key.
+- **The room unread counts.** A console that counts its reader's unread messages may offer a screen those
+  counts, under the injection key `bmo-console-room-unread`, as an object of one call, `counts`: given a read
+  of room ids, each a number or a string of digits, it answers a reactive record from room id to the
+  reader's unread count in that room, which the console keeps current as messages come and are read. It
+  counts only rooms the reader reads. A screen that names rooms draws each positive count with its room;
+  found without the key, it draws no counts.
 - **The side panel.** A console that keeps a panel beside its screens may lend it to a screen, under the
   injection key `bmo-console-side-panel`, as an object of two calls and one optional: `lend`, given a read of the
   screen's tabs, draws them in the panel ahead of its own and answers the call that gives the panel back;
@@ -335,7 +341,10 @@ on any release from that bound up to its own.
 - **The sidebar count.** Where a manifest names a `sidebarUnread`, a console reads the count for the
   reader whose sidebar it draws, with its own credential and that reader's owner key and role, and draws
   a positive count on the bundle's sidebar entry. It reads the count again as it chooses; one that did
-  not answer leaves the last count standing, and none is drawn before one has.
+  not answer leaves the last count standing, and none is drawn before one has. The answer may also hold
+  `rooms`, an array of room ids, each a number or a string of digits, naming rooms the console's own room
+  list leaves out: the console adds to the count the reader's unread messages in those of them the reader
+  reads.
 
 ## A bundle that differs per reader
 
@@ -532,6 +541,8 @@ under `calls`, and its screens hand the module texts and a language.
 - **It offers its people directory, where it keeps named accounts,** under the key `bmo-console-people`
   ("How a bundle mounts", the people directory), answering its reads for the signed-in reader alone, with no
   contact detail in them.
+- **It offers its room unread counts, where it counts them,** under the key `bmo-console-room-unread` ("How a
+  bundle mounts", the room unread counts), answering for the signed-in reader alone.
 - **It lends its side panel, where it keeps one,** under the key `bmo-console-side-panel` ("How a bundle
   mounts", the side panel), drawing a lent tab's component as it is given and giving the panel back whole once
   the screen that lent it goes.
@@ -601,7 +612,7 @@ under `calls`, and its screens hand the module texts and a language.
 
 - **This document is the contract's one statement.** A repository whose service has a bundle, and a
   console, name this document in their own documents with the parts of it they use (a share page, a
-  sidebar count, a sidebar section, the people directory, the company's members, sharing with members, a translator, a bundle that differs per reader) and what they add of their own. They do not copy
+  sidebar count, a sidebar section, the people directory, the room unread counts, the company's members, sharing with members, a translator, a bundle that differs per reader) and what they add of their own. They do not copy
   its rules, its fields or its headers: a copy trails this document as soon as it changes.
 - **Conformance is held by shared checks,** never by a repository's own prose: the console face of
   the base library the services build on, which serves the manifest, the module, the stylesheet, the
