@@ -1339,6 +1339,11 @@ component's.
   that width at the screen's density, and the address it was handed whole stays the picture's own, the
   one `ImageViewer` opens. Making the copies, and the widths they come at, is the host's. A picture
   handed no copies is drawn from its own file.
+- **`AudioPlayer` asks nothing of its file until it is near the screen or played.** Near the screen the
+  waveform is read, and the length is the one that read finds; only where it finds none does the sound's
+  element ask the file for its length. From the start of the read until a length is known, or the
+  element says it has none to give, the length's place stands as a skeleton. A player handed another
+  address drops what it knew of the last one and starts again.
 - **`AudioPlayer`'s waveform is the sound's own loudness,** read in the browser once the player comes
   near the screen. The file is fetched once per address and read no further than the waveform's
   fetch limit, whether or not the server says the length before it sends the bytes; the browser
@@ -1395,7 +1400,9 @@ on a screen.
 - **The popover and the tooltips open inside the element,** on the ground marked with its scheme, so
   they take the same sheet and the same scheme as the player.
 - **It answers `play` and `pause`** as an audio element does, so a page's own script moves it as it
-  moved the audio element it stands for.
+  moved the audio element it stands for. A player that stands plays inside the call, so a press's leave
+  to play holds; one just written plays once it stands. A pause on a player at rest does nothing.
+- **The players of a page share one document head,** so a page holding many watches its head once.
 - **One sound plays at a time across the page:** a player that starts stops every other element of
   its name.
 

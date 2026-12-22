@@ -10,10 +10,10 @@
       ref="element"
       data-player
       :src="props.src"
-      preload="metadata"
+      :preload="preload"
       class="hidden"
-      @loadstart="fetching = true"
-      @loadedmetadata="measure"
+      @loadedmetadata="answered"
+      @suspend="suspended"
       @durationchange="measure"
       @timeupdate="ticked"
       @play="started"
@@ -197,6 +197,8 @@ const button = ref<PlayerButton>("play");
 let startedFrom = 0;
 const broken = ref(false);
 const fetching = ref(false);
+// The element asks nothing of the file until it is played, or the waveform's read gives no length.
+const preload = ref<"none" | "metadata">("none");
 const position = ref(0);
 const told = ref<number | null>(null);
 // Where the waveform is being dragged to; the sound moves there once the drag lets go, so the clock
@@ -255,7 +257,23 @@ function barHeight(bar: number): string {
 
 function measure(): void {
   told.value = knownLength(element.value?.duration ?? Number.NaN);
+
+  if (told.value !== null) {
+    fetching.value = false;
+  }
+}
+
+function answered(): void {
+  measure();
   fetching.value = false;
+}
+
+// A browser that will not fetch the length says nothing else. An element asking nothing is suspended
+// too, while the waveform is still being read.
+function suspended(): void {
+  if (preload.value === "metadata") {
+    fetching.value = false;
+  }
 }
 
 function toggle(): void {
@@ -505,6 +523,70 @@ if (import.meta.client) {
 let near: IntersectionObserver | null = null;
 let sized: ResizeObserver | null = null;
 
+function readWaveform(): void {
+  const src = props.src;
+
+  fetching.value = length.value === null && !broken.value;
+  void waveformOf(src).then((read) => {
+    // The player was handed another address while this one was read.
+    if (src !== props.src) {
+      return;
+    }
+
+    if (read !== null) {
+      levels.value = read.levels;
+      decodedSeconds.value = knownLength(read.seconds);
+    }
+
+    const unmeasured = length.value === null && !broken.value;
+
+    if (unmeasured) {
+      preload.value = "metadata";
+    }
+
+    fetching.value = unmeasured;
+  });
+}
+
+function awaitNear(): void {
+  near?.disconnect();
+
+  if (root.value === null) {
+    return;
+  }
+
+  near = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) {
+        return;
+      }
+
+      near?.disconnect();
+      near = null;
+      readWaveform();
+    },
+    { rootMargin: "50%" }
+  );
+  near.observe(root.value);
+}
+
+// Another address is another sound: nothing known of the last one stands.
+watch(
+  () => props.src,
+  () => {
+    told.value = null;
+    decodedSeconds.value = null;
+    levels.value = null;
+    broken.value = false;
+    fetching.value = false;
+    preload.value = "none";
+    position.value = 0;
+    scrub.value = null;
+    button.value = "play";
+    awaitNear();
+  }
+);
+
 onMounted(() => {
   standVolume();
 
@@ -519,26 +601,7 @@ onMounted(() => {
     sized.observe(wave.value);
   }
 
-  if (root.value !== null) {
-    near = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) {
-          return;
-        }
-
-        near?.disconnect();
-        near = null;
-        void waveformOf(props.src).then((read) => {
-          if (read !== null) {
-            levels.value = read.levels;
-            decodedSeconds.value = knownLength(read.seconds);
-          }
-        });
-      },
-      { rootMargin: "50%" }
-    );
-    near.observe(root.value);
-  }
+  awaitNear();
 });
 
 // Leaving the screen takes the player with it, and a sound going stops there.

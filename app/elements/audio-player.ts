@@ -1,5 +1,6 @@
 import ui from "@nuxt/ui/vue-plugin";
-import { defineCustomElement } from "vue";
+import { createHead } from "@unhead/vue/client";
+import { defineCustomElement, nextTick } from "vue";
 import { createI18n } from "vue-i18n";
 
 import { markPainted } from "../domain/loading";
@@ -59,10 +60,13 @@ export function define(options: AudioPlayerElementOptions): void {
   const locale = (options.locale ?? "en") as Locale;
   const messages = { [locale]: options.words } as I18nOptions["messages"];
   const i18n = createI18n({ legacy: false, locale, messages, missingWarn: false, fallbackWarn: false });
+  // One head for the document, which every player's app shares rather than making its own.
+  const head = createHead();
   const Base = defineCustomElement(AudioPlayerElement, {
     styles: [sheet],
     configureApp(app) {
       app.use(i18n);
+      app.use(head);
       app.use(ui);
     }
   });
@@ -70,12 +74,22 @@ export function define(options: AudioPlayerElementOptions): void {
   // The element answers `play` and `pause` as an audio element does, so a page's own script moves it as
   // it moved the audio element it stands for.
   class AudioPlayer extends Base {
+    // A player that stands plays at once, inside the press that asked, which the browser requires; one
+    // just written has its sound element a tick later.
     play(): Promise<void> {
-      return this.shadowRoot?.querySelector("audio")?.play() ?? Promise.resolve();
+      return this.sound()?.play() ?? nextTick().then(() => this.sound()?.play());
     }
 
     pause(): void {
-      this.shadowRoot?.querySelector("audio")?.pause();
+      const sound = this.sound();
+
+      if (sound?.paused === false) {
+        sound.pause();
+      }
+    }
+
+    private sound(): HTMLAudioElement | null {
+      return this.shadowRoot?.querySelector("audio") ?? null;
     }
   }
 
