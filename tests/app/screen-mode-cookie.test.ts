@@ -2,7 +2,6 @@ import { describe, expect, test } from "bun:test";
 import { serialize } from "cookie-es";
 
 import { SCHEME_COOKIE } from "../../shared/screen-mode";
-import { nuxtConfig } from "./sources";
 
 // The cookie the screen mode is kept in outlives the browser's session (`docs/design.md`, "Themes").
 // The colour mode module hands the layer's cookie attributes to Nuxt's cookie composable, which writes
@@ -10,6 +9,14 @@ import { nuxtConfig } from "./sources";
 // composable writes it and its attributes are read off what comes out.
 
 const YEAR = 60 * 60 * 24 * 365;
+
+// Evaluated as Nuxt evaluates it, with the wrapper handing its object straight back, and named through a URL built
+// at run time, so the typecheck does not take it in as a module of the tests.
+(globalThis as unknown as { defineNuxtConfig: (value: unknown) => unknown }).defineNuxtConfig = (value) => value;
+
+const nuxtConfig = ((await import(new URL("../../nuxt.config.ts", import.meta.url).href)) as { default: unknown }).default as {
+  colorMode: { storage: string; storageKey: string; cookieAttrs?: Record<string, unknown> };
+};
 
 const attributes = nuxtConfig.colorMode.cookieAttrs ?? {};
 

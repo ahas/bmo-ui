@@ -4,8 +4,6 @@ import { babelParse, compileTemplate, parse } from "vue/compiler-sfc";
 
 import { WORDING_KEYS } from "../shared/wording-keys";
 
-import { expressionNodes } from "./app/sources";
-
 import type { Tokens } from "marked";
 
 // The rules every file of the layer keeps (`CLAUDE.md`, `docs/wording.md` "The guard" and
@@ -17,6 +15,19 @@ const root = new URL("../", import.meta.url);
 
 async function text(path: string): Promise<string> {
   return Bun.file(new URL(path, root)).text();
+}
+
+// Every node of an expression's tree, found by walking it.
+function* expressionNodes(tree: unknown): Generator<Record<string, unknown>> {
+  if (Array.isArray(tree)) {
+    for (const one of tree) yield* expressionNodes(one);
+  } else if (tree !== null && typeof tree === "object" && "type" in tree) {
+    yield tree as Record<string, unknown>;
+
+    for (const [key, one] of Object.entries(tree)) {
+      if (key !== "loc" && key !== "start" && key !== "end") yield* expressionNodes(one);
+    }
+  }
 }
 
 // Every file of the repository, as git lists it: those it tracks and those it would take, never one
