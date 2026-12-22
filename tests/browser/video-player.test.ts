@@ -177,6 +177,11 @@ describe.skipIf(!ready)("the still in a message bubble", () => {
   });
 });
 
+// Full screen takes its history entry after it stands, and a back pressed before that leaves the page.
+async function backTakenUp(page: Page): Promise<void> {
+  await page.waitForFunction(() => (history.state as Record<string, unknown> | null)?.bmoLayer !== undefined);
+}
+
 describe.skipIf(!ready)("the full player", () => {
   test("lets its controls go while it plays and tells where it stands", async () => {
     const { context, page } = await session("full", "desktop", { clock: true });
@@ -233,6 +238,7 @@ describe.skipIf(!ready)("the full player", () => {
 
     await page.click("[data-video-fullscreen]");
     await inFullscreen();
+    await backTakenUp(page);
     await pressSystemBack(page);
     await outOfFullscreen();
 
@@ -291,6 +297,7 @@ describe.skipIf(!ready)("the full player", () => {
     // Going back leaves full screen where the host went, not the address before it.
     const moved = page.url();
 
+    await backTakenUp(page);
     await pressSystemBack(page);
     await page.waitForFunction(() => document.fullscreenElement === null);
 
