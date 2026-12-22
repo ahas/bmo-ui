@@ -145,7 +145,7 @@ Each is named with everything it exports.
 | `list-place` | `scrollable`, `reached`, `useListPlace` |
 | `list-preview` | `PREVIEW_ITEM`, `HighlightedItem`, `ListPreview`, `useListPreview` |
 | `loading` | `useInitialRead`, `useLastRead`, `markPainted`, `usePainted` |
-| `longpress` | `HOLD_MS`, `HOLD_SLOP_PX`, `SCROLL_STILL_PX`, `TouchPoint`, `ScrollPlace`, `pressTravelled`, `stillGliding`, `scrollMoved`, `LongPress`, `useLongPress`, `followSurface`, `holdSelection` |
+| `longpress` | `HOLD_MS`, `HOLD_SLOP_PX`, `SCROLL_STILL_PX`, `TouchPoint`, `ScrollPlace`, `pressTravelled`, `stillGliding`, `scrollMoved`, `LongPress`, `useLongPress`, `followSurface`, `followRest`, `holdSelection` |
 | `markup-buttons` | `MARKUP_BUTTON`, `markupButtonAt`, `markupButtonIn`, `markupButtonWords` |
 | `marquee` | `MARQUEE_SLACK_PX`, `MARQUEE_SPEED_PX_PER_SECOND`, `MARQUEE_TRAVEL_SHARE`, `MARQUEE_MIN_SECONDS`, `MarqueeVars`, `MarqueeMotion`, `marqueeDistance`, `marqueeSeconds`, `marqueeVars`, `useMarquee` |
 | `modality` | `InputModality`, `MODALITY_ATTRIBUTE`, `modalityOfKey`, `watchInputModality` |

@@ -14,9 +14,7 @@
 <script setup lang="ts">
 import LibraryTooltip from "@nuxt/ui/components/Tooltip.vue";
 
-import { holdSelection, pressTravelled, useLongPress } from "../domain/longpress";
-
-import type { TouchPoint } from "../domain/longpress";
+import { followRest, holdSelection, useLongPress } from "../domain/longpress";
 
 interface Props {
   disabled?: boolean;
@@ -83,27 +81,6 @@ function onLift(event: MouseEvent): void {
   event.stopPropagation();
 }
 
-// The finger that rested goes on being read until it lifts: one that moves on past the held finger's
-// own distance is dragging what it rested on, so the tooltip goes at once and that finger's lift is the
-// drag's.
-function followRest(at: TouchPoint): void {
-  const moved = (event: PointerEvent): void => {
-    if (event.pointerType !== "mouse" && pressTravelled(at, { x: event.clientX, y: event.clientY })) putAway();
-  };
-  const leave = (): void => {
-    document.removeEventListener("pointermove", moved, true);
-    document.removeEventListener("pointerup", leave, true);
-    document.removeEventListener("pointercancel", leave, true);
-    leaveRest = () => undefined;
-  };
-
-  leaveRest();
-  leaveRest = leave;
-  document.addEventListener("pointermove", moved, { capture: true, passive: true });
-  document.addEventListener("pointerup", leave, true);
-  document.addEventListener("pointercancel", leave, true);
-}
-
 // While a finger rests on it, the phone's own selection and its own long press menu stay off it, so the
 // hold is the layer's.
 function rest(element: HTMLElement): void {
@@ -135,7 +112,9 @@ useLongPress({
     return () => {
       open.value = true;
       lifting = true;
-      followRest(at);
+      // Moving on is dragging what it rested on, so the tooltip goes at once and this finger's lift is the drag's.
+      leaveRest();
+      leaveRest = followRest(at, putAway);
       document.addEventListener("pointerdown", putAway, { capture: true, once: true });
       document.addEventListener("click", onLift, { capture: true });
     };

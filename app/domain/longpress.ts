@@ -71,6 +71,28 @@ export function pressTravelled(from: TouchPoint, to: TouchPoint): boolean {
   return Math.hypot(to.x - from.x, to.y - from.y) > HOLD_SLOP_PX;
 }
 
+// Reads a finger that has rested until it lifts, telling once if it moves on past the held finger's own distance
+// from where it landed. Answers what stops the reading.
+export function followRest(at: TouchPoint, travelled: () => void): () => void {
+  const moved = (event: PointerEvent): void => {
+    if (event.pointerType !== "mouse" && pressTravelled(at, { x: event.clientX, y: event.clientY })) {
+      leave();
+      travelled();
+    }
+  };
+  const leave = (): void => {
+    document.removeEventListener("pointermove", moved, true);
+    document.removeEventListener("pointerup", leave, true);
+    document.removeEventListener("pointercancel", leave, true);
+  };
+
+  document.addEventListener("pointermove", moved, { capture: true, passive: true });
+  document.addEventListener("pointerup", leave, true);
+  document.addEventListener("pointercancel", leave, true);
+
+  return leave;
+}
+
 // Whether a finger landing at one moment found what is under it still moving from the last time it
 // scrolled. Such a touch is the one that stops the glide, and its finger resting afterwards is not a
 // hold: it is left where it stopped the list, not pressed on a row.

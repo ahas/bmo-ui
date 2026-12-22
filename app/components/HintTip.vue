@@ -47,11 +47,10 @@
 // finger itself.
 import LibraryTooltip from "@nuxt/ui/components/Tooltip.vue";
 
-import { pressTravelled, useLongPress } from "../domain/longpress";
+import { followRest, useLongPress } from "../domain/longpress";
 import { focusHandedBack, focusTakenOnOpen } from "../domain/overlays";
 import { TOOLTIP_PROVIDER, TOOLTIP_UI } from "../domain/tooltip";
 
-import type { TouchPoint } from "../domain/longpress";
 import type { Component, ComponentPublicInstance } from "vue";
 
 interface Props {
@@ -203,29 +202,6 @@ function stopWaitingForTouch(): void {
 // rather than the end of a rest. Its next tap on what it stands on presses that.
 let leaveRest: () => void = () => undefined;
 
-function followRest(at: TouchPoint): void {
-  const moved = (event: PointerEvent): void => {
-    if (event.pointerType !== "mouse" && pressTravelled(at, { x: event.clientX, y: event.clientY })) {
-      leaveRest();
-      stopWaitingForTouch();
-      open.value = false;
-      restEnded = false;
-    }
-  };
-  const leave = (): void => {
-    document.removeEventListener("pointermove", moved, true);
-    document.removeEventListener("pointerup", leave, true);
-    document.removeEventListener("pointercancel", leave, true);
-    leaveRest = () => undefined;
-  };
-
-  leaveRest();
-  leaveRest = leave;
-  document.addEventListener("pointermove", moved, { capture: true, passive: true });
-  document.addEventListener("pointerup", leave, true);
-  document.addEventListener("pointercancel", leave, true);
-}
-
 onBeforeUnmount(() => {
   leaveRest();
   stopWaitingForTouch();
@@ -267,7 +243,12 @@ useLongPress({
     showForFinger();
     // The finger lifting off the rest is no tap of what it rested on.
     restEnded = true;
-    followRest(at);
+    leaveRest();
+    leaveRest = followRest(at, () => {
+      stopWaitingForTouch();
+      open.value = false;
+      restEnded = false;
+    });
   }
 });
 </script>
