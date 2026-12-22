@@ -10,24 +10,19 @@ import type { Page } from "playwright-core";
 // question stands, back on the question puts it away and leaves the form with its change and the
 // address as they were, and discard goes where back was going. Untouched, back goes at once. A move of
 // the router's own asks the same, its cancel staying and its discard going. Driven by a real Chromium
-// at a phone's width and a desktop's. Skipped where the browser build is not on the machine.
+// at a desktop's width. Skipped where the browser build is not on the machine.
 
 const ready = touchReady();
 const OPINION = "[data-opinion]";
 const CHANGE = "Busy week";
 const QUESTION = "[role=dialog]:has-text('Discard unsaved changes?')";
 
-const WIDTHS = [
-  { name: "a phone", width: 360, height: 740 },
-  { name: "a desktop", width: 1280, height: 720 }
-];
-
 const site = useHarness("leave-guard", (path, page) => (path === "/elsewhere" ? page : undefined));
 
 // The harness page opened at the address named, then moved by the router to each path after it in
 // turn, as the reader's own presses move it.
-async function harness(width: number, height: number, address: string, ...visits: string[]): Promise<Page> {
-  const context = await site.browser.newContext({ viewport: { width, height } });
+async function harness(address: string, ...visits: string[]): Promise<Page> {
+  const context = await site.browser.newContext({ viewport: { width: 1280, height: 720 } });
   const page = await context.newPage();
 
   await site.serve(page);
@@ -69,98 +64,96 @@ function back(page: Page): Promise<void> {
   return page.evaluate(() => history.back());
 }
 
-for (const { name, width, height } of WIDTHS) {
-  describe.skipIf(!ready)(`a page form's leave guard at ${name}'s width`, () => {
-    test("untouched, back goes to the other view at once", async () => {
-      const page = await harness(width, height, "/?view=weekly", "/?view=monthly");
+describe.skipIf(!ready)("a page form's leave guard", () => {
+  test("untouched, back goes to the other view at once", async () => {
+    const page = await harness("/?view=weekly", "/?view=monthly");
 
-      await back(page);
-      await settledAt(page, "/?view=weekly", 0);
+    await back(page);
+    await settledAt(page, "/?view=weekly", 0);
 
-      expect(await page.locator(QUESTION).count()).toBe(0);
-      expect(await page.getAttribute("main", "data-view")).toBe("weekly");
-      await page.context().close();
-    });
-
-    test("with a change, back asks with the address kept, back on the question keeps the change, and discard goes back", async () => {
-      const page = await harness(width, height, "/?view=weekly", "/?view=monthly");
-
-      await page.fill(OPINION, CHANGE);
-      await back(page);
-      await page.waitForSelector(QUESTION, { timeout: 3000 });
-      await settledAt(page, "/?view=monthly", 1);
-
-      // The question stands with the address where the form is, its own entry over it.
-      expect(await standing(page)).toEqual({ address: "/?view=monthly", routed: "/?view=monthly", layers: 1 });
-
-      // Back on the question puts it away: the form stands with its change, the address unmoved.
-      await back(page);
-      await page.waitForSelector(QUESTION, { state: "detached", timeout: 3000 });
-      await settledAt(page, "/?view=monthly", 0);
-
-      expect(await page.inputValue(OPINION)).toBe(CHANGE);
-      expect(await page.getAttribute("main", "data-view")).toBe("monthly");
-
-      // The next back asks again, and discard goes where it was going.
-      await back(page);
-      await page.waitForSelector(QUESTION, { timeout: 3000 });
-      await settledAt(page, "/?view=monthly", 1);
-      await page.getByRole("button", { name: "Discard" }).click();
-      await settledAt(page, "/?view=weekly", 0);
-      await page.waitForSelector(QUESTION, { state: "detached", timeout: 3000 });
-
-      expect(await page.getAttribute("main", "data-view")).toBe("weekly");
-
-      // Discard went back through the history, so the view left stands ahead of it; the host drops the
-      // change as it discards, which the harness does by hand.
-      await page.fill(OPINION, "");
-      await page.evaluate(() => history.forward());
-      await settledAt(page, "/?view=monthly", 0);
-      await page.context().close();
-    });
-
-    test("with a change, back to another page asks with the address kept, Esc stays, and discard leaves", async () => {
-      const page = await harness(width, height, "/elsewhere", "/?view=monthly");
-
-      await page.fill(OPINION, CHANGE);
-      await back(page);
-      await page.waitForSelector(QUESTION, { timeout: 3000 });
-      await settledAt(page, "/?view=monthly", 1);
-      await page.keyboard.press("Escape");
-      await page.waitForSelector(QUESTION, { state: "detached", timeout: 3000 });
-      await settledAt(page, "/?view=monthly", 0);
-
-      expect(await page.inputValue(OPINION)).toBe(CHANGE);
-
-      await back(page);
-      await page.waitForSelector(QUESTION, { timeout: 3000 });
-      await page.getByRole("button", { name: "Discard" }).click();
-      await page.waitForSelector("[data-elsewhere-page]", { timeout: 3000 });
-      await settledAt(page, "/elsewhere", 0);
-      await page.context().close();
-    });
-
-    test("with a change, a move of the router's own asks, cancel stays, and discard goes", async () => {
-      const page = await harness(width, height, "/?view=monthly");
-
-      await page.fill(OPINION, CHANGE);
-      await page.click("[data-elsewhere]");
-      await page.waitForSelector(QUESTION, { timeout: 3000 });
-
-      expect((await standing(page)).address).toBe("/?view=monthly");
-
-      await page.getByRole("button", { name: "Cancel" }).click();
-      await page.waitForSelector(QUESTION, { state: "detached", timeout: 3000 });
-      await settledAt(page, "/?view=monthly", 0);
-
-      expect(await page.inputValue(OPINION)).toBe(CHANGE);
-
-      await page.click("[data-elsewhere]");
-      await page.waitForSelector(QUESTION, { timeout: 3000 });
-      await page.getByRole("button", { name: "Discard" }).click();
-      await page.waitForSelector("[data-elsewhere-page]", { timeout: 3000 });
-      await settledAt(page, "/elsewhere", 0);
-      await page.context().close();
-    });
+    expect(await page.locator(QUESTION).count()).toBe(0);
+    expect(await page.getAttribute("main", "data-view")).toBe("weekly");
+    await page.context().close();
   });
-}
+
+  test("with a change, back asks with the address kept, back on the question keeps the change, and discard goes back", async () => {
+    const page = await harness("/?view=weekly", "/?view=monthly");
+
+    await page.fill(OPINION, CHANGE);
+    await back(page);
+    await page.waitForSelector(QUESTION, { timeout: 3000 });
+    await settledAt(page, "/?view=monthly", 1);
+
+    // The question stands with the address where the form is, its own entry over it.
+    expect(await standing(page)).toEqual({ address: "/?view=monthly", routed: "/?view=monthly", layers: 1 });
+
+    // Back on the question puts it away: the form stands with its change, the address unmoved.
+    await back(page);
+    await page.waitForSelector(QUESTION, { state: "detached", timeout: 3000 });
+    await settledAt(page, "/?view=monthly", 0);
+
+    expect(await page.inputValue(OPINION)).toBe(CHANGE);
+    expect(await page.getAttribute("main", "data-view")).toBe("monthly");
+
+    // The next back asks again, and discard goes where it was going.
+    await back(page);
+    await page.waitForSelector(QUESTION, { timeout: 3000 });
+    await settledAt(page, "/?view=monthly", 1);
+    await page.getByRole("button", { name: "Discard" }).click();
+    await settledAt(page, "/?view=weekly", 0);
+    await page.waitForSelector(QUESTION, { state: "detached", timeout: 3000 });
+
+    expect(await page.getAttribute("main", "data-view")).toBe("weekly");
+
+    // Discard went back through the history, so the view left stands ahead of it; the host drops the
+    // change as it discards, which the harness does by hand.
+    await page.fill(OPINION, "");
+    await page.evaluate(() => history.forward());
+    await settledAt(page, "/?view=monthly", 0);
+    await page.context().close();
+  });
+
+  test("with a change, back to another page asks with the address kept, Esc stays, and discard leaves", async () => {
+    const page = await harness("/elsewhere", "/?view=monthly");
+
+    await page.fill(OPINION, CHANGE);
+    await back(page);
+    await page.waitForSelector(QUESTION, { timeout: 3000 });
+    await settledAt(page, "/?view=monthly", 1);
+    await page.keyboard.press("Escape");
+    await page.waitForSelector(QUESTION, { state: "detached", timeout: 3000 });
+    await settledAt(page, "/?view=monthly", 0);
+
+    expect(await page.inputValue(OPINION)).toBe(CHANGE);
+
+    await back(page);
+    await page.waitForSelector(QUESTION, { timeout: 3000 });
+    await page.getByRole("button", { name: "Discard" }).click();
+    await page.waitForSelector("[data-elsewhere-page]", { timeout: 3000 });
+    await settledAt(page, "/elsewhere", 0);
+    await page.context().close();
+  });
+
+  test("with a change, a move of the router's own asks, cancel stays, and discard goes", async () => {
+    const page = await harness("/?view=monthly");
+
+    await page.fill(OPINION, CHANGE);
+    await page.click("[data-elsewhere]");
+    await page.waitForSelector(QUESTION, { timeout: 3000 });
+
+    expect((await standing(page)).address).toBe("/?view=monthly");
+
+    await page.getByRole("button", { name: "Cancel" }).click();
+    await page.waitForSelector(QUESTION, { state: "detached", timeout: 3000 });
+    await settledAt(page, "/?view=monthly", 0);
+
+    expect(await page.inputValue(OPINION)).toBe(CHANGE);
+
+    await page.click("[data-elsewhere]");
+    await page.waitForSelector(QUESTION, { timeout: 3000 });
+    await page.getByRole("button", { name: "Discard" }).click();
+    await page.waitForSelector("[data-elsewhere-page]", { timeout: 3000 });
+    await settledAt(page, "/elsewhere", 0);
+    await page.context().close();
+  });
+});

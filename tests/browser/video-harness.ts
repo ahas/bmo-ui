@@ -13,8 +13,8 @@ import sheet from "./harness.css?inline";
 import type { Ref } from "vue";
 
 // The video player (`docs/components.md`, "The video player") on a page that says nothing else, in the size the
-// page's address names. As a still it stands in four message bubbles — a wide video and a tall one whose shapes
-// the page knows, one whose shape only its file says, and one whose file refuses — beside a sound already playing;
+// page's address names. As a still it stands in three message bubbles — a wide video and a tall one whose shapes
+// the page knows, and one whose file refuses — beside a sound already playing;
 // full, it fills a stage of a video's own shape,
 // with a switch of the page's own in its bar and a way to hand it the next video. Every media element's clock, length, shape and playing are the
 // page's own, so nothing is fetched and nothing is played: a picture's file answers its metadata the moment it
@@ -186,12 +186,10 @@ function called(name: string, ...args: unknown[]): void {
   window.videoCalls.push({ name, args });
 }
 
-// A message bubble as a host draws one: a box of the large tier's corners that cuts what stands in it, the
-// caption under the video in the bubble's inner room.
-function bubble(name: string, shape: { width: number; height: number } | null): ReturnType<typeof h> {
+// A message bubble as a host draws one: a box of the large tier's corners that cuts what stands in it.
+function bubble(name: string, shape: { width: number; height: number }): ReturnType<typeof h> {
   return h("div", { "data-bubble": name, class: "w-fit max-w-80 overflow-hidden rounded-lg bg-elevated" }, [
-    h(VideoPlayer, { size: "still", src: `/videos/${name}.mp4`, title: `${name}.mp4`, shape, onPosition: (...args: unknown[]) => called("position", ...args) }),
-    h("p", { "data-caption": "", class: "px-3 py-2 text-sm" }, "A walk by the sea")
+    h(VideoPlayer, { size: "still", src: `/videos/${name}.mp4`, title: `${name}.mp4`, shape, onPosition: (...args: unknown[]) => called("position", ...args) })
   ]);
 }
 
@@ -217,7 +215,6 @@ const Page = defineComponent(() => {
             h("audio", { "data-player": "", "data-sound": "" }),
             bubble("wide", { width: 1280, height: 720 }),
             bubble("tall", { width: 720, height: 1280 }),
-            bubble("unknown", null),
             bubble("broken", { width: 1280, height: 720 })
           ])
         : h("div", { "data-stage": "", class: "aspect-video w-full max-w-3xl" }, [

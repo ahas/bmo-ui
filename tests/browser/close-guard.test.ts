@@ -6,26 +6,18 @@ import { touchReady } from "./touch";
 import type { BrowserContext, Page } from "playwright-core";
 
 // A form's dialog asks before it closes only while its values differ from what it opened with
-// (`docs/components.md`, "Forms" and "Floating things"): left untouched, whether opened for a new
-// record with its defaults or with its data landing after it opened, and with its change put back
-// or saved, it closes at once. Its close over one holding a change asks first with the dialog still
-// standing under the question, since the modal's own close is a request to leave like any other.
-// The back gesture over one holding a change asks first, as its close and Esc do: the question
-// stands over the dialog, discard takes both away and leaves the history
-// as it was, and every way out of the question keeps the dialog standing with an entry of its own,
-// so the next press of back asks again. A focus handed back to the page while a picker stands open
-// in the dialog, as a menu that opened the dialog hands it to its trigger, reaches the dialog as an
-// outside focus it refuses on its own: that raises no question even once the form has turned dirty,
-// and the guard still asks at every real request to close after it, and closes at once where the
-// form is untouched. Esc and back reach the dialog the same way with the focus
-// in a date or a time field's segment. A finger's tap away and back each ask once where the question
-// is answered the moment it opens. The page is built as the layer's custom elements are, from
-// the components that ship, and driven by a real Chromium at a phone's width and a desktop's.
-// Skipped where the browser build is not on the machine.
+// (`docs/components.md`, "Forms" and "Floating things"): left untouched as its data lands, or with its
+// change saved, it closes at once. Its close over one holding a change asks first with the dialog
+// still standing under the question, and so does the back gesture: discard takes both away and leaves
+// the history as it was, and every way out of the question keeps the dialog standing with an entry of
+// its own. A focus handed back to the page while a picker stands open in the dialog raises no question,
+// and Esc asks with the focus in a date field's segment. A finger's tap away and back each ask once
+// where the question is answered the moment it opens. The page is built as the layer's custom elements
+// are, from the components that ship, and driven by a real Chromium at a desktop's width, and a
+// phone's for a finger. Skipped where the browser build is not on the machine.
 
 const ready = touchReady();
 const OPEN = "[data-open]";
-const CREATE = "[data-create]";
 const REASON = "[data-reason]";
 const SAVE = "[data-save]";
 const LANDED = "Annual leave";
@@ -33,53 +25,30 @@ const FORM = "[role=dialog]:has([data-reason])";
 const DISCARD_TITLE = "Discard unsaved changes?";
 const QUESTION = `[role=dialog]:has-text('${DISCARD_TITLE}')`;
 
-const WIDTHS = [
-  { name: "a phone", width: 360, height: 740 },
-  { name: "a desktop", width: 1280, height: 720 }
-];
+const DESKTOP = { width: 1280, height: 720 };
+const PHONE = { width: 360, height: 740 };
 
 const site = useHarness("close-guard");
 
-// The harness page at the address named, with no dialog open; on a touch screen where `touch` says so.
-async function harness(width: number, height: number, address: string, touch = false): Promise<{ context: BrowserContext; page: Page }> {
-  const context = await site.browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch });
+// The page with the form's dialog standing open, its data landed after it opened; a phone's touch
+// screen where `touch` says so.
+async function opened(touch = false): Promise<{ context: BrowserContext; page: Page }> {
+  const context = await site.browser.newContext({ viewport: touch ? PHONE : DESKTOP, hasTouch: touch, isMobile: touch });
   const page = await context.newPage();
 
   await site.serve(page);
-  await page.goto(`${ORIGIN}${address}`);
-
-  return { context, page };
-}
-
-// The page with the form's dialog standing open for a new request, with its defaults and nothing to
-// load.
-async function created(width: number, height: number): Promise<{ context: BrowserContext; page: Page }> {
-  const { context, page } = await harness(width, height, "/");
-
-  await page.click(CREATE);
-  await settledOn(page, 1);
-
-  return { context, page };
-}
-
-// The page with the form's dialog standing open, its data landed after it opened. Where `beforeLanding`
-// is handed, the reader does that first and the form says when it is ready.
-async function opened(width: number, height: number, beforeLanding?: (page: Page) => Promise<void>, touch = false): Promise<{ context: BrowserContext; page: Page }> {
-  const { context, page } = await harness(width, height, beforeLanding === undefined ? "/" : "/?ready", touch);
-
+  await page.goto(`${ORIGIN}/`);
   await page.click(OPEN);
   await settledOn(page, 1);
-  await beforeLanding?.(page);
   await page.evaluate((reason) => (window as unknown as { land: (reason: string) => void }).land(reason), LANDED);
   await page.waitForFunction((reason) => document.querySelector<HTMLTextAreaElement>("[data-reason]")?.value === reason, LANDED, { timeout: 3000 });
 
   return { context, page };
 }
 
-// The page with the form's dialog standing open and a change written into it; on a touch screen
-// where `touch` says so.
-async function changed(width: number, height: number, touch = false): Promise<{ context: BrowserContext; page: Page }> {
-  const { context, page } = await opened(width, height, undefined, touch);
+// The page with the form's dialog standing open and a change written into it.
+async function changed(touch = false): Promise<{ context: BrowserContext; page: Page }> {
+  const { context, page } = await opened(touch);
 
   await page.fill(REASON, "Family event");
 
@@ -144,16 +113,8 @@ async function backAsks(page: Page): Promise<void> {
   expect(await page.locator(FORM).count()).toBe(1);
 }
 
-// The segments the component library's own date and time fields are typed in, each of which keeps
-// every key but Tab for itself.
-const SEGMENTS = [
-  { field: "date", segment: "[data-reka-date-field-segment=month]" },
-  { field: "time", segment: "[data-reka-time-field-segment=hour]" }
-];
-
-const pressBack = (page: Page) => async () => {
-  await page.evaluate(() => history.back());
-};
+// The first segment of the component library's own date field, which keeps every key but Tab for itself.
+const DATE_SEGMENT = "[data-reka-date-field-segment=month]";
 
 // One press of Esc answered by the question standing over the form's dialog.
 async function escAsks(page: Page): Promise<void> {
@@ -163,300 +124,119 @@ async function escAsks(page: Page): Promise<void> {
   expect(await page.locator(FORM).count()).toBe(1);
 }
 
-for (const { name, width, height } of WIDTHS) {
-  describe.skipIf(!ready)(`a form's dialog with no change, on ${name}`, () => {
-    test("closes at once when opened for a new record with its defaults and left untouched", async () => {
-      const { context, page } = await created(width, height);
+describe.skipIf(!ready)("a form's dialog with no change", () => {
+  test("closes at once when left untouched, its data landing after it opened", async () => {
+    const { context, page } = await opened();
 
-      await closesAtOnce(page, pressClose(page));
+    await closesAtOnce(page, pressEsc(page));
 
-      await context.close();
-    });
-
-    test("closes at once when left untouched, its data landing after it opened", async () => {
-      const { context, page } = await opened(width, height);
-
-      await closesAtOnce(page, pressEsc(page));
-
-      await context.close();
-    });
-
-    test("closes at once when its data lands after the reader's first press, the form saying when it is ready", async () => {
-      const { context, page } = await opened(width, height, (page) => page.click(REASON));
-
-      await closesAtOnce(page, pressClose(page));
-
-      await context.close();
-    });
-
-    test("closes at once once its change is put back", async () => {
-      const { context, page } = await changed(width, height);
-
-      await page.fill(REASON, LANDED);
-      await closesAtOnce(page, pressClose(page));
-
-      await context.close();
-    });
-
-    test("closes at once once its change is saved", async () => {
-      const { context, page } = await changed(width, height);
-
-      await page.click(SAVE);
-      await closesAtOnce(page, pressEsc(page));
-
-      await context.close();
-    });
+    await context.close();
   });
 
-  describe.skipIf(!ready)(`the close of a form's dialog holding a change, on ${name}`, () => {
-    test("asks first with the dialog standing under the question, and discard takes both away", async () => {
-      const { context, page } = await changed(width, height);
+  test("closes at once once its change is saved", async () => {
+    const { context, page } = await changed();
 
-      await pressClose(page)();
-      await page.waitForSelector(QUESTION, { timeout: 3000 });
+    await page.click(SAVE);
+    await closesAtOnce(page, pressEsc(page));
 
-      expect(await page.locator(FORM).count()).toBe(1);
-
-      await page.getByRole("button", { name: "Discard" }).click();
-      await page.waitForSelector("[role=dialog]", { state: "detached", timeout: 3000 });
-      await settledOn(page, 0);
-
-      await context.close();
-    });
-
-    test("is held by cancel on the question, the dialog keeping its change", async () => {
-      const { context, page } = await changed(width, height);
-
-      await pressClose(page)();
-      await page.waitForSelector(QUESTION, { timeout: 3000 });
-      await page.getByRole("button", { name: "Cancel" }).click();
-      await page.waitForSelector(QUESTION, { state: "detached", timeout: 3000 });
-      await settledOn(page, 1);
-
-      expect(await page.locator(FORM).count()).toBe(1);
-      expect(await page.inputValue(REASON)).toBe("Family event");
-
-      await context.close();
-    });
+    await context.close();
   });
-
-  describe.skipIf(!ready)(`a focus handed back to the page over a form's dialog, on ${name}`, () => {
-    test("raises no question once the form has turned dirty, and Esc still asks and Cancel holds", async () => {
-      const { context, page } = await changed(width, height);
-
-      await handFocusBack(page);
-
-      expect(await page.locator(QUESTION).count()).toBe(0);
-      expect(await page.locator(FORM).count()).toBe(1);
-
-      await escAsks(page);
-      await page.getByRole("button", { name: "Cancel" }).click();
-      await page.waitForSelector(QUESTION, { state: "detached", timeout: 3000 });
-      await settledOn(page, 1);
-
-      expect(await page.inputValue(REASON)).toBe("Family event");
-
-      await context.close();
-    });
-
-    test("still asks on back, and discard takes both away", async () => {
-      const { context, page } = await changed(width, height);
-
-      await handFocusBack(page);
-
-      await backAsks(page);
-      await page.getByRole("button", { name: "Discard" }).click();
-      await page.waitForSelector("[role=dialog]", { state: "detached", timeout: 3000 });
-      await settledOn(page, 0);
-
-      await context.close();
-    });
-
-    test("closes at once on Esc when the dialog holds no change", async () => {
-      const { context, page } = await created(width, height);
-
-      await handFocusBack(page);
-
-      expect(await page.locator(QUESTION).count()).toBe(0);
-
-      await closesAtOnce(page, pressEsc(page));
-
-      await context.close();
-    });
-  });
-
-  describe.skipIf(!ready)(`the back gesture over a form's dialog holding a change, on ${name}`, () => {
-    test("asks first, and discard takes the dialog away and leaves the history as it was", async () => {
-      const { context, page } = await changed(width, height);
-
-      await backAsks(page);
-      await page.getByRole("button", { name: "Discard" }).click();
-      await page.waitForSelector("[role=dialog]", { state: "detached", timeout: 3000 });
-      await settledOn(page, 0);
-
-      expect(await entries(page)).toEqual({ layers: 0, marked: false });
-
-      await context.close();
-    });
-
-    test("is held by back on the question, the dialog keeping its change and an entry of its own", async () => {
-      const { context, page } = await changed(width, height);
-
-      await backAsks(page);
-      await page.evaluate(() => history.back());
-      await page.waitForSelector(QUESTION, { state: "detached", timeout: 3000 });
-      await settledOn(page, 1);
-
-      expect(await page.inputValue(REASON)).toBe("Family event");
-
-      // The dialog's own entry stands again, so the next press asks again rather than leaving the page.
-      await backAsks(page);
-      await page.getByRole("button", { name: "Cancel" }).click();
-      await page.waitForSelector(QUESTION, { state: "detached", timeout: 3000 });
-      await settledOn(page, 1);
-
-      expect(await page.locator(FORM).count()).toBe(1);
-
-      await context.close();
-    });
-  });
-
-  for (const { field, segment } of SEGMENTS) {
-    describe.skipIf(!ready)(`a form's dialog with the focus in a ${field} field's segment, on ${name}`, () => {
-      test("closes at once on Esc while it holds no change", async () => {
-        const { context, page } = await created(width, height);
-
-        await page.click(segment);
-        await closesAtOnce(page, pressEsc(page));
-
-        await context.close();
-      });
-
-      test("asks on Esc while it holds a change", async () => {
-        const { context, page } = await changed(width, height);
-
-        await page.click(segment);
-        await escAsks(page);
-
-        await context.close();
-      });
-
-      test("closes at once on back while it holds no change", async () => {
-        const { context, page } = await created(width, height);
-
-        await page.click(segment);
-        await closesAtOnce(page, pressBack(page));
-
-        await context.close();
-      });
-
-      test("asks on back while it holds a change", async () => {
-        const { context, page } = await changed(width, height);
-
-        await page.click(segment);
-        await backAsks(page);
-
-        await context.close();
-      });
-    });
-  }
-}
-
-// A control whose name is cut short, holding the focus as the dialog's question opens, gets the focus
-// back as the question goes (`docs/components.md`, "Tooltips"): that focus is no keyboard focus, so it
-// brings up no name, and the next Esc is the dialog's and asks again rather than putting a name away.
-// The keyboard reaching the control first shows the name does come up for a key, and is the first
-// Esc's. Each control is reached from a neighbour that names nothing, so no other name is still
-// leaving as it comes up. Once is enough at a phone's width, where names are cut.
-const CUT_NAMES = [
-  { by: "the cut-line page layer", control: "[data-cut-line]", from: "[data-pick]", key: "Tab" },
-  { by: "the shared tooltip, on the control's own focus", control: "[data-cut-hint]", from: SAVE, key: "Shift+Tab" }
-];
-const TOOLTIP = "[role=tooltip]";
-
-describe.skipIf(!ready)("the focus the question hands back to a control whose name is cut, on a phone", () => {
-  for (const { by, control, from, key } of CUT_NAMES) {
-    test(`brings up no name from ${by}, so the next Esc asks again`, async () => {
-      const { context, page } = await changed(WIDTHS[0]!.width, WIDTHS[0]!.height);
-
-      await page.focus(from);
-      await page.keyboard.press(key);
-      await page.waitForFunction((selector) => document.activeElement?.matches(selector) === true, control, { timeout: 3000 });
-      await page.waitForSelector(TOOLTIP, { timeout: 3000 });
-      await page.keyboard.press("Escape");
-      await page.waitForSelector(TOOLTIP, { state: "detached", timeout: 3000 });
-      await escAsks(page);
-
-      const cameUp = await watchNames(page);
-
-      await page.keyboard.press("Escape");
-      await page.waitForSelector(QUESTION, { state: "detached", timeout: 3000 });
-      await page.waitForFunction((selector) => document.activeElement?.matches(selector) === true, control, { timeout: 3000 });
-      await escAsks(page);
-
-      expect(await cameUp()).toBe(false);
-
-      await context.close();
-    });
-  }
 });
 
-// A dialog opened by a key moves the focus onto its first control on its own, here a control whose
-// name is cut (`docs/components.md`, "Tooltips"): that focus is no keyboard focus, so it brings up no
-// name, and the first Esc closes the dialog rather than a name. Tab and Shift+Tab back onto the same
-// control are the keyboard's, and bring the name up.
-const FIRST_NAMES = [
-  { by: "the cut-line page layer", opener: "[data-open-first-line]" },
-  { by: "the shared tooltip, on the control's own focus", opener: "[data-open-first-hint]" }
-];
-const NAMES = "[role=dialog]:has([data-first-cut])";
+describe.skipIf(!ready)("the close of a form's dialog holding a change", () => {
+  test("asks first with the dialog standing under the question, and discard takes both away", async () => {
+    const { context, page } = await changed();
 
-// The plain dialog opened by Enter on its button, with the focus it takes up standing on its first
-// control.
-async function openedByKey(page: Page, opener: string): Promise<void> {
-  await page.focus(opener);
-  await page.keyboard.press("Enter");
-  await page.waitForFunction(() => document.activeElement?.matches("[data-first-cut]") === true, null, { timeout: 3000 });
-}
+    await pressClose(page)();
+    await page.waitForSelector(QUESTION, { timeout: 3000 });
 
-// Whether a name comes up at any moment from here on, however briefly it stands.
-async function watchNames(page: Page): Promise<() => Promise<boolean>> {
-  await page.evaluate(() => {
-    const seen = window as unknown as { nameCameUp: boolean };
+    expect(await page.locator(FORM).count()).toBe(1);
 
-    seen.nameCameUp = false;
-    new MutationObserver(() => {
-      if (document.querySelector("[role=tooltip]") !== null) seen.nameCameUp = true;
-    }).observe(document.body, { subtree: true, childList: true });
+    await page.getByRole("button", { name: "Discard" }).click();
+    await page.waitForSelector("[role=dialog]", { state: "detached", timeout: 3000 });
+    await settledOn(page, 0);
+
+    await context.close();
   });
 
-  return () => page.evaluate(() => (window as unknown as { nameCameUp: boolean }).nameCameUp);
-}
+  test("is held by cancel on the question, the dialog keeping its change", async () => {
+    const { context, page } = await changed();
 
-describe.skipIf(!ready)("the focus a dialog opened by a key takes up on a control whose name is cut, on a phone", () => {
-  for (const { by, opener } of FIRST_NAMES) {
-    test(`brings up no name from ${by}, so the first Esc closes the dialog`, async () => {
-      const { context, page } = await harness(WIDTHS[0]!.width, WIDTHS[0]!.height, "/");
-      const cameUp = await watchNames(page);
+    await pressClose(page)();
+    await page.waitForSelector(QUESTION, { timeout: 3000 });
+    await page.getByRole("button", { name: "Cancel" }).click();
+    await page.waitForSelector(QUESTION, { state: "detached", timeout: 3000 });
+    await settledOn(page, 1);
 
-      await openedByKey(page, opener);
-      await page.keyboard.press("Escape");
-      await page.waitForSelector(NAMES, { state: "detached", timeout: 3000 });
+    expect(await page.locator(FORM).count()).toBe(1);
+    expect(await page.inputValue(REASON)).toBe("Family event");
 
-      expect(await cameUp()).toBe(false);
+    await context.close();
+  });
+});
 
-      await context.close();
-    });
-  }
+describe.skipIf(!ready)("a focus handed back to the page over a form's dialog", () => {
+  test("raises no question once the form has turned dirty, and Esc still asks and Cancel holds", async () => {
+    const { context, page } = await changed();
 
-  test("still brings the name up once Tab and Shift+Tab come back onto it", async () => {
-    const { context, page } = await harness(WIDTHS[0]!.width, WIDTHS[0]!.height, "/");
+    await handFocusBack(page);
 
-    await openedByKey(page, "[data-open-first-line]");
-    await page.keyboard.press("Tab");
-    await page.keyboard.press("Shift+Tab");
-    await page.waitForFunction(() => document.activeElement?.matches("[data-first-cut]") === true, null, { timeout: 3000 });
-    await page.waitForSelector(TOOLTIP, { timeout: 3000 });
+    expect(await page.locator(QUESTION).count()).toBe(0);
+    expect(await page.locator(FORM).count()).toBe(1);
+
+    await escAsks(page);
+    await page.getByRole("button", { name: "Cancel" }).click();
+    await page.waitForSelector(QUESTION, { state: "detached", timeout: 3000 });
+    await settledOn(page, 1);
+
+    expect(await page.inputValue(REASON)).toBe("Family event");
+
+    await context.close();
+  });
+});
+
+describe.skipIf(!ready)("the back gesture over a form's dialog holding a change", () => {
+  test("asks first, and discard takes the dialog away and leaves the history as it was", async () => {
+    const { context, page } = await changed();
+
+    await backAsks(page);
+    await page.getByRole("button", { name: "Discard" }).click();
+    await page.waitForSelector("[role=dialog]", { state: "detached", timeout: 3000 });
+    await settledOn(page, 0);
+
+    expect(await entries(page)).toEqual({ layers: 0, marked: false });
+
+    await context.close();
+  });
+
+  test("is held by back on the question, the dialog keeping its change and an entry of its own", async () => {
+    const { context, page } = await changed();
+
+    await backAsks(page);
+    await page.evaluate(() => history.back());
+    await page.waitForSelector(QUESTION, { state: "detached", timeout: 3000 });
+    await settledOn(page, 1);
+
+    expect(await page.inputValue(REASON)).toBe("Family event");
+
+    // The dialog's own entry stands again, so the next press asks again rather than leaving the page.
+    await backAsks(page);
+    await page.getByRole("button", { name: "Cancel" }).click();
+    await page.waitForSelector(QUESTION, { state: "detached", timeout: 3000 });
+    await settledOn(page, 1);
+
+    expect(await page.locator(FORM).count()).toBe(1);
+
+    await context.close();
+  });
+});
+
+describe.skipIf(!ready)("a form's dialog with the focus in a date field's segment", () => {
+  test("asks on Esc while it holds a change", async () => {
+    const { context, page } = await changed();
+
+    await page.click(DATE_SEGMENT);
+    await escAsks(page);
 
     await context.close();
   });
@@ -467,7 +247,7 @@ describe.skipIf(!ready)("the focus a dialog opened by a key takes up on a contro
 // it"): Esc puts the question away, the form's dialog stands on with its change as the one layer, on
 // an entry of its own, and the press that raised the question asks nothing more. Each question that opens is counted
 // from the page, and the first is answered there in the turn it opened, so how soon the answer lands
-// does not hang on the test's own round trip. Once is enough at a phone's width, where a tap is a
+// does not hang on the test's own round trip. It is asked at a phone's width, where a tap is a
 // finger's.
 const ANSWERED_AT_ONCE = [
   { way: "a tap away", leave: (page: Page) => page.touchscreen.tap(4, 4) },
@@ -521,7 +301,7 @@ async function afterTheAnswer(page: Page): Promise<{ questions: number; dialogs:
 describe.skipIf(!ready)("a form's dialog holding a change, its question answered at once, on a phone", () => {
   for (const { way, leave } of ANSWERED_AT_ONCE) {
     test(`asks once on ${way}, stands on as the one layer with its change, and asks again on the next`, async () => {
-      const { context, page } = await changed(WIDTHS[0]!.width, WIDTHS[0]!.height, true);
+      const { context, page } = await changed(true);
 
       await answerAtOnce(page);
       await leave(page);

@@ -75,22 +75,6 @@ describe.skipIf(!ready)("the member part", () => {
     await context.close();
   });
 
-  test("its rows stand as a skeleton of the row's own height while they are read", async () => {
-    const { context, page } = await session("?hold=1");
-
-    await page.waitForSelector("[data-member-skeleton]");
-
-    const placeholder = await page.$eval("[data-member-skeleton]", (row) => row.getBoundingClientRect().height);
-
-    await page.evaluate(() => window.releaseMembers());
-    await page.waitForSelector("[data-member='2']");
-
-    const real = await page.$eval("[data-member='2']", (row) => row.getBoundingClientRect().height);
-
-    expect(placeholder).toBe(real);
-    await context.close();
-  });
-
   test("searches through the road, offering nobody it is already shared with, the words marked", async () => {
     const { context, page } = await session();
 

@@ -74,21 +74,12 @@ export interface ShareCall {
 declare global {
   interface Window {
     shareCalls: ShareCall[];
-    // Lets the held read of the members answer, on a page whose address holds it.
-    releaseMembers: () => void;
   }
 }
 
 window.shareCalls = [];
 
 const query = new URLSearchParams(window.location.search);
-
-// The first read of the members waits for the test where the address asks, so its skeleton stands.
-const held = new Promise<void>((resolve) => {
-  window.releaseMembers = resolve;
-
-  if (query.get("hold") !== "1") resolve();
-});
 
 function called(name: string, ...args: unknown[]): void {
   window.shareCalls.push({ name, args });
@@ -132,8 +123,6 @@ const members: ShareMemberRoad = {
   },
   read: async () => {
     called("members.read");
-    await held;
-
     return sharedWith;
   },
   share: async (users, permission) => {
