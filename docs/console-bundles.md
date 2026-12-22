@@ -284,8 +284,8 @@ on any release from that bound up to its own.
   `title`, the key of its heading, `icon` and `component`. A screen draws each component where the place is,
   handing it the place's props, and nothing where the list is empty or the key is not provided, so a service that
   is not installed leaves only its own part out. A panel whose bundle does not load is left out, and the console
-  records why. A panel calls its own service and those its manifest names under `calls`, and that service judges
-  each call itself. The places and their props:
+  records why. A panel's calls reach its own service, another only where the screen it is drawn on reaches it too,
+  and each service judges each call itself. The places and their props:
   - `owner-settings`, in the settings of a thing that holds others together: `owner`, its label, `editable`,
     whether the reader may change it, and `stamp`, a text that changes when the thing does.
 - **The company's members.** A console that keeps accounts with names may answer the members of the reader's
