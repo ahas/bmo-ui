@@ -10,73 +10,24 @@
        the back gesture leave full screen, and the player stays standing as its host hands it another video.
        Where the host asks for the next video to follow, a long video offers it on a card near its end.
 
-       The still, the size a message holds: the first frame, a play mark over its middle and the length at its top
-       corner, with no corners or edge of its own, so the box it stands in cuts it. Its shape stands from the first
-       frame where the host knows it, no taller than the cap. A press opens the full player large, over the
-       screen, playing. -->
-  <template v-if="still">
-    <button
-      v-bind="$attrs"
-      type="button"
-      data-video-still
-      class="group focus-inset relative block w-full cursor-pointer overflow-hidden bg-black text-white"
-      :aria-label="$t('common.aria.play_named', { name: props.title })"
-      :aria-busy="framing"
-      @click.stop="large = true"
-    >
-      <video
-        :key="props.src"
-        :src="firstFrameOf(props.src)"
-        :poster="props.poster ?? undefined"
-        preload="metadata"
-        playsinline
-        muted
-        tabindex="-1"
-        aria-hidden="true"
-        data-video-frame
-        class="pointer-events-none mx-auto block max-w-full"
-        :class="stillStyle === null ? 'max-h-80 w-auto' : 'h-auto object-contain'"
-        :style="stillStyle ?? undefined"
-        @loadedmetadata="onStillMetadata"
-        @error="stillFailed = true"
-      />
-      <SkeletonBar v-if="framing" data-video-skeleton class="absolute inset-0 size-full rounded-none" />
-      <p v-if="stillFailed" data-video-failed class="absolute inset-x-4 top-1/2 -translate-y-1/2 text-center text-sm">{{ $t("common.error.video_failed") }}</p>
-      <span
-        v-else
-        data-video-play
-        aria-hidden="true"
-        class="absolute inset-0 m-auto flex size-12 items-center justify-center rounded-md bg-black/60 transition-colors group-hover:bg-black/75 group-active:bg-black/90"
-      >
-        <UIcon name="i-material-symbols-play-arrow" class="size-8" />
-      </span>
-      <span v-if="length !== null" data-video-length aria-hidden="true" class="absolute start-1 top-1 rounded-sm bg-black/60 px-2 text-sm leading-5 tabular-nums">{{ playClock(length) }}</span>
-    </button>
-
-    <UModal v-model:open="large" :title="props.title" fullscreen :ui="{ body: 'flex min-h-0 flex-1 bg-black p-0 sm:p-0' }">
-      <template #close="{ ui }">
-        <ShellClose :class="ui.close({ class: 'static' })" @close="large = false" />
-      </template>
-
-      <template #body>
-        <VideoPlayer
-          v-model:track="track"
-          :video="props.video"
-          :src="props.src"
-          :poster="props.poster"
-          :title="props.title"
-          :tracks="props.tracks"
-          :start="props.start"
-          :next="props.next"
-          autoplay
-          @position="(video, seconds) => emit('position', video, seconds)"
-          @leaving="(video, seconds) => emit('leaving', video, seconds)"
-          @ended="(video, seconds) => emit('ended', video, seconds)"
-          @next="emit('next')"
-        />
-      </template>
-    </UModal>
-  </template>
+       The still is the size a message holds; a press on it opens this full player large over the screen, playing. -->
+  <VideoStill v-if="still" v-bind="$attrs" :src="props.src" :poster="props.poster" :title="props.title" :shape="props.shape">
+    <VideoPlayer
+      v-model:track="track"
+      :video="props.video"
+      :src="props.src"
+      :poster="props.poster"
+      :title="props.title"
+      :tracks="props.tracks"
+      :start="props.start"
+      :next="props.next"
+      autoplay
+      @position="(video, seconds) => emit('position', video, seconds)"
+      @leaving="(video, seconds) => emit('leaving', video, seconds)"
+      @ended="(video, seconds) => emit('ended', video, seconds)"
+      @next="emit('next')"
+    />
+  </VideoStill>
 
   <div
     v-else
@@ -267,16 +218,18 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
+import { computed, ref, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { useBarGathers } from "../domain/actionbar";
+import { followSurface } from "../domain/longpress";
 import { knownLength, playAlone, playClock } from "../domain/player";
 import { useNarrow } from "../domain/screen";
 import { closeLayer, listenForBack, openLayer } from "../domain/layers";
-import { CONTROLS_IDLE_MS, CUE_LINE_OVER_CONTROLS, NUDGE_SECONDS, SAVE_EVERY_MS, SKIP_SECONDS, SPEEDS, VOLUME_STEP, firstFrameOf, hostControlFor, keyAction, nextCardLead, nextTurn, otherOrientation, skipTo, speedText, steppedVolume, stillBox, toggledTrack, turnedBox } from "../domain/video";
+import { CONTROLS_IDLE_MS, CUE_LINE_OVER_CONTROLS, NUDGE_SECONDS, SAVE_EVERY_MS, SKIP_SECONDS, SPEEDS, VOLUME_STEP, hostControlFor, keyAction, nextCardLead, nextTurn, otherOrientation, skipTo, speedText, steppedVolume, toggledTrack, turnedBox } from "../domain/video";
 import { overlayOpen, usePlayerGestures } from "../domain/video-gestures";
 import { useVolume } from "../domain/volume";
+import VideoStill from "../parts/VideoStill.vue";
 
 import type { PlayerControl, PlayerTrack, VideoShape } from "../domain/video";
 import type { PlayerCue } from "../domain/video-gestures";
@@ -360,19 +313,9 @@ const awake = ref(true);
 const fullscreen = ref(false);
 const brightness = ref(1);
 const cue = ref<PlayerCue | null>(null);
-// Whether the still has opened the full player over the screen.
-const large = ref(false);
-// The shape the still's file said, where the host did not know it.
-const fileShape = ref<VideoShape | null>(null);
-// Whether the still's file has said what it is, or refused to.
-const stillRead = ref(false);
-const stillFailed = ref(false);
-// The still's picture keeps its place as a skeleton until its file first answers.
-const framing = computed(() => !stillRead.value && !stillFailed.value);
 // Where a touch last landed, so the browser's own double-click after two taps opens no full screen.
 let lastTouchAt = Number.NEGATIVE_INFINITY;
 
-const stillStyle = computed(() => stillBox(props.shape ?? fileShape.value));
 // Whether the reader sent the card offering the next video away; moving back before its moment brings it again.
 const nextDismissed = ref(false);
 // How long before the end the next video is offered, where it follows on its own and the video is long enough.
@@ -382,7 +325,13 @@ const nextCard = computed(() => nextLead.value !== null && started.value && !fai
 // A menu or a tooltip opened in full screen stands inside the player, which is all the browser shows.
 const portal = computed(() => (fullscreen.value ? (rootRef.value ?? true) : true));
 const controlsShown = computed(() => !playing.value || awake.value || failed.value);
-const muteIcon = computed(() => (volume.heard.value === 0 ? "i-material-symbols-volume-off" : volume.heard.value < 0.5 ? "i-material-symbols-volume-down" : "i-material-symbols-volume-up"));
+const muteIcon = computed(() => volumeIcon(volume.heard.value));
+
+function volumeIcon(level: number): string {
+  if (level === 0) return "i-material-symbols-volume-off";
+
+  return level < 0.5 ? "i-material-symbols-volume-down" : "i-material-symbols-volume-up";
+}
 
 // What the cue over the picture says of the gesture under the finger, and the mark that names it.
 const cueView = computed<{ icon: string; text: string } | null>(() => {
@@ -405,7 +354,7 @@ const cueView = computed<{ icon: string; text: string } | null>(() => {
   if (shown.kind === "brightness") return { icon: "i-material-symbols-light-mode", text: t("common.status.brightness", { n: String(Math.round(shown.level * 100)) }) };
 
   return {
-    icon: shown.level === 0 ? "i-material-symbols-volume-off" : shown.level < 0.5 ? "i-material-symbols-volume-down" : "i-material-symbols-volume-up",
+    icon: volumeIcon(shown.level),
     text: t("common.status.volume", { n: String(Math.round(shown.level * 100)) })
   };
 });
@@ -425,16 +374,6 @@ const moreItems = computed<DropdownMenuItem[]>(() => [
   { label: t("common.action.turn_picture"), icon: "i-material-symbols-screen-rotation-outline", onSelect: () => void turn() },
   ...props.controls.map((one) => ({ label: one.label, icon: one.icon, ...(one.key ? { kbds: [one.key] } : {}), onSelect: () => one.onSelect() }))
 ]);
-
-// The still learns its length, and its shape where the host did not give one, from what the file says first.
-function onStillMetadata(event: Event): void {
-  const element = event.target as HTMLVideoElement;
-
-  stillRead.value = true;
-  length.value = knownLength(element.duration);
-
-  if (element.videoWidth > 0 && element.videoHeight > 0) fileShape.value = { width: element.videoWidth, height: element.videoHeight };
-}
 
 watch(
   () => volume.heard.value,
@@ -479,9 +418,6 @@ watch(
     current.value = 0;
     length.value = null;
     nextDismissed.value = false;
-    fileShape.value = null;
-    stillRead.value = false;
-    stillFailed.value = false;
     brightness.value = 1;
     cue.value = null;
   }
@@ -885,16 +821,14 @@ function dropFullscreenLayer(): void {
   fullscreenLayer = null;
 }
 
-if (!still) {
-  watch(fullscreen, (standing) => (standing ? standFullscreenLayer() : dropFullscreenLayer()));
-  watch(
-    () => props.src,
-    () => {
-      if (fullscreen.value) standFullscreenLayer();
-    },
-    { flush: "post" }
-  );
-}
+watch(fullscreen, (standing) => (standing ? standFullscreenLayer() : dropFullscreenLayer()));
+watch(
+  () => props.src,
+  () => {
+    if (fullscreen.value) standFullscreenLayer();
+  },
+  { flush: "post" }
+);
 
 async function leaveFullscreen(): Promise<void> {
   if (rootRef.value !== null && document.fullscreenElement === rootRef.value) await document.exitFullscreen().catch(() => undefined);
@@ -904,37 +838,33 @@ function onLeave(): void {
   if (started.value) emit("leaving", props.video, videoRef.value?.currentTime ?? current.value);
 }
 
-// The still holds no player of its own until it is opened, so only the full player listens to the page.
-onMounted(() => {
-  if (still) return;
+// The page is listened to while the player's own box stands, so a still, which draws none, listens to nothing.
+followSurface(
+  () => rootRef.value,
+  (root) => {
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pagehide", onLeave);
+    document.addEventListener("fullscreenchange", onFullscreen);
+    boxWatch = new ResizeObserver(() => {
+      box.value = { width: root.clientWidth, height: root.clientHeight };
+    });
+    boxWatch.observe(root);
+  },
+  (root) => {
+    tell();
+    stopSaving();
+    window.removeEventListener("keydown", onKey);
+    window.removeEventListener("pagehide", onLeave);
+    document.removeEventListener("fullscreenchange", onFullscreen);
+    dropFullscreenLayer();
+    // Going back from a turned player leaves no lock and no full screen behind on the screen it goes to.
+    freeOrientation();
+    if (document.fullscreenElement === root) void document.exitFullscreen().catch(() => undefined);
+    boxWatch?.disconnect();
 
-  window.addEventListener("keydown", onKey);
-  window.addEventListener("pagehide", onLeave);
-  document.addEventListener("fullscreenchange", onFullscreen);
-  boxWatch = new ResizeObserver(() => {
-    const root = rootRef.value;
-
-    if (root) box.value = { width: root.clientWidth, height: root.clientHeight };
-  });
-  if (rootRef.value) boxWatch.observe(rootRef.value);
-});
-
-onBeforeUnmount(() => {
-  if (still) return;
-
-  tell();
-  stopSaving();
-  window.removeEventListener("keydown", onKey);
-  window.removeEventListener("pagehide", onLeave);
-  document.removeEventListener("fullscreenchange", onFullscreen);
-  dropFullscreenLayer();
-  // Going back from a turned player leaves no lock and no full screen behind on the screen it goes to.
-  freeOrientation();
-  if (rootRef.value !== null && document.fullscreenElement === rootRef.value) void document.exitFullscreen().catch(() => undefined);
-  boxWatch?.disconnect();
-
-  if (idle !== null) clearTimeout(idle);
-});
+    if (idle !== null) clearTimeout(idle);
+  }
+);
 </script>
 
 <style scoped>

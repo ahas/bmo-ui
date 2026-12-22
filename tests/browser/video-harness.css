@@ -7,4 +7,5 @@
 @source "../../app/components/HintTip.vue";
 @source "../../app/components/ShellClose.vue";
 @source "../../app/components/SkeletonBar.vue";
+@source "../../app/parts/VideoStill.vue";
 @source "./video-harness.ts";

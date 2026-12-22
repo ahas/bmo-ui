@@ -34,7 +34,7 @@ export default defineConfig({
       icon: {
         clientBundle: {
           icons: [icons.loading!, icons.close!, icons.check!],
-          scan: { globInclude: ["app/components/VideoPlayer.vue", "app/components/ShellClose.vue"] }
+          scan: { globInclude: ["app/components/VideoPlayer.vue", "app/parts/VideoStill.vue", "app/components/ShellClose.vue"] }
         }
       }
     })

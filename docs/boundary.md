@@ -21,6 +21,7 @@ wording keys listed here are the ones the layer's list holds.
 - **The host extends the layer** from its Nuxt configuration. The layer brings Nuxt UI as its module,
   its stylesheet, fonts and overrides, its components, its page plugins and its head.
 - **Components are registered by name** through the layer, and a host uses them as its own.
+- **The files under `app/parts/` are a component's inner pieces,** which a host never uses directly.
 - **Domain modules and shared modules are imported by path** from the package: the domain modules
   under its `app/domain/`, the shared modules under its `shared/`.
 - **The layer reaches its own files by relative path.** In a host, Nuxt binds the aliases of a
