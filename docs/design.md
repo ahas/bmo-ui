@@ -407,14 +407,6 @@ whole in `docs/boundary.md`; this document says what each is for and how the lay
   so the layer's alert override puts the `badge-ink` class on both, for every colour. It also draws
   their description at its full colour: the nine tenths the library draws it at falls under 4.5:1 on
   the muted and elevated surfaces, in the dark mode as well.
-- A check paints every colour in every badge shape, and in an alert's soft and subtle shapes, on each
-  surface either is read on — the page, the muted one and the elevated one — in both modes and under
-  every theme, under a host whose word tokens stand at the fill's own step, and measures the words as
-  the browser drew them. Another paints every colour's words bare and under its own tint of 5, 10 and
-  15%, and the muted words, on the same three surfaces in both modes under every theme, at a desk's
-  width and a phone's, over the library's own surfaces with no word step a host states, and measures
-  them the same way. Another compiles the layer's theme and reads which token each colour's text,
-  fill, edge and ring utilities draw with.
 
 ## Themes
 

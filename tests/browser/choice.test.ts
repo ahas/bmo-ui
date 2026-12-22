@@ -842,8 +842,8 @@ const KEPT_BY_A = ["Riga", "Tallinn", "Vienna", "Athens", "Lisbon", "Madrid", "R
 
 // The one select's list as the words typed narrow it and give back what they took (`docs/design.md`,
 // "Motion"): a moving list, at a shorter length than the layer's so a run costs a fraction of a
-// second and still draws several frames. How a moving list's hooks size an item is the motion
-// test's own (`tests/browser/motion.test.ts`); this checks the select's list is moved by them.
+// second and still draws several frames. This checks that the select's list is moved by the moving
+// list's hooks.
 describe.skipIf(!ready)("the one select's list as the words narrow it", () => {
   async function opened(reducedMotion: "reduce" | "no-preference"): Promise<Page> {
     const page = await (await site.browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion })).newPage();
