@@ -583,6 +583,13 @@ watch(
     position.value = 0;
     scrub.value = null;
     button.value = "play";
+    // A place sought before the sound was loaded stays on the element, and the tap copies the last sound.
+    if (element.value !== null) {
+      element.value.currentTime = 0;
+    }
+
+    tap?.release();
+    tap = null;
     awaitNear();
   }
 );

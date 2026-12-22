@@ -320,6 +320,26 @@ describe.skipIf(!ready)("the audio player as an element, and what it asks of its
     expect(await loading.evaluate(() => Number(document.querySelector("#sound")!.shadowRoot!.querySelector("audio")!.dataset.from))).toBeGreaterThan(1.3);
   });
 
+  test("plays another address from its start, whatever was sought in the last one", async () => {
+    await stand("/long.wav?left");
+    await says("00:03");
+
+    const wave = (await loading.locator("#sound [role=slider]").boundingBox())!;
+
+    await loading.mouse.click(wave.x + wave.width / 2, wave.y + wave.height / 2);
+    await hand("/long.wav?fresh");
+    await says("00:03");
+    await loading.evaluate(() => {
+      const audio = document.querySelector("#sound")!.shadowRoot!.querySelector("audio")!;
+
+      audio.addEventListener("playing", () => (audio.dataset.from = String(audio.currentTime)), { once: true });
+    });
+    await loading.locator("#sound button.rounded-full").click();
+    await loading.waitForFunction(() => document.querySelector("#sound")!.shadowRoot!.querySelector("audio")!.dataset.from !== undefined);
+
+    expect(await loading.evaluate(() => Number(document.querySelector("#sound")!.shadowRoot!.querySelector("audio")!.dataset.from))).toBeLessThan(1);
+  });
+
   test("asks the element for the length where the waveform cannot be read", async () => {
     await stand("/unread.wav");
     await says("00:02");
