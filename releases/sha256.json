@@ -533,5 +533,10 @@
     "sha256": "f190d4bc0cdd09fc05028d9642f748efd9fc043b36b256520936067c49027966",
     "bound": "0.1.0-rev.23",
     "why": "Raised Nuxt UI to 4.13.3. Recut the @nuxt/ui patch for 4.13.3. The @nuxt/icon patch is gone because Nuxt UI now needs an icon module that fixes the problem itself, so the console drops its own copy too. What the bundle reads did not shrink, so the bound stays."
+  },
+  "bmo-ui-1.1.0-0.nightly.20261222.tgz": {
+    "sha256": "fdc8abbf5510d12ad9ff62f9152093c3b5bdcf53b91daf1f09cf39d8851ce7f7",
+    "bound": "0.1.0-rev.23",
+    "why": "A page holding many sound players no longer freezes: the elements share one document head, a resting player is not paused, and a player asks nothing of its file until it is played or its waveform read gives no length. Nothing a bundle reads was taken away, so the bound stays."
   }
 }
