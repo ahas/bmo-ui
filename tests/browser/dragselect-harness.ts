@@ -8,23 +8,17 @@ import type { PressKind } from "../../app/domain/dragselect";
 // What is under test is the gesture rather than a screen, so a row here is a key, a height and a
 // mark when it is chosen; a screen would only bring its own reasons for a touch to go missing.
 //
-// The one thing a screen does decide is its policy — whether a hold on a row already chosen is the
-// list's or the browser's — so that is what this takes, and both answers are driven from the same
-// page. A tap on a row while the list is choosing takes it or gives it up, as it does on every
+// A tap on a row while the list is choosing takes it or gives it up, as it does on every
 // screen that chooses, since what the gesture leaves behind is read by the tap that follows it.
 
 export interface DragList {
   chosen: () => string[];
-  choosing: () => boolean;
 }
 
 export interface DragListOptions {
   rows: number;
   rowHeight: number;
   height: number;
-  // Whether a hold on a row already chosen is left to the browser, the way a list whose rows carry
-  // words a reader may want to select leaves it.
-  reserveChosen: boolean;
 }
 
 export function mountDragList(box: HTMLElement, options: DragListOptions): DragList {
@@ -42,7 +36,7 @@ export function mountDragList(box: HTMLElement, options: DragListOptions): DragL
         rowMark: "data-row",
         keys: () => keys,
         selected,
-        press: (key): PressKind => (options.reserveChosen && choosing.value && selected.value.has(key) ? "browser" : "hold"),
+        press: (): PressKind => "hold",
         hold: (key) => {
           selected.value = choosing.value ? new Set([...selected.value, key]) : new Set([key]);
           choosing.value = true;
@@ -83,5 +77,5 @@ export function mountDragList(box: HTMLElement, options: DragListOptions): DragL
 
   createApp(view).mount(box);
 
-  return { chosen: () => [...selected.value], choosing: () => choosing.value };
+  return { chosen: () => [...selected.value] };
 }

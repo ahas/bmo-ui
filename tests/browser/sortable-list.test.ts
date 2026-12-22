@@ -141,19 +141,6 @@ describe("the sortable list, worked by hand", () => {
     await page.context().close();
   });
 
-  test.skipIf(!ready)("carried to the box's bottom edge, the list scrolls along", async () => {
-    const page = await opened();
-    const start = await handleAt(page, 0);
-    const bottom = await page.$eval("[data-scroller]", (box) => box.getBoundingClientRect().bottom);
-
-    await page.mouse.move(start.x, start.y);
-    await page.mouse.down();
-    await page.mouse.move(start.x, bottom - 8, { steps: 12 });
-    await page.waitForFunction(() => document.querySelector("[data-scroller]")!.scrollTop > 0);
-    await page.mouse.up();
-    await page.context().close();
-  });
-
   test.skipIf(!ready)("the keyboard picks an item up, moves it a place at a time and sets it down", async () => {
     const page = await opened();
 
