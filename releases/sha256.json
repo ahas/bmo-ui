@@ -538,5 +538,10 @@
     "sha256": "fdc8abbf5510d12ad9ff62f9152093c3b5bdcf53b91daf1f09cf39d8851ce7f7",
     "bound": "0.1.0-rev.23",
     "why": "A page holding many sound players no longer freezes: the elements share one document head, a resting player is not paused, and a player asks nothing of its file until it is played or its waveform read gives no length. Nothing a bundle reads was taken away, so the bound stays."
+  },
+  "bmo-ui-1.1.0-0.nightly.20261223.tgz": {
+    "sha256": "be15141dbab18fe545dd985c350900f0e9eb97f1ba2ba309e1136f3feb60088b",
+    "bound": "0.1.0-rev.23",
+    "why": "A manifest may offer panels and say its screen has no menu entry, both optional, so every earlier bundle reads as before."
   }
 }
