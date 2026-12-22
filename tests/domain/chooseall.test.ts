@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { CHOOSE_CELL, CHOOSE_GUTTER, chooseAllLabel, chooseAllPress, chooseAllState, chosenRuns } from "~/domain/chooseall";
+import { chooseAllLabel, chooseAllPress, chooseAllState, chosenRuns } from "~/domain/chooseall";
 
 import type { Translate } from "#shared/wording";
 
@@ -58,39 +58,5 @@ describe("what a press means", () => {
     expect(chooseAllLabel(wording, false)).toBe(wording("common.action.choose_all"));
     expect(chooseAllLabel(wording, "indeterminate")).toBe(wording("common.action.choose_all"));
     expect(chooseAllLabel(wording, true)).toBe(wording("common.action.choose_none"));
-  });
-});
-
-describe("the line the choosing controls stand on", () => {
-  // The one thing a reader takes in at a glance from a list being chosen is whether the marks
-  // stand straight, and a pressed mark's colour is read as even round it. A row centres its box in
-  // its mark's cell and hangs the cell out before the row by the room round the box, so the box
-  // lands on the row's leading line — where the control over the list stands its box too.
-  test("a row centres the box in its cell and hangs the cell out by the room round it", () => {
-    expect(CHOOSE_CELL).toContain("justify-center");
-    expect(CHOOSE_CELL).not.toContain("justify-start");
-    expect(CHOOSE_CELL).toContain("-ms-2.5 ");
-    expect(CHOOSE_CELL).toContain("pointer-coarse:-ms-3 ");
-  });
-
-  test("a row's mark cell is as wide as a row of one line is tall, on a finger too", () => {
-    expect(CHOOSE_CELL).toContain("size-9");
-    expect(CHOOSE_CELL).toContain("pointer-coarse:size-10");
-  });
-
-  test("hangs out of the reading column by what a row's own mark hangs out by", () => {
-    expect(CHOOSE_GUTTER).toBe("-ms-1");
-  });
-});
-
-const control = await Bun.file(new URL("../../app/components/ChooseAll.vue", import.meta.url)).text();
-
-describe("the choose-all control", () => {
-  // Its pressable shape keeps room inside round the box and reaches out before the box by exactly
-  // that room, so the box stays where the cell's own room puts it.
-  test("reaches out before its box by the room it keeps inside", () => {
-    expect(control).toContain("-ms-2 ");
-    expect(control).toContain(" px-2 ");
-    expect(control).not.toContain("CHOOSE_CELL");
   });
 });

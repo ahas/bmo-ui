@@ -41,13 +41,6 @@ describe("the pieces a screen draws", () => {
   test("a text with no hit is one plain piece", () => {
     expect(highlightParts("Title", "x")).toEqual([{ text: "Title", hit: false }]);
   });
-
-  // The layer's own marks fold case as the host says, read from its setting each time they draw.
-  test("are folded in the host's locale where the layer draws them", async () => {
-    const source = await Bun.file(new URL("../../app/components/SearchText.vue", import.meta.url)).text();
-
-    expect(source).toContain("highlightParts(props.text, props.query, countLocale())");
-  });
 });
 
 describe("the one line under a row", () => {

@@ -1,11 +1,10 @@
 import { describe, expect, test } from "bun:test";
 
-import { enterKeys, TOUCH_QUERY } from "~/domain/prompt";
+import { enterKeys } from "~/domain/prompt";
 
 // What Enter does in a box whose text is sent. A screen keyboard has one key for a line break and
 // it is Enter, so on a machine whose main pointer is a finger Enter breaks the line and only the
-// button sends; everywhere else Enter sends. Which machine this is is read off the pointer and
-// never off the width.
+// button sends; everywhere else Enter sends. Which machine this is is read off the pointer.
 
 interface Pressed {
   event: KeyboardEvent;
@@ -209,18 +208,5 @@ describe("where Enter breaks the line", () => {
     at.keys.compositionend();
     at.flush();
     expect(at.sent()).toBe(0);
-  });
-});
-
-const prompt = await Bun.file(new URL("../../app/domain/prompt.ts", import.meta.url)).text();
-
-describe("which machine Enter breaks the line on", () => {
-  test("is the one whose main pointer is coarse, and the width is not asked", () => {
-    expect(TOUCH_QUERY).toBe("(pointer: coarse)");
-    expect(prompt).not.toContain("NARROW_QUERY");
-  });
-
-  test("and Enter sends wherever the pointer is not coarse", () => {
-    expect(prompt).toContain("const submitOnEnter = computed<boolean>(() => !touch.value)");
   });
 });

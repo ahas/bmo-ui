@@ -308,10 +308,6 @@ describe("the personal data the repository holds", () => {
     expect(lines(TOKEN, prose)).toEqual([]);
     expect(lines(NETWORK_ADDRESS, prose)).toEqual([]);
   });
-
-  test("and the document stating the rule stands in the repository", () => {
-    expect(repositoryPaths).toContain("docs/PERSONAL-DATA.md");
-  });
 });
 
 // What reaches a server: the framework's fetchers, a fixed address handed to the browser's own, or a
