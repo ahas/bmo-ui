@@ -7,7 +7,3 @@ export const DEFAULT_SCHEME: DocumentScheme = "dark";
 
 // The cookie the screen mode is kept in, so a server rendering a page knows the mode it stands in.
 export const SCHEME_COOKIE = "nuxt-color-mode";
-
-export function isDocumentScheme(value: unknown): value is DocumentScheme {
-  return value === "light" || value === "dark" || value === "system";
-}

@@ -22,14 +22,6 @@ export function countText(value: number): string {
   return value.toLocaleString(countLocale());
 }
 
-// A sentence of the language pack with counts in it that change while it is read, handed over as
-// the sentence and its counts rather than as words, so each count can turn on its own in its place
-// while the words round it stand still (`docs/design.md`, "Motion").
-export interface FigureLine {
-  keypath: string;
-  figures: Record<string, number>;
-}
-
 // A count standing as a badge beside a label — a list's unread items, a tab's rows — wears one small
 // pill everywhere (`docs/components.md`, "Count badges"): the caption size in normal weight and
 // tabular figures on a line no taller than the label's, a tint of its colour rather than the colour

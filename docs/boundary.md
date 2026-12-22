@@ -111,7 +111,7 @@ Each is named with everything it exports.
 
 | Module | Exports |
 | --- | --- |
-| `actionbar` | `BAR_GATHERS_UNDER_PX`, `GATHERED_ACTIONS`, `STANDING_ACTIONS`, `barGathers`, `actionsOutside`, `useBarRoom`, `useBarGathers` |
+| `actionbar` | `BAR_GATHERS_UNDER_PX`, `barGathers`, `useBarRoom`, `useBarGathers` |
 | `artwork` | `PictureSize`, `ArtworkShape`, `PORTRAIT`, `LANDSCAPE`, `SQUARE`, `ARTWORK_SHAPES`, `LANDSCAPE_FROM`, `SQUARE_PAST`, `FILLS_WITHIN`, `shapeOf`, `rowShape`, `fillsShape` |
 | `avatar-group` | `AvatarFace`, `FaceSize`, `FACE_FRAMES`, `facesShown` |
 | `bars` | `BarColor`, `BAR_SIZE`, `STACKED_LEGEND`, `INLINE_LEGEND`, `FOLDED_LEGEND` |
@@ -130,8 +130,8 @@ Each is named with everything it exports.
 | `dialog-origin` | `Press`, `originOf`, `watchDialogOrigins` |
 | `dragselect` | `draggedSelection`, `edgeScroll`, `PressKind`, `DragSelectList`, `useDragSelect` |
 | `error-page` | `ErrorKind`, `ErrorCase`, `ERROR_CASES`, `errorKind` |
-| `errors` | `failureText`, `answeredLate` |
-| `file-icons` | `fileIcon`, `folderIcon`, `iconNames` |
+| `errors` | `failureText` |
+| `file-icons` | `fileIcon`, `folderIcon` |
 | `floating-drag` | `DragPoint`, `DragBounds`, `DragSide`, `dragSlop`, `isDrag`, `clampTo`, `settledSide`, `glideFrom`, `FloatingDrag`, `FloatingDragHandle`, `useFloatingDrag` |
 | `floating-window` | `WindowRect`, `WindowFrame`, `WINDOW_GUTTER_PX`, `WINDOW_STEP_PX`, `WINDOW_LEAP_PX`, `WINDOW_MIN`, `WINDOW_SIZE`, `SHEET_HEIGHTS`, `SheetHeight`, `WidthClass`, `widthClass`, `visibleBox`, `clampRect`, `firstRect`, `stepOf`, `keptRect`, `keepRect`, `keptSheet`, `keepSheet`, `PillSpot`, `pillBounds`, `keptPill`, `keepPill` |
 | `foot` | `FootOptions`, `useFootInView` |
@@ -155,7 +155,7 @@ Each is named with everything it exports.
 | `moving-list-group` | `MovingListGroup` |
 | `sortable` | `SORTABLE_START_PX`, `SORTABLE_EDGE_PX`, `SORTABLE_SCROLL_MOST_PX`, `SORTABLE_DROP_SLACK_PX`, `SortableBox`, `SortableReach`, `landingPlace`, `steppedPlace`, `roomOf`, `slideOf`, `settledTop`, `edgeScroll`, `inOrder`, `SortableHandleContext`, `SORTABLE_HANDLE` |
 | `next-pages` | `NextPagesOptions`, `NextPages`, `useNextPages` |
-| `numbers` | `countLocale`, `countText`, `FigureLine`, `COUNT_BADGE`, `figurePlaces`, `turnOf`, `progressText` |
+| `numbers` | `countLocale`, `countText`, `COUNT_BADGE`, `figurePlaces`, `turnOf`, `progressText` |
 | `openings` | `useOpenings` |
 | `overlays` | `OVER_LAYERS`, `OFF_HISTORY`, `BESIDE_PAGE`, `standsAsLayer`, `isBackEscape`, `refuseStalePresses`, `refuseHandedBackFocus`, `focusHandedBack`, `focusTakenOnOpen`, `watchOverlays` |
 | `page-tip` | `PAGE_TIP_UI`, `PageTipBy`, `PageTipFinder`, `PageTip`, `usePageTip` |
@@ -233,9 +233,9 @@ Each is named with everything it exports.
 | `wording-keys` | `WORDING_KEYS`, `WordingKey` |
 | `files` | `FileConflict` |
 | `code-language` | `codeLanguage` |
-| `screen-mode` | `DocumentScheme`, `DEFAULT_SCHEME`, `SCHEME_COOKIE`, `isDocumentScheme` |
+| `screen-mode` | `DocumentScheme`, `DEFAULT_SCHEME`, `SCHEME_COOKIE` |
 | `held-tooltip` | `RegisteredComponent`, `standHeldTooltip` |
-| `console-manifest` | `CONSOLE_MANIFEST_ROUTE`, `OWNER_KEY_HEADER`, `OWNER_ROLE_HEADER`, `CONSOLE_ROLES`, `ConsoleRole`, `CONSOLE_SIDEBAR_SECTIONS`, `ConsoleSidebarSection`, `RELAY_METHODS`, `RelayMethod`, `LAYER_VERSION`, `LAYER_BOUND`, `LAYER_RANGE`, `CONSOLE_SHARED_LIBRARIES`, `ConsoleManifest`, `CONSOLE_MANIFEST_SCHEMA`, `consoleManifest`, `onThisLayer`, `missingUses`, `LAYER_OFFERS`, `roleAllows`, `sectionFor`, `titleFor`, `screensCall`, `relaysRoute`, `shareRead`, `ShareHead`, `SHARE_HEAD_LANGUAGE_QUERY`, `shareHeadPath`, `shareHead`, `noticePlace`, `NoticeReaders`, `noticeReaders`, `movedScreenAddress`, `ConsoleWords`, `ConsoleBundleModule` |
+| `console-manifest` | `CONSOLE_MANIFEST_ROUTE`, `OWNER_KEY_HEADER`, `OWNER_ROLE_HEADER`, `CONSOLE_ROLES`, `ConsoleRole`, `CONSOLE_SIDEBAR_SECTIONS`, `ConsoleSidebarSection`, `RELAY_METHODS`, `LAYER_VERSION`, `LAYER_BOUND`, `LAYER_RANGE`, `CONSOLE_SHARED_LIBRARIES`, `ConsoleManifest`, `CONSOLE_MANIFEST_SCHEMA`, `consoleManifest`, `onThisLayer`, `missingUses`, `LAYER_OFFERS`, `roleAllows`, `sectionFor`, `titleFor`, `screensCall`, `relaysRoute`, `shareRead`, `ShareHead`, `SHARE_HEAD_LANGUAGE_QUERY`, `shareHeadPath`, `shareHead`, `noticePlace`, `NoticeReaders`, `noticeReaders`, `movedScreenAddress`, `ConsoleWords`, `ConsoleBundleModule` |
 
 - **`search` folds letter case in the locale each call is handed,** the runtime's own where none is.
   It reads no app configuration, so it runs alike in a browser and on a server; a host searching in

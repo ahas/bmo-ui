@@ -18,19 +18,8 @@ import type { Ref } from "vue";
 // holds what a hand reaches for first and nothing else; at it and above, it stands them all.
 export const BAR_GATHERS_UNDER_PX = 560;
 
-// How many actions stand outside the menu at a given room. A gathered bar keeps the two reached
-// for first; a bar with the room stands as many as a group is allowed to hold before it folds
-// whole, which is what the count rule already says.
-export const GATHERED_ACTIONS = 2;
-export const STANDING_ACTIONS = 3;
-
 export function barGathers(room: number): boolean {
   return room < BAR_GATHERS_UNDER_PX;
-}
-
-// How many of a bar's actions stand outside its More menu, by the room the bar has.
-export function actionsOutside(room: number): number {
-  return barGathers(room) ? GATHERED_ACTIONS : STANDING_ACTIONS;
 }
 
 // The width a bar actually has, watched. It reads as room enough until it has been measured, so a

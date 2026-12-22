@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { fileIcon, folderIcon, iconNames } from "~/domain/file-icons";
+import { fileIcon, folderIcon } from "~/domain/file-icons";
 
 describe("the marks of an explorer", () => {
   test("know a file by its whole name first", () => {
@@ -24,11 +24,5 @@ describe("the marks of an explorer", () => {
     expect(folderIcon("client/app/components", false)).toBe("i-material-icon-theme-folder-components");
     expect(folderIcon("client/app/components", true)).toBe("i-material-icon-theme-folder-components-open");
     expect(folderIcon("misc", false)).toBe("i-material-icon-theme-folder-base");
-  });
-
-  test("every name handed out is one of the set's names in its own spelling", () => {
-    for (const name of iconNames()) {
-      expect(name).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
-    }
   });
 });

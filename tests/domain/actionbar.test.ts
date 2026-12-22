@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { actionsOutside, BAR_GATHERS_UNDER_PX, barGathers, GATHERED_ACTIONS, STANDING_ACTIONS } from "~/domain/actionbar";
+import { BAR_GATHERS_UNDER_PX, barGathers } from "~/domain/actionbar";
 
 describe("whether a bar gathers its actions", () => {
   test("is read off the room the bar has", () => {
@@ -21,25 +21,5 @@ describe("whether a bar gathers its actions", () => {
   // its first frame do not flash gathered and open again a moment later.
   test("stands its actions while the room is still unknown", () => {
     expect(barGathers(Number.POSITIVE_INFINITY)).toBe(false);
-  });
-});
-
-describe("how many actions stand outside the menu", () => {
-  test("is what a hand reaches for first on a gathered bar", () => {
-    expect(actionsOutside(360)).toBe(GATHERED_ACTIONS);
-  });
-
-  test("is what a group may hold before it folds whole where there is room", () => {
-    expect(actionsOutside(1024)).toBe(STANDING_ACTIONS);
-  });
-
-  test("never grows as the bar narrows", () => {
-    const widths = [200, 400, 560, 720, 1024, 1920];
-
-    for (const [at, width] of widths.entries()) {
-      if (at === 0) continue;
-
-      expect(actionsOutside(width)).toBeGreaterThanOrEqual(actionsOutside(widths[at - 1]!));
-    }
   });
 });

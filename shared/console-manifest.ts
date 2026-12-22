@@ -32,8 +32,6 @@ export type ConsoleSidebarSection = (typeof CONSOLE_SIDEBAR_SECTIONS)[number];
 // The methods a route a console relays outside the API prefix is named by.
 export const RELAY_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"] as const;
 
-export type RelayMethod = (typeof RELAY_METHODS)[number];
-
 // What the layer's version file holds: the version, and in a release's file the bound and the releases
 // from it up, which the release verb writes there. A checkout's file names its version alone.
 interface LayerFile {

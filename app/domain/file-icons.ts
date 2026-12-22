@@ -209,11 +209,3 @@ export function folderIcon(path: string, open: boolean): string {
 
   return `${SET}${base}${open ? "-open" : ""}`;
 }
-
-// Every name this module can hand out, for a check against the set itself.
-export function iconNames(): string[] {
-  const files = [...Object.values(BY_NAME), ...Object.values(BY_DOUBLE_END), ...Object.values(BY_END), "document"];
-  const folders = [...Object.values(FOLDERS), "folder-base"].flatMap((one) => [one, `${one}-open`]);
-
-  return [...new Set([...files, ...folders])];
-}
