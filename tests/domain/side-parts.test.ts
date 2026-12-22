@@ -5,11 +5,9 @@ import { sideEntriesMatching, sideNodeChoices, sideNodeParents, sideNodePath, si
 import type { SideEntry, SideNode } from "~/domain/side-parts";
 
 // Which entries of a side list the words typed keep (`docs/components.md`, "Choosing from a side
-// list"): a choice by its label or the line under it, a heading while a choice under it stays. How
-// the list draws them is the component's browser test (`tests/browser/choice-sidebar.test.ts`). And
+// list"): a choice by its label or the line under it, a heading while a choice under it stays. And
 // what a side tree reads of its nodes (`docs/components.md`, "Choosing from a side tree"): the nodes
-// the words keep, the way down to a node, the nodes that hold others and every node as a choice; how
-// the tree draws them is its own browser test (`tests/browser/choice-tree.test.ts`).
+// the words keep, the way down to a node, the nodes that hold others and every node as a choice.
 
 const ENTRIES: SideEntry[] = [
   { type: "label", label: "Northwind" },

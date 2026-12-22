@@ -45,11 +45,6 @@ const SESSION_WAIT_SECONDS = 50;
 // than any of those rather than exactly one of them.
 const HOLD_MS = 800;
 
-// How often a held finger is moved while it waits, and how far round its own point it walks in one
-// of those moves.
-const WOBBLE_STEP_MS = 100;
-const WOBBLE_TURN = Math.PI / 3;
-
 export interface TouchPoint {
   x: number;
   y: number;
@@ -67,12 +62,9 @@ export interface TouchSession {
   press: (at: TouchPoint, options?: { holdMs?: number }) => Promise<void>;
   // A finger that lands, travels and lifts. The steps are what the browser reads a direction off,
   // so a swipe of one jump is not a swipe. `holdMs` keeps it down where it landed before it sets
-  // off, which is how a gesture that begins with a long press is driven; `wobblePx` is how far it
-  // slides while it waits, the way a real finger spreads and settles rather than standing on one
-  // point. `via` is a point it passes through on the way and turns at, so a finger that goes one
-  // way and comes back is one gesture; each leg takes the same number of steps. `restMs` keeps it
+  // off, which is how a gesture that begins with a long press is driven. `restMs` keeps it
   // down where it arrived before it lifts, which is a scroll that stops with the finger still on it.
-  swipe: (from: TouchPoint, to: TouchPoint, options?: { steps?: number; pauseMs?: number; holdMs?: number; wobblePx?: number; via?: TouchPoint; restMs?: number }) => Promise<void>;
+  swipe: (from: TouchPoint, to: TouchPoint, options?: { steps?: number; pauseMs?: number; holdMs?: number; restMs?: number }) => Promise<void>;
   close: () => Promise<void>;
 }
 
@@ -159,35 +151,19 @@ export async function openTouch(options: {
       const steps = swipeOptions.steps ?? 8;
       const pauseMs = swipeOptions.pauseMs ?? 16;
       const holdMs = swipeOptions.holdMs ?? 0;
-      const wobblePx = swipeOptions.wobblePx ?? 0;
 
       await send(cdp, "touchStart", [from]);
 
-      // The wait before it travels, spent where it landed. A finger settling is not still, so the
-      // wait is walked round a small circle rather than slept through, and the page sees the moves
-      // a hand makes while it holds.
-      for (let waited = 0; waited < holdMs; waited += WOBBLE_STEP_MS) {
-        await page.waitForTimeout(Math.min(WOBBLE_STEP_MS, holdMs - waited));
+      await page.waitForTimeout(holdMs);
 
-        if (wobblePx > 0) {
-          const angle = (waited / WOBBLE_STEP_MS) * WOBBLE_TURN;
-
-          await send(cdp, "touchMove", [{ x: from.x + Math.cos(angle) * wobblePx, y: from.y + Math.sin(angle) * wobblePx }]);
-        }
-      }
-
-      const legs = swipeOptions.via === undefined ? [[from, to]] : [[from, swipeOptions.via], [swipeOptions.via, to]];
-
-      for (const [start, end] of legs as [TouchPoint, TouchPoint][]) {
-        for (let step = 1; step <= steps; step += 1) {
-          await send(cdp, "touchMove", [
-            {
-              x: start.x + ((end.x - start.x) * step) / steps,
-              y: start.y + ((end.y - start.y) * step) / steps,
-            },
-          ]);
-          await page.waitForTimeout(pauseMs);
-        }
+      for (let step = 1; step <= steps; step += 1) {
+        await send(cdp, "touchMove", [
+          {
+            x: from.x + ((to.x - from.x) * step) / steps,
+            y: from.y + ((to.y - from.y) * step) / steps,
+          },
+        ]);
+        await page.waitForTimeout(pauseMs);
       }
 
       await page.waitForTimeout(swipeOptions.restMs ?? 0);
@@ -212,17 +188,4 @@ export async function centreOf(page: Page, selector: string): Promise<TouchPoint
   }
 
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-}
-
-// Where an element's words actually stand, which is not where its box stands: a line centred in a wide
-// box has its own middle, and only that middle tells whether the words were centred.
-export async function inkCentreOf(page: Page, selector: string): Promise<number> {
-  return await page.locator(selector).first().evaluate((element) => {
-    const words = document.createRange();
-    words.selectNodeContents(element);
-
-    const ink = words.getBoundingClientRect();
-
-    return ink.x + ink.width / 2;
-  });
 }
