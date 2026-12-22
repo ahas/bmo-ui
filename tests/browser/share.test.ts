@@ -1,13 +1,9 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { describe, expect, test } from "bun:test";
 
-import { chromium } from "playwright-core";
+import { ORIGIN, useHarness } from "./harness";
+import { touchReady } from "./touch";
 
-import { BROWSER_HOOK_MS, touchReady } from "./touch";
-
-import type { Browser, BrowserContext, Page } from "playwright-core";
+import type { BrowserContext, Page } from "playwright-core";
 import type { ShareCall } from "./share-harness";
 
 // The one share dialog driven over a stand-in host's roads (`docs/components.md`, "Sharing"): the
@@ -19,57 +15,19 @@ import type { ShareCall } from "./share-harness";
 // width. Skipped where the browser build is not on the machine.
 
 const ready = touchReady();
-const ROOT = new URL("../../", import.meta.url).pathname;
-const ORIGIN = "http://page.test";
-const PAGE = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="/share-harness.js" defer></script></head><body><div id="page"></div></body></html>`;
-
 const MEMBERS = "[data-share-members]";
 const SEARCH = "[role=dialog] input[placeholder='Search members']";
 const MENU = "[role=listbox]";
 
-let out = "";
-let script = "";
-let browser: Browser;
-
-beforeAll(async () => {
-  if (!ready) return;
-
-  out = mkdtempSync(join(tmpdir(), "bmo-ui-share-"));
-
-  // The test runner names its own environment, which the build would read as a mode of its own; the
-  // page is built as a host's script is, for production.
-  const built = Bun.spawnSync(["bun", "x", "vite", "build", "--config", "tests/browser/share-harness.config.ts", "--outDir", out, "--logLevel", "error"], {
-    cwd: ROOT,
-    env: { ...process.env, NODE_ENV: "production", VITE_CONFIG_NATIVE_IGNORE_WARNING: "true" }
-  });
-
-  if (built.exitCode !== 0) throw new Error(`the harness build failed: ${built.stderr.toString()}`);
-
-  script = await Bun.file(join(out, "share-harness.js")).text();
-  browser = await chromium.launch();
-}, BROWSER_HOOK_MS);
-
-afterAll(async () => {
-  await browser?.close();
-
-  if (out !== "") rmSync(out, { recursive: true, force: true });
-});
+const site = useHarness("share");
 
 // The page opened with its dialog standing, read through once: the host offers the member road
 // unless the address says it does not.
 async function session(query = ""): Promise<{ context: BrowserContext; page: Page }> {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const context = await site.browser.newContext({ viewport: { width: 1280, height: 800 } });
   const page = await context.newPage();
 
-  await page.route(`${ORIGIN}/**`, (route) => {
-    const path = new URL(route.request().url()).pathname;
-
-    if (path === "/share-harness.js") return route.fulfill({ contentType: "text/javascript", body: script });
-    if (path === "/") return route.fulfill({ contentType: "text/html; charset=utf-8", body: PAGE });
-
-    return route.fulfill({ status: 404, body: "" });
-  });
+  await site.serve(page);
   await page.goto(`${ORIGIN}/${query}`);
   await page.click("[data-open]");
   await page.waitForSelector("[role=dialog]");

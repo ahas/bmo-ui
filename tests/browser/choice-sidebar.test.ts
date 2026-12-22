@@ -1,13 +1,9 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { describe, expect, test } from "bun:test";
 
-import { chromium } from "playwright-core";
-
+import { ORIGIN, useHarness } from "./harness";
 import { BROWSER_HOOK_MS, centreOf, inkCentreOf, openTouch, touchReady } from "./touch";
 
-import type { Browser, Page } from "playwright-core";
+import type { Page } from "playwright-core";
 
 // The side list drawn by a real browser (`docs/components.md`, "Choosing from a side list"). At a desk's
 // width the list stands beside the body behind a one-pixel splitter, its head as tall as a tab row; typing
@@ -24,11 +20,6 @@ import type { Browser, Page } from "playwright-core";
 // the machine.
 
 const ready = touchReady();
-const ROOT = new URL("../../", import.meta.url).pathname;
-const ORIGIN = "http://page.test";
-const PAGE = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="/choice-sidebar-harness.js" defer></script></head><body><div id="page" style="isolation:isolate"></div></body></html>`;
-
 const LIST = "[data-choice-sidebar-list]";
 const ROW = "[data-choice-sidebar-row]";
 const DESK = { width: 1280, height: 800 };
@@ -39,34 +30,10 @@ const NARROW_PHONE = { width: 300, height: 700 };
 const SEARCH = "[data-choice-sidebar-search]";
 const SEARCH_BUTTON = 'button[aria-label="Search Organisations"]';
 
-let out = "";
-let script = "";
-let browser: Browser;
-
-beforeAll(async () => {
-  if (!ready) return;
-
-  out = mkdtempSync(join(tmpdir(), "bmo-ui-choice-sidebar-"));
-
-  const built = Bun.spawnSync(["bun", "x", "vite", "build", "--config", "tests/browser/choice-sidebar-harness.config.ts", "--outDir", out, "--logLevel", "error"], {
-    cwd: ROOT,
-    env: { ...process.env, NODE_ENV: "production", VITE_CONFIG_NATIVE_IGNORE_WARNING: "true" }
-  });
-
-  if (built.exitCode !== 0) throw new Error(`the harness build failed: ${built.stderr.toString()}`);
-
-  script = await Bun.file(join(out, "choice-sidebar-harness.js")).text();
-  browser = await chromium.launch();
-}, BROWSER_HOOK_MS);
-
-afterAll(async () => {
-  await browser?.close();
-
-  if (out !== "") rmSync(out, { recursive: true, force: true });
-});
+const site = useHarness("choice-sidebar");
 
 async function opened(viewport: { width: number; height: number }): Promise<Page> {
-  const page = await (await browser.newContext({ viewport, reducedMotion: "reduce" })).newPage();
+  const page = await (await site.browser.newContext({ viewport, reducedMotion: "reduce" })).newPage();
 
   await served(page);
 
@@ -75,14 +42,7 @@ async function opened(viewport: { width: number; height: number }): Promise<Page
 
 // The harness page served on a page of the caller's.
 async function served(page: Page): Promise<void> {
-  await page.route(`${ORIGIN}/**`, (route) => {
-    const path = new URL(route.request().url()).pathname;
-
-    if (path === "/choice-sidebar-harness.js") return route.fulfill({ contentType: "text/javascript", body: script });
-    if (path === "/") return route.fulfill({ contentType: "text/html; charset=utf-8", body: PAGE });
-
-    return route.fulfill({ status: 404, body: "" });
-  });
+  await site.serve(page);
   await page.goto(`${ORIGIN}/`);
   await page.waitForSelector("#chosen");
   await page.waitForFunction(() => "sidebar" in window);

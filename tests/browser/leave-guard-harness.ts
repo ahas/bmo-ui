@@ -9,7 +9,7 @@ import UButton from "@nuxt/ui/components/Button.vue";
 import { useLeaveGuard } from "../../app/domain/form-save";
 import { layerCount } from "../../app/domain/layers";
 import { watchOverlays } from "../../app/domain/overlays";
-import sheet from "./leave-guard-harness.css?inline";
+import sheet from "./harness.css?inline";
 
 // A page holding a form, guarded as it is left (`docs/components.md`, "Forms"): its view named in the
 // address, two buttons that move it to the other view and to another page, and one text box whose

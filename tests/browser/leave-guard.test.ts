@@ -1,13 +1,9 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { describe, expect, test } from "bun:test";
 
-import { chromium } from "playwright-core";
+import { ORIGIN, useHarness } from "./harness";
+import { touchReady } from "./touch";
 
-import { BROWSER_HOOK_MS, touchReady } from "./touch";
-
-import type { Browser, Page } from "playwright-core";
+import type { Page } from "playwright-core";
 
 // A page holding a form asks before the reader leaves it with a change (`docs/components.md`, "Forms"):
 // back to another view of the page or to another page keeps the address where it stood while the
@@ -17,11 +13,6 @@ import type { Browser, Page } from "playwright-core";
 // at a phone's width and a desktop's. Skipped where the browser build is not on the machine.
 
 const ready = touchReady();
-const ROOT = new URL("../../", import.meta.url).pathname;
-const ORIGIN = "http://page.test";
-const PAGE = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="/leave-guard-harness.js" defer></script></head><body><div id="page"></div></body></html>`;
-
 const OPINION = "[data-opinion]";
 const CHANGE = "Busy week";
 const QUESTION = "[role=dialog]:has-text('Discard unsaved changes?')";
@@ -31,48 +22,15 @@ const WIDTHS = [
   { name: "a desktop", width: 1280, height: 720 }
 ];
 
-let out = "";
-let script = "";
-let browser: Browser;
-
-beforeAll(async () => {
-  if (!ready) return;
-
-  out = mkdtempSync(join(tmpdir(), "bmo-ui-leave-guard-"));
-
-  // The test runner names its own environment, which the build would read as a mode of its own; the
-  // page is built as a host's script is, for production.
-  const built = Bun.spawnSync(["bun", "x", "vite", "build", "--config", "tests/browser/leave-guard-harness.config.ts", "--outDir", out, "--logLevel", "error"], {
-    cwd: ROOT,
-    env: { ...process.env, NODE_ENV: "production", VITE_CONFIG_NATIVE_IGNORE_WARNING: "true" }
-  });
-
-  if (built.exitCode !== 0) throw new Error(`the harness build failed: ${built.stderr.toString()}`);
-
-  script = await Bun.file(join(out, "leave-guard-harness.js")).text();
-  browser = await chromium.launch();
-}, BROWSER_HOOK_MS);
-
-afterAll(async () => {
-  await browser?.close();
-
-  if (out !== "") rmSync(out, { recursive: true, force: true });
-});
+const site = useHarness("leave-guard", (path, page) => (path === "/elsewhere" ? page : undefined));
 
 // The harness page opened at the address named, then moved by the router to each path after it in
 // turn, as the reader's own presses move it.
 async function harness(width: number, height: number, address: string, ...visits: string[]): Promise<Page> {
-  const context = await browser.newContext({ viewport: { width, height } });
+  const context = await site.browser.newContext({ viewport: { width, height } });
   const page = await context.newPage();
 
-  await page.route(`${ORIGIN}/**`, (route) => {
-    const path = new URL(route.request().url()).pathname;
-
-    if (path === "/leave-guard-harness.js") return route.fulfill({ contentType: "text/javascript", body: script });
-    if (path === "/" || path === "/elsewhere") return route.fulfill({ contentType: "text/html; charset=utf-8", body: PAGE });
-
-    return route.fulfill({ status: 404, body: "" });
-  });
+  await site.serve(page);
   await page.goto(`${ORIGIN}${address}`);
 
   for (const path of visits) {

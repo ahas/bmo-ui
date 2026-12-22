@@ -6,7 +6,7 @@ import UApp from "@nuxt/ui/components/App.vue";
 
 import SortableList from "../../app/components/SortableList.vue";
 import { markPainted } from "../../app/domain/loading";
-import sheet from "./sortable-list-harness.css?inline";
+import sheet from "./harness.css?inline";
 
 // The sortable list (`docs/components.md`, "Sortable lists") on a page that says nothing else: twelve named
 // items in a box short enough to scroll, each a row as tall as a list item. The page keeps the order the list

@@ -1,16 +1,12 @@
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "bun:test";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 
-import { chromium } from "playwright-core";
-
+import { ORIGIN, useHarness } from "./harness";
 import { pressSystemBack, standInSystemBack } from "./system-back";
 import { BROWSER_HOOK_MS, centreOf, openTouch, touchReady } from "./touch";
 
 import type { TouchSession } from "./touch";
 
-import type { Browser, Page } from "playwright-core";
+import type { Page } from "playwright-core";
 
 // The one select drawn by a real browser (`docs/components.md`, "Choosing a value"): a list of seven
 // opens with no search, a list of a dozen opens with the search at its top holding the focus, typing
@@ -36,11 +32,6 @@ import type { Browser, Page } from "playwright-core";
 // on the machine.
 
 const ready = touchReady();
-const ROOT = new URL("../../", import.meta.url).pathname;
-const ORIGIN = "http://page.test";
-const PAGE = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="/choice-harness.js" defer></script></head><body><div id="page" style="isolation:isolate"></div></body></html>`;
-
 const LIST = "[data-slot=content]";
 const FIELD = `${LIST} input`;
 
@@ -50,41 +41,10 @@ interface AwaitedChoices {
   readChoicesAgain: () => void;
 }
 
-let out = "";
-let script = "";
-let browser: Browser;
-
-beforeAll(async () => {
-  if (!ready) return;
-
-  out = mkdtempSync(join(tmpdir(), "bmo-ui-choice-"));
-
-  const built = Bun.spawnSync(["bun", "x", "vite", "build", "--config", "tests/browser/choice-harness.config.ts", "--outDir", out, "--logLevel", "error"], {
-    cwd: ROOT,
-    env: { ...process.env, NODE_ENV: "production", VITE_CONFIG_NATIVE_IGNORE_WARNING: "true" }
-  });
-
-  if (built.exitCode !== 0) throw new Error(`the harness build failed: ${built.stderr.toString()}`);
-
-  script = await Bun.file(join(out, "choice-harness.js")).text();
-  browser = await chromium.launch();
-}, BROWSER_HOOK_MS);
-
-afterAll(async () => {
-  await browser?.close();
-
-  if (out !== "") rmSync(out, { recursive: true, force: true });
-});
+const site = useHarness("choice");
 
 async function serve(page: Page): Promise<void> {
-  await page.route(`${ORIGIN}/**`, (route) => {
-    const path = new URL(route.request().url()).pathname;
-
-    if (path === "/choice-harness.js") return route.fulfill({ contentType: "text/javascript", body: script });
-    if (path === "/") return route.fulfill({ contentType: "text/html; charset=utf-8", body: PAGE });
-
-    return route.fulfill({ status: 404, body: "" });
-  });
+  await site.serve(page);
   await page.goto(`${ORIGIN}/`);
   await page.waitForSelector("#found");
 }
@@ -218,7 +178,7 @@ describe.skipIf(!ready)("the one select at a desktop's width", () => {
   let page: Page;
 
   beforeAll(async () => {
-    page = await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage();
+    page = await (await site.browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage();
     await serve(page);
   }, BROWSER_HOOK_MS);
 
@@ -886,7 +846,7 @@ const KEPT_BY_A = ["Riga", "Tallinn", "Vienna", "Athens", "Lisbon", "Madrid", "R
 // test's own (`tests/browser/motion.test.ts`); this checks the select's list is moved by them.
 describe.skipIf(!ready)("the one select's list as the words narrow it", () => {
   async function opened(reducedMotion: "reduce" | "no-preference"): Promise<Page> {
-    const page = await (await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion })).newPage();
+    const page = await (await site.browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion })).newPage();
 
     await serve(page);
     await page.addStyleTag({ content: ":root { --bmo-motion-unfold: 160ms; }" });
@@ -1052,7 +1012,7 @@ describe.skipIf(!ready)("the one select's list as the words narrow it", () => {
 describe.skipIf(!ready)("the one select's Enter pressed while the road is asked", () => {
   for (const width of [1280, 360]) {
     test(`at ${width} wide, takes the words as a value and lets no value already chosen go`, async () => {
-      const page = await (await browser.newContext({ viewport: { width, height: 800 }, reducedMotion: "reduce" })).newPage();
+      const page = await (await site.browser.newContext({ viewport: { width, height: 800 }, reducedMotion: "reduce" })).newPage();
 
       try {
         await serve(page);

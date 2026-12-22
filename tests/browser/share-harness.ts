@@ -8,7 +8,7 @@ import UButton from "@nuxt/ui/components/Button.vue";
 import ShareDialog from "../../app/components/ShareDialog.vue";
 import { watchInputModality } from "../../app/domain/modality";
 import { TOOLTIP_PROVIDER } from "../../app/domain/tooltip";
-import sheet from "./share-harness.css?inline";
+import sheet from "./harness.css?inline";
 
 import type { Ref } from "vue";
 

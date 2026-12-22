@@ -8,7 +8,7 @@ import VideoPlayer from "../../app/components/VideoPlayer.vue";
 import { watchInputModality } from "../../app/domain/modality";
 import { watchOverlays } from "../../app/domain/overlays";
 import { TOOLTIP_PROVIDER } from "../../app/domain/tooltip";
-import sheet from "./video-harness.css?inline";
+import sheet from "./harness.css?inline";
 
 import type { Ref } from "vue";
 

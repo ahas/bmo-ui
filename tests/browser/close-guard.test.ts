@@ -1,13 +1,9 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { describe, expect, test } from "bun:test";
 
-import { chromium } from "playwright-core";
+import { ORIGIN, useHarness } from "./harness";
+import { touchReady } from "./touch";
 
-import { BROWSER_HOOK_MS, touchReady } from "./touch";
-
-import type { Browser, BrowserContext, Page } from "playwright-core";
+import type { BrowserContext, Page } from "playwright-core";
 
 // A form's dialog asks before it closes only while its values differ from what it opened with
 // (`docs/components.md`, "Forms" and "Floating things"): left untouched, whether opened for a new
@@ -28,11 +24,6 @@ import type { Browser, BrowserContext, Page } from "playwright-core";
 // Skipped where the browser build is not on the machine.
 
 const ready = touchReady();
-const ROOT = new URL("../../", import.meta.url).pathname;
-const ORIGIN = "http://page.test";
-const PAGE = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="/close-guard-harness.js" defer></script></head><body><div id="page"></div></body></html>`;
-
 const OPEN = "[data-open]";
 const CREATE = "[data-create]";
 const REASON = "[data-reason]";
@@ -47,47 +38,14 @@ const WIDTHS = [
   { name: "a desktop", width: 1280, height: 720 }
 ];
 
-let out = "";
-let script = "";
-let browser: Browser;
-
-beforeAll(async () => {
-  if (!ready) return;
-
-  out = mkdtempSync(join(tmpdir(), "bmo-ui-close-guard-"));
-
-  // The test runner names its own environment, which the build would read as a mode of its own; the
-  // page is built as a host's script is, for production.
-  const built = Bun.spawnSync(["bun", "x", "vite", "build", "--config", "tests/browser/close-guard-harness.config.ts", "--outDir", out, "--logLevel", "error"], {
-    cwd: ROOT,
-    env: { ...process.env, NODE_ENV: "production", VITE_CONFIG_NATIVE_IGNORE_WARNING: "true" }
-  });
-
-  if (built.exitCode !== 0) throw new Error(`the harness build failed: ${built.stderr.toString()}`);
-
-  script = await Bun.file(join(out, "close-guard-harness.js")).text();
-  browser = await chromium.launch();
-}, BROWSER_HOOK_MS);
-
-afterAll(async () => {
-  await browser?.close();
-
-  if (out !== "") rmSync(out, { recursive: true, force: true });
-});
+const site = useHarness("close-guard");
 
 // The harness page at the address named, with no dialog open; on a touch screen where `touch` says so.
 async function harness(width: number, height: number, address: string, touch = false): Promise<{ context: BrowserContext; page: Page }> {
-  const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch });
+  const context = await site.browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch });
   const page = await context.newPage();
 
-  await page.route(`${ORIGIN}/**`, (route) => {
-    const path = new URL(route.request().url()).pathname;
-
-    if (path === "/close-guard-harness.js") return route.fulfill({ contentType: "text/javascript", body: script });
-    if (path === "/") return route.fulfill({ contentType: "text/html; charset=utf-8", body: PAGE });
-
-    return route.fulfill({ status: 404, body: "" });
-  });
+  await site.serve(page);
   await page.goto(`${ORIGIN}${address}`);
 
   return { context, page };

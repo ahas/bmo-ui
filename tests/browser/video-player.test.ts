@@ -1,14 +1,12 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { mkdtempSync, readdirSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { describe, expect, test } from "bun:test";
 
-import { chromium, devices } from "playwright-core";
+import { devices } from "playwright-core";
 
+import { ORIGIN, useHarness } from "./harness";
 import { pressSystemBack, standInSystemBack } from "./system-back";
-import { BROWSER_HOOK_MS, touchReady } from "./touch";
+import { touchReady } from "./touch";
 
-import type { Browser, BrowserContext, CDPSession, Page } from "playwright-core";
+import type { BrowserContext, CDPSession, Page } from "playwright-core";
 import type { VideoCall } from "./video-harness";
 
 // The video player (`docs/components.md`, "The video player") driven by a real Chromium at a desktop's width
@@ -21,11 +19,6 @@ import type { VideoCall } from "./video-harness";
 // browser's installed clock. Skipped where the browser build is not on the machine.
 
 const ready = touchReady();
-const ROOT = new URL("../../", import.meta.url).pathname;
-const ORIGIN = "http://page.test";
-const PAGE = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="/video-harness.css"><script src="/video-harness.js" defer></script></head><body><div id="page"></div></body></html>`;
-
 // What the harness's media elements say of themselves.
 const LENGTH_SECONDS = 100;
 
@@ -39,34 +32,7 @@ type Scheme = "light" | "dark";
 const WIDTHS: Width[] = ["desktop", "mobile"];
 const SCHEMES: Scheme[] = ["light", "dark"];
 
-let out = "";
-let script = "";
-// The components' own scoped sheets, which the build writes beside the script.
-let sheet = "";
-let browser: Browser;
-
-beforeAll(async () => {
-  if (!ready) return;
-
-  out = mkdtempSync(join(tmpdir(), "bmo-ui-video-"));
-
-  const built = Bun.spawnSync(["bun", "x", "vite", "build", "--config", "tests/browser/video-harness.config.ts", "--outDir", out, "--logLevel", "error"], {
-    cwd: ROOT,
-    env: { ...process.env, NODE_ENV: "production", VITE_CONFIG_NATIVE_IGNORE_WARNING: "true" }
-  });
-
-  if (built.exitCode !== 0) throw new Error(`the harness build failed: ${built.stderr.toString()}`);
-
-  script = await Bun.file(join(out, "video-harness.js")).text();
-  sheet = (await Promise.all(readdirSync(out).filter((name) => name.endsWith(".css")).map((name) => Bun.file(join(out, name)).text()))).join("\n");
-  browser = await chromium.launch();
-}, BROWSER_HOOK_MS);
-
-afterAll(async () => {
-  await browser?.close();
-
-  if (out !== "") rmSync(out, { recursive: true, force: true });
-});
+const site = useHarness("video");
 
 interface Session {
   context: BrowserContext;
@@ -77,19 +43,11 @@ interface Session {
 // The page in one size of the player, at one width and in one mode. A page whose timers the test moves installs
 // the browser's clock before anything runs.
 async function session(size: "still" | "full", width: Width, scheme: Scheme, options: { clock?: boolean } = {}): Promise<Session> {
-  const context = await browser.newContext(width === "desktop" ? { viewport: { width: 1280, height: 800 } } : { ...devices["Galaxy S24"] });
+  const context = await site.browser.newContext(width === "desktop" ? { viewport: { width: 1280, height: 800 } } : { ...devices["Galaxy S24"] });
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
 
-  await page.route(`${ORIGIN}/**`, (route) => {
-    const path = new URL(route.request().url()).pathname;
-
-    if (path === "/video-harness.js") return route.fulfill({ contentType: "text/javascript", body: script });
-    if (path === "/video-harness.css") return route.fulfill({ contentType: "text/css", body: sheet });
-    if (path === "/") return route.fulfill({ contentType: "text/html; charset=utf-8", body: PAGE });
-
-    return route.fulfill({ status: 404, body: "" });
-  });
+  await site.serve(page);
 
   if (options.clock) await page.clock.install();
 

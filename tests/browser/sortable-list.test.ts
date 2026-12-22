@@ -1,13 +1,9 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { describe, expect, test } from "bun:test";
 
-import { chromium } from "playwright-core";
+import { ORIGIN, useHarness } from "./harness";
+import { centreOf, openTouch, touchReady } from "./touch";
 
-import { BROWSER_HOOK_MS, centreOf, openTouch, touchReady } from "./touch";
-
-import type { Browser, Page } from "playwright-core";
+import type { Page } from "playwright-core";
 
 // The sortable list drawn by a real browser (`docs/components.md`, "Sortable lists"), worked as a hand works it.
 // A mouse carrying an item by its handle lifts it where it stands to follow the pointer while its own place stays
@@ -18,58 +14,22 @@ import type { Browser, Page } from "playwright-core";
 // item, and a finger swiping over the list without holding scrolls it and moves nothing. Skipped where the browser build is not on the machine.
 
 const ready = touchReady();
-const ROOT = new URL("../../", import.meta.url).pathname;
-const ORIGIN = "http://page.test";
-const PAGE = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="/sortable-list-harness.js" defer></script></head><body><div id="page" style="isolation:isolate"></div></body></html>`;
-
 const HANDLE = "[data-sortable-handle]";
 const ITEM = "[data-sortable-item]";
 const CARRIED = "[data-sortable-carried]";
 const DESK = { width: 1280, height: 800 };
 
-let out = "";
-let script = "";
-let browser: Browser;
-
-beforeAll(async () => {
-  if (!ready) return;
-
-  out = mkdtempSync(join(tmpdir(), "bmo-ui-sortable-list-"));
-
-  const built = Bun.spawnSync(["bun", "x", "vite", "build", "--config", "tests/browser/sortable-list-harness.config.ts", "--outDir", out, "--logLevel", "error"], {
-    cwd: ROOT,
-    env: { ...process.env, NODE_ENV: "production", VITE_CONFIG_NATIVE_IGNORE_WARNING: "true" }
-  });
-
-  if (built.exitCode !== 0) throw new Error(`the harness build failed: ${built.stderr.toString()}`);
-
-  script = await Bun.file(join(out, "sortable-list-harness.js")).text();
-  browser = await chromium.launch();
-}, BROWSER_HOOK_MS);
-
-afterAll(async () => {
-  await browser?.close();
-
-  if (out !== "") rmSync(out, { recursive: true, force: true });
-});
+const site = useHarness("sortable-list");
 
 async function served(page: Page): Promise<void> {
-  await page.route(`${ORIGIN}/**`, (route) => {
-    const path = new URL(route.request().url()).pathname;
-
-    if (path === "/sortable-list-harness.js") return route.fulfill({ contentType: "text/javascript", body: script });
-    if (path === "/") return route.fulfill({ contentType: "text/html; charset=utf-8", body: PAGE });
-
-    return route.fulfill({ status: 404, body: "" });
-  });
+  await site.serve(page);
   await page.goto(`${ORIGIN}/`);
   await page.waitForSelector(HANDLE);
   await page.waitForFunction(() => "sortable" in window);
 }
 
 async function opened(): Promise<Page> {
-  const page = await (await browser.newContext({ viewport: DESK })).newPage();
+  const page = await (await site.browser.newContext({ viewport: DESK })).newPage();
 
   await served(page);
 

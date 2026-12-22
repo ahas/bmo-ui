@@ -11,7 +11,7 @@ import ChoiceSelect from "../../app/components/ChoiceSelect.vue";
 import { PREVIEW_ITEM, useListPreview } from "../../app/domain/list-preview";
 import { markPainted } from "../../app/domain/loading";
 import { watchOverlays } from "../../app/domain/overlays";
-import sheet from "./choice-harness.css?inline";
+import sheet from "./harness.css?inline";
 
 import type { SelectMenuItem } from "@nuxt/ui";
 

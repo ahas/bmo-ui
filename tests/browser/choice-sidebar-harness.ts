@@ -15,7 +15,7 @@ import DataTableSkeleton from "../../app/components/DataTableSkeleton.vue";
 import IconButton from "../../app/components/IconButton.vue";
 import { markPainted } from "../../app/domain/loading";
 import { watchOverlays } from "../../app/domain/overlays";
-import sheet from "./choice-sidebar-harness.css?inline";
+import sheet from "./harness.css?inline";
 
 import type { SideChoice, SideEntry } from "../../app/domain/side-parts";
 import type { Component } from "vue";

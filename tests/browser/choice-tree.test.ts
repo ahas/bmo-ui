@@ -1,13 +1,9 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { describe, expect, test } from "bun:test";
 
-import { chromium } from "playwright-core";
+import { ORIGIN, useHarness } from "./harness";
+import { touchReady } from "./touch";
 
-import { BROWSER_HOOK_MS, touchReady } from "./touch";
-
-import type { Browser, Page } from "playwright-core";
+import type { Page } from "playwright-core";
 
 // The side tree drawn by a real browser (`docs/components.md`, "Choosing from a side tree"). At a desk's
 // width the tree stands beside the body, the search sharing one padding with its rows, its box, icon
@@ -25,19 +21,12 @@ import type { Browser, Page } from "playwright-core";
 // (`tests/domain/side-parts.test.ts`). Skipped where the browser build is not on the machine.
 
 const ready = touchReady();
-const ROOT = new URL("../../", import.meta.url).pathname;
-const ORIGIN = "http://page.test";
-const PAGE = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="/choice-tree-harness.js" defer></script></head><body><div id="page" style="isolation:isolate"></div></body></html>`;
-
 const TREE = "[data-choice-tree]";
 const ITEM = "[role=treeitem]";
 const DESK = { width: 1280, height: 800 };
 const PHONE = { width: 360, height: 780 };
 
-let out = "";
-let script = "";
-let browser: Browser;
+const site = useHarness("choice-tree", (path) => (path.startsWith("/pictures/") ? { contentType: "image/bmp", body: square(20, "#8a8f98") } : undefined));
 
 // A square of one colour as an uncompressed 24-bit BMP, which every browser decodes and which names no host.
 function square(side: number, colour: string): Buffer {
@@ -69,42 +58,12 @@ function square(side: number, colour: string): Buffer {
   return file;
 }
 
-beforeAll(async () => {
-  if (!ready) return;
-
-  out = mkdtempSync(join(tmpdir(), "bmo-ui-choice-tree-"));
-
-  const built = Bun.spawnSync(["bun", "x", "vite", "build", "--config", "tests/browser/choice-tree-harness.config.ts", "--outDir", out, "--logLevel", "error"], {
-    cwd: ROOT,
-    env: { ...process.env, NODE_ENV: "production", VITE_CONFIG_NATIVE_IGNORE_WARNING: "true" }
-  });
-
-  if (built.exitCode !== 0) throw new Error(`the harness build failed: ${built.stderr.toString()}`);
-
-  script = await Bun.file(join(out, "choice-tree-harness.js")).text();
-  browser = await chromium.launch();
-}, BROWSER_HOOK_MS);
-
-afterAll(async () => {
-  await browser?.close();
-
-  if (out !== "") rmSync(out, { recursive: true, force: true });
-});
-
 // The page at a width, moving as a reader who asked for nothing less sees it unless told otherwise,
 // so a row that moved would be seen moving.
 async function opened(viewport: { width: number; height: number }, reducedMotion: "reduce" | "no-preference" = "no-preference"): Promise<Page> {
-  const page = await (await browser.newContext({ viewport, reducedMotion })).newPage();
+  const page = await (await site.browser.newContext({ viewport, reducedMotion })).newPage();
 
-  await page.route(`${ORIGIN}/**`, (route) => {
-    const path = new URL(route.request().url()).pathname;
-
-    if (path === "/choice-tree-harness.js") return route.fulfill({ contentType: "text/javascript", body: script });
-    if (path === "/") return route.fulfill({ contentType: "text/html; charset=utf-8", body: PAGE });
-    if (path.startsWith("/pictures/")) return route.fulfill({ contentType: "image/bmp", body: square(20, "#8a8f98") });
-
-    return route.fulfill({ status: 404, body: "" });
-  });
+  await site.serve(page);
   await page.goto(`${ORIGIN}/`);
   await page.waitForSelector("#chosen");
   await page.waitForFunction(() => "tree" in window);

@@ -17,7 +17,7 @@ import { layerCount } from "../../app/domain/layers";
 import { watchInputModality } from "../../app/domain/modality";
 import { watchOverlays } from "../../app/domain/overlays";
 import { TOOLTIP_PROVIDER } from "../../app/domain/tooltip";
-import sheet from "./close-guard-harness.css?inline";
+import sheet from "./harness.css?inline";
 
 import type { InputDateProps, InputTimeProps } from "@nuxt/ui";
 

@@ -7,7 +7,7 @@ import UApp from "@nuxt/ui/components/App.vue";
 import ChoiceTree from "../../app/components/ChoiceTree.vue";
 import { markPainted } from "../../app/domain/loading";
 import { watchOverlays } from "../../app/domain/overlays";
-import sheet from "./choice-tree-harness.css?inline";
+import sheet from "./harness.css?inline";
 
 import type { SideNode } from "../../app/domain/side-parts";
 import type { Component } from "vue";
