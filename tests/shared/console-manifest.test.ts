@@ -69,7 +69,9 @@ describe("a service's manifest", () => {
       pushReaders: {},
       calls: [],
       relays: [],
-      shareReads: []
+      shareReads: [],
+      panels: [],
+      entry: true
     });
     expect(consoleManifest(answered).stylesheet).toBeUndefined();
     expect(consoleManifest(answered).sidebarUnread).toBeUndefined();
@@ -92,6 +94,14 @@ describe("a service's manifest", () => {
     expect([read.role, read.stylesheet, read.apiPrefix, read.ownerKey]).toEqual(["administrator", "/console/bundle-4f2a.css", "/api/v1", true]);
     expect([read.events, read.websocket, read.pushKinds]).toEqual([true, true, ["note.created"]]);
     expect(read.sidebarUnread).toEqual({ path: "/api/v1/summary", field: "unreadCount" });
+  });
+
+  test("keeps the panels it offers, and refuses a title outside its words or a name twice at a place", () => {
+    const panel = { place: "owner-settings", name: "presets", title: "notes.title.presets", icon: "i-material-symbols-tune" };
+
+    expect(consoleManifest({ ...answered, panels: [panel], entry: false })).toMatchObject({ panels: [panel], entry: false });
+    expect(faultsOf({ ...answered, panels: [{ ...panel, title: "other.title" }] })).toContain("panels: titles under the bundle's namespace");
+    expect(faultsOf({ ...answered, panels: [panel, panel] })).toContain("panels: each panel named once at a place");
   });
 
   test("keeps the sidebar count it declares, and refuses one outside the API prefix, a field out of camelCase or a field of its own", () => {
@@ -324,7 +334,7 @@ describe("the manifest's JSON Schema", () => {
     expect(CONSOLE_MANIFEST_SCHEMA.required).toEqual(["name", "title", "icon", "screenPath", "serviceName", "layer", "bundle", "words", "role"]);
     expect(CONSOLE_MANIFEST_SCHEMA.additionalProperties).toBe(false);
     expect(Object.keys(CONSOLE_MANIFEST_SCHEMA.properties as object).toSorted()).toEqual(
-      [...Object.keys(answered), "formerScreenPaths", "layerUses", "stylesheet", "apiPrefix", "ownerKey", "events", "websocket", "pushKinds", "pushPlaces", "pushReaders", "sidebarUnread", "sidebarSection", "sidebarSections", "sidebarTitles", "calls", "relays", "shareReads", "shareHead"].toSorted()
+      [...Object.keys(answered), "formerScreenPaths", "layerUses", "stylesheet", "apiPrefix", "ownerKey", "events", "websocket", "pushKinds", "pushPlaces", "pushReaders", "sidebarUnread", "sidebarSection", "sidebarSections", "sidebarTitles", "calls", "relays", "shareReads", "shareHead", "panels", "entry"].toSorted()
     );
     expect((CONSOLE_MANIFEST_SCHEMA.properties as Record<string, { enum?: unknown }>).role!.enum).toEqual(["administrator", "member"]);
     expect((CONSOLE_MANIFEST_SCHEMA.properties as Record<string, unknown>).sidebarSection).toMatchObject({

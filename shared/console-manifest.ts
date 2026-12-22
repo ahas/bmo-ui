@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import type { Component } from "vue";
 import type { RouteRecordRaw } from "vue-router";
 
 import layer from "./layer.json" with { type: "json" };
@@ -96,6 +97,9 @@ const FIELD_NAME = /^[a-z][A-Za-z0-9]*$/;
 // A placeholder segment of a pattern, and the field it names.
 const PLACEHOLDER_SEGMENT = /^\{([a-z][A-Za-z0-9]*)\}$/;
 
+// An icon as the component library names one.
+const ICON = /^i-[a-z0-9]+(?:-[a-z0-9]+)+$/;
+
 // A screen path: one or more kebab-case segments, each led by a slash.
 const SCREEN_PATH = /^(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)+$/;
 
@@ -128,7 +132,7 @@ const manifest = z
     title: z.string().min(1).describe("The key, in the bundle's words, its screen is named by in the console's menu; under the bundle's namespace."),
     icon: z
       .string()
-      .regex(/^i-[a-z0-9]+(?:-[a-z0-9]+)+$/, "an icon as the component library names one")
+      .regex(ICON, "an icon as the component library names one")
       .describe("The icon drawn beside the screen's name."),
     screenPath: screenPath("The path the bundle's screens stand under."),
     formerScreenPaths: z
@@ -233,7 +237,21 @@ const manifest = z
         message: "a pattern holding {token} once"
       })
       .optional()
-      .describe("The read a console asks for what a share address reads as before it is opened: a path pattern under the API prefix holding {token} once.")
+      .describe("The read a console asks for what a share address reads as before it is opened: a path pattern under the API prefix holding {token} once."),
+    panels: z
+      .array(
+        z
+          .object({
+            place: z.string().regex(KEBAB, "a name in kebab-case").describe("The place of another screen the panel is drawn at."),
+            name: z.string().regex(KEBAB, "a name in kebab-case").describe("The panel's name, its component's among the module's panels."),
+            title: z.string().min(1).describe("The key, in the bundle's words, the panel is headed by; under the bundle's namespace."),
+            icon: z.string().regex(ICON, "an icon as the component library names one").describe("The icon drawn beside the panel's title.")
+          })
+          .strict()
+      )
+      .default([])
+      .describe("The pieces of the bundle's screens another screen draws, each at a named place."),
+    entry: z.boolean().default(true).describe("Whether the bundle's screen is listed in a console's menu.")
   })
   .strict()
   .refine((one) => one.title.startsWith(`${one.name}.`), { path: ["title"], message: "a key under the bundle's namespace" })
@@ -269,6 +287,14 @@ const manifest = z
   .refine((one) => one.formerScreenPaths.every((former, at) => one.formerScreenPaths.every((other, there) => at === there || !overlap(former, other))), {
     path: ["formerScreenPaths"],
     message: "each path named once, none under or over another"
+  })
+  .refine((one) => one.panels.every((panel) => panel.title.startsWith(`${one.name}.`)), {
+    path: ["panels"],
+    message: "titles under the bundle's namespace"
+  })
+  .refine((one) => new Set(one.panels.map((panel) => `${panel.place} ${panel.name}`)).size === one.panels.length, {
+    path: ["panels"],
+    message: "each panel named once at a place"
   })
   .refine((one) => one.sidebarUnread === undefined || under(one.apiPrefix, one.sidebarUnread.path), {
     path: ["sidebarUnread"],
@@ -514,7 +540,9 @@ export function movedScreenAddress(manifest: ConsoleManifest, address: string): 
 export type ConsoleWords = Record<string, Record<string, unknown>>;
 
 // What the bundle's module exports as its default: the routes of its screens, each under the
-// manifest's screen path.
+// manifest's screen path, and the components of its panels.
 export interface ConsoleBundleModule {
   routes: RouteRecordRaw[];
+  // The component of each panel the manifest names, by the panel's name.
+  panels?: Record<string, Component>;
 }

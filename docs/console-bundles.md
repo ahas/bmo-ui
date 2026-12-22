@@ -92,6 +92,8 @@ none of them a dot or two standing for a folder.
 | `relays` | The service's own routes outside the API prefix that a console relays as well, each its `method` (`GET`, `POST`, `PUT`, `PATCH` or `DELETE`) and its `path`, one whole path of the service's API; none twice. | no, none |
 | `shareReads` | The reads a share token alone permits, each a path pattern of the service's API under the API prefix: a path whose segments stand as written or as a placeholder, a name in camelCase in braces matching any one segment, with `{token}` among them once, standing for the token. A console relays a `GET` or a `HEAD` whose path a pattern matches with no session ("Share pages"); none twice. | no, none |
 | `shareHead` | The read a console asks for what a share address reads as before it is opened: a path pattern of the service's API under the API prefix, written as a share read's pattern is, holding `{token}` once and no other placeholder ("Share pages", the head). | no, none |
+| `panels` | The pieces of the bundle's screens another screen draws, each `place`, the name of the place it is drawn at, `name`, its component among the module's `panels`, `title`, a key under the bundle's namespace, and `icon`; no `name` twice at one place ("How a bundle mounts", panels). | no, none |
+| `entry` | Whether a console's menu lists the bundle's screen; a bundle that only offers panels says false. | no, true |
 
 Reading a manifest fills each optional field that states a default with it, so a console reads every
 field of every manifest but the stylesheet and the sidebar count, which stand only where a manifest
@@ -276,6 +278,16 @@ on any release from that bound up to its own.
   its own and grows with its rows inside the screen's own scrolling. A screen draws it in a tab it lends the side
   panel and keeps it standing while an address may name an item; found without the key, the screen stands without
   the list.
+- **Panels.** A console may draw a piece of one service's screens inside another's. It provides an object under
+  the injection key `bmo-console-panels`, of one member, `at`: given a place, it answers a computed list of the
+  panels the reader's bundles offer there, each with `service`, the offering bundle's service name, `name`,
+  `title`, the key of its heading, `icon` and `component`. A screen draws each component where the place is,
+  handing it the place's props, and nothing where the list is empty or the key is not provided, so a service that
+  is not installed leaves only its own part out. A panel whose bundle does not load is left out, and the console
+  records why. A panel calls its own service and those its manifest names under `calls`, and that service judges
+  each call itself. The places and their props:
+  - `owner-settings`, in the settings of a thing that holds others together: `owner`, its label, `editable`,
+    whether the reader may change it, and `stamp`, a text that changes when the thing does.
 - **The company's members.** A console that keeps accounts with names may answer the members of the reader's
   company itself, as a service under the name `people` that no manifest gives. A screen that needs the whole
   company at hand asks `GET` at the address the `relay` module answers for `people` and `/members`, the one read
@@ -546,6 +558,9 @@ under `calls`, and its screens hand the module texts and a language.
 - **It lends its side panel, where it keeps one,** under the key `bmo-console-side-panel` ("How a bundle
   mounts", the side panel), drawing a lent tab's component as it is given and giving the panel back whole once
   the screen that lent it goes.
+- **It offers the panels its bundles name, where it draws them,** under the key `bmo-console-panels` ("How a
+  bundle mounts", panels), relaying each panel's calls on its own service's terms, and it lists no bundle whose
+  `entry` is false in its menu.
 - **It offers its job queue rows, where it keeps a job queue panel,** under the key `bmo-console-todo-rows` ("How a
   bundle mounts", the job queue rows), each reader's rows and acts being those its own panel gives them.
 - **It answers the company's members, where it keeps named accounts,** under the service name `people`
