@@ -33,6 +33,12 @@
     "typecheck": "nuxi typecheck",
     "catalogue": "bun catalogue/generate.ts"
   },
+  "bmo": {
+    "consumers": {
+      "command": ["bun", "scripts/removed-names.ts"],
+      "paths": ["app/**", "shared/**"]
+    }
+  },
   "dependencies": {
     "@iconify-json/material-icon-theme": "^1.2.72",
     "@iconify-json/material-symbols": "^1.2.93",
@@ -72,6 +78,7 @@
     "nuxt": "^4.5.2",
     "playwright-core": "1.62.1",
     "postcss-selector-parser": "^7.1.6",
+    "scule": "^1.3.0",
     "semver": "7.8.5",
     "typescript": "^5.9.3",
     "vite": "8.3.4",

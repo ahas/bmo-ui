@@ -69,6 +69,8 @@ dependency installs names its version marked `+source` and no console takes a bu
 
 ## Code and tests
 
+- A name removed from `app/` or `shared/` that another repository still reads fails the merge check, through the
+  consumers command `package.json` declares.
 - Tests live in `tests/`, never beside the source. Every test file runs with happy-dom registered
   (`tests/happy-dom.ts`).
 - Tests in `tests/browser/` drive a real Chromium through playwright-core and run one at a time in the

@@ -249,8 +249,9 @@ describe("what the layer says", () => {
     const named = prose.flatMap(({ path, text }) => [...words(text)].filter((word) => FORBIDDEN_NAMES.has(hashed(word))).map(() => path));
 
     expect(named).toEqual([]);
-    // The prefix is the library's namespace; the word standing alone in a sentence is a name.
-    expect(lines(/(?<![^\s"'`(])bmo(?=[\s.,;:!?"'`)]|$)/i, prose)).toEqual([]);
+    // The prefix is the library's namespace; the word standing alone in a sentence is a name. The manifest key the
+    // merge check reads its consumers command under is the one such word that is none.
+    expect(lines(/(?<![^\s"'`(])bmo(?!": \{)(?=[\s.,;:!?"'`)]|$)/i, prose)).toEqual([]);
   });
 
   test("names no other repository under the layer's prefix", () => {

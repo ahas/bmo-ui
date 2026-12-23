@@ -364,7 +364,7 @@ function checkoutsOf(root: string): string[] {
 }
 
 /** Each blob `git cat-file --batch` answered, in the order its names were asked; a name holding nothing answers nothing. */
-function blobsOf(answer: Uint8Array): string[] {
+export function blobsOf(answer: Uint8Array): string[] {
   const decoded = new TextDecoder();
   const found: string[] = [];
   let at = 0;
