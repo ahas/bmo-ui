@@ -245,7 +245,8 @@ const manifest = z
             place: z.string().regex(KEBAB, "a name in kebab-case").describe("The place of another screen the panel is drawn at."),
             name: z.string().regex(KEBAB, "a name in kebab-case").describe("The panel's name, its component's among the module's panels."),
             title: z.string().min(1).describe("The key, in the bundle's words, the panel is headed by; under the bundle's namespace."),
-            icon: z.string().regex(ICON, "an icon as the component library names one").describe("The icon drawn beside the panel's title.")
+            icon: z.string().regex(ICON, "an icon as the component library names one").describe("The icon drawn beside the panel's title."),
+            role: z.enum(CONSOLE_ROLES).optional().describe("The least role a reader holds to be drawn the panel, where it is not the manifest's role.")
           })
           .strict()
       )

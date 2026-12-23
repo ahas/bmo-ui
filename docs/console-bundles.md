@@ -92,7 +92,7 @@ none of them a dot or two standing for a folder.
 | `relays` | The service's own routes outside the API prefix that a console relays as well, each its `method` (`GET`, `POST`, `PUT`, `PATCH` or `DELETE`) and its `path`, one whole path of the service's API; none twice. | no, none |
 | `shareReads` | The reads a share token alone permits, each a path pattern of the service's API under the API prefix: a path whose segments stand as written or as a placeholder, a name in camelCase in braces matching any one segment, with `{token}` among them once, standing for the token. A console relays a `GET` or a `HEAD` whose path a pattern matches with no session ("Share pages"); none twice. | no, none |
 | `shareHead` | The read a console asks for what a share address reads as before it is opened: a path pattern of the service's API under the API prefix, written as a share read's pattern is, holding `{token}` once and no other placeholder ("Share pages", the head). | no, none |
-| `panels` | The pieces of the bundle's screens another screen draws, each `place`, the name of the place it is drawn at, `name`, its component among the module's `panels`, `title`, a key under the bundle's namespace, and `icon`; no `name` twice at one place ("How a bundle mounts", panels). | no, none |
+| `panels` | The pieces of the bundle's screens another screen draws, each `place`, the name of the place it is drawn at, `name`, its component among the module's `panels`, `title`, a key under the bundle's namespace, `icon`, and `role`, the least role a reader holds to be drawn it, the manifest's `role` where it names none; no `name` twice at one place ("How a bundle mounts", panels). | no, none |
 | `entry` | Whether a console's menu lists the bundle's screen; a bundle that only offers panels says false. | no, true |
 
 Reading a manifest fills each optional field that states a default with it, so a console reads every
@@ -288,6 +288,11 @@ on any release from that bound up to its own.
   and each service judges each call itself. The places and their props:
   - `owner-settings`, in the settings of a thing that holds others together: `owner`, its label, `editable`,
     whether the reader may change it, and `stamp`, a text that changes when the thing does.
+  - `monitor-tab`, a tab of its own beside the console's on the screen of what runs: no prop.
+  - `monitor-item`, the screen of one thing under it: `item`, the text the address names it by.
+  - `organization-tab`, a tab of the organisation screen: `link`, `platform` or `unit:<id>`, the node chosen.
+  - `settings-section`, a section of the console's settings window: no prop.
+  - `frame`, drawn once beside whatever screen stands: no prop.
 - **The company's members.** A console that keeps accounts with names may answer the members of the reader's
   company itself, as a service under the name `people` that no manifest gives. A screen that needs the whole
   company at hand asks `GET` at the address the `relay` module answers for `people` and `/members`, the one read

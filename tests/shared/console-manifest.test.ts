@@ -102,6 +102,8 @@ describe("a service's manifest", () => {
     expect(consoleManifest({ ...answered, panels: [panel], entry: false })).toMatchObject({ panels: [panel], entry: false });
     expect(faultsOf({ ...answered, panels: [{ ...panel, title: "other.title" }] })).toContain("panels: titles under the bundle's namespace");
     expect(faultsOf({ ...answered, panels: [panel, panel] })).toContain("panels: each panel named once at a place");
+    expect(consoleManifest({ ...answered, panels: [{ ...panel, role: "administrator" }] }).panels[0]?.role).toBe("administrator");
+    expect(faultsOf({ ...answered, panels: [{ ...panel, role: "guest" }] })).toContain("panels.0.role");
   });
 
   test("keeps the sidebar count it declares, and refuses one outside the API prefix, a field out of camelCase or a field of its own", () => {
