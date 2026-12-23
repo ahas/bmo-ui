@@ -543,5 +543,10 @@
     "sha256": "be15141dbab18fe545dd985c350900f0e9eb97f1ba2ba309e1136f3feb60088b",
     "bound": "0.1.0-rev.23",
     "why": "A manifest may offer panels and say its screen has no menu entry, both optional, so every earlier bundle reads as before."
+  },
+  "bmo-ui-1.1.0-0.nightly.20261223.2.tgz": {
+    "sha256": "347720e6fe26228308f61eefa14d3108c0f3fa692735e4d61e481b8cf9fb79e2",
+    "bound": "0.1.0-rev.23",
+    "why": "A panel may name the role that is drawn it, optional, and the places of panels are stated, so every earlier bundle reads as before."
   }
 }
