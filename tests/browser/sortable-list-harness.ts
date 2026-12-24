@@ -11,6 +11,7 @@ import sheet from "./harness.css?inline";
 // The sortable list (`docs/components.md`, "Sortable lists") on a page that says nothing else: twelve named
 // items in a box short enough to scroll, each a row as tall as a list item. The page keeps the order the list
 // answers and writes it below the box, and the test reaches it and the moves answered through `window.sortable`.
+// Asked with `?around`, the box holds other content above and below the list, so the list ends inside what scrolls.
 // The page stands outside Nuxt, so the library is installed as a Vue plugin and the words are handed over here.
 
 Object.assign(globalThis, {
@@ -41,6 +42,8 @@ interface Named {
 
 const order = ref<Named[]>(NAMES.map((name, index) => ({ id: index + 1, name })));
 const moves = ref<[number, number][]>([]);
+const around = new URLSearchParams(location.search).has("around");
+const other = () => (around ? h("div", { style: "height:400px" }) : null);
 
 const Page = defineComponent(() => {
   onMounted(() => {
@@ -51,6 +54,7 @@ const Page = defineComponent(() => {
     h(UApp, null, () =>
       h("div", { class: "p-4" }, [
         h("div", { style: "height:320px", class: "overflow-y-auto rounded-md border border-default", "data-scroller": "" }, [
+          other(),
           h(
             SortableList,
             {
@@ -67,7 +71,8 @@ const Page = defineComponent(() => {
               }
             },
             { item: ({ item }: { item: { name: string } }) => h("div", { class: "flex h-12 items-center text-sm", "data-name": item.name }, item.name) }
-          )
+          ),
+          other()
         ]),
         h("p", { id: "order", class: "pt-4 text-sm" }, order.value.map((item) => item.name).join(" "))
       ])

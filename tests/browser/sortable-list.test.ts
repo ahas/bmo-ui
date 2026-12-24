@@ -11,7 +11,9 @@ import type { Page } from "playwright-core";
 // the move is answered and the order changes with nothing sliding a second time, while Escape or a drop outside the
 // list leaves it as it was. A press that never travels moves nothing. The keyboard picks up, moves a place at a time
 // and sets down, the handle keeping the focus. At a phone's width a finger's long press on the handle carries the
-// item, and a finger swiping over the list without holding scrolls it and moves nothing. Skipped where the browser build is not on the machine.
+// item, and a finger swiping over the list without holding scrolls it and moves nothing. Held at an edge of the box,
+// the list scrolls no further than its own end, the box's scroll length stays, and a drop there takes that end's
+// place. Skipped where the browser build is not on the machine.
 
 const ready = touchReady();
 const HANDLE = "[data-sortable-handle]";
@@ -21,17 +23,17 @@ const DESK = { width: 1280, height: 800 };
 
 const site = useHarness("sortable-list");
 
-async function served(page: Page): Promise<void> {
+async function served(page: Page, query = ""): Promise<void> {
   await site.serve(page);
-  await page.goto(`${ORIGIN}/`);
+  await page.goto(`${ORIGIN}/${query}`);
   await page.waitForSelector(HANDLE);
   await page.waitForFunction(() => "sortable" in window);
 }
 
-async function opened(): Promise<Page> {
+async function opened(query = ""): Promise<Page> {
   const page = await (await site.browser.newContext({ viewport: DESK })).newPage();
 
-  await served(page);
+  await served(page, query);
 
   return page;
 }
@@ -68,7 +70,106 @@ async function shiftOf(page: Page, index: number): Promise<number> {
   );
 }
 
+// The box that scrolls the list, and how far the list's two ends stand past the box's.
+async function scrolling(page: Page): Promise<{ height: number; at: number; above: number; below: number; y: { top: number; bottom: number } }> {
+  return await page.$eval("[data-scroller]", (scroller) => {
+    const box = scroller.getBoundingClientRect();
+    return {
+      height: scroller.scrollHeight,
+      at: scroller.scrollTop,
+      above: box.top - scroller.querySelector("[data-sortable-list]")!.getBoundingClientRect().top,
+      below: scroller.querySelector("[data-sortable-list]")!.getBoundingClientRect().bottom - box.bottom,
+      y: { top: box.top, bottom: box.bottom }
+    };
+  });
+}
+
+// Lets the edge scroll run on for some frames, long enough for a scroll that has not stopped to show.
+async function framesPass(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    for (let frame = 0; frame < 30; frame += 1) await new Promise(requestAnimationFrame);
+  });
+}
+
+// Takes the item at `index` by its handle and holds it just inside an edge of the box.
+async function heldAt(page: Page, index: number, edge: "top" | "bottom"): Promise<void> {
+  const start = await handleAt(page, index);
+  const { y } = await scrolling(page);
+
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.mouse.move(start.x, edge === "top" ? y.top + 4 : y.bottom - 4, { steps: 10 });
+}
+
+async function dropped(page: Page): Promise<void> {
+  await page.mouse.up();
+  await page.waitForFunction(() => document.querySelector("[data-sortable-carried]") === null);
+}
+
 describe("the sortable list, worked by hand", () => {
+  test.skipIf(!ready)("held at the box's bottom, the scroll stops at the list's end and the drop takes the last place", async () => {
+    const page = await opened();
+    const before = await scrolling(page);
+
+    await heldAt(page, 0, "bottom");
+    await page.waitForFunction(() => {
+      const box = document.querySelector("[data-scroller]")!;
+
+      return box.scrollTop + box.clientHeight >= box.scrollHeight - 1;
+    });
+
+    const stopped = await scrolling(page);
+
+    await framesPass(page);
+    expect(await scrolling(page)).toEqual(stopped);
+    expect(stopped.height).toBe(before.height);
+
+    await dropped(page);
+    expect((await order(page)).at(-1)).toBe("Alder");
+    expect(await page.evaluate(() => (window as unknown as { sortable: { moves: { value: unknown } } }).sortable.moves.value)).toEqual([[0, 11]]);
+    await page.context().close();
+  });
+
+  test.skipIf(!ready)("with content around the list, either edge stops at the list's own end and keeps the drop", async () => {
+    const page = await opened("?around");
+
+    await page.$eval("[data-sortable-list]", (list) => list.scrollIntoView({ block: "start" }));
+
+    const before = await scrolling(page);
+
+    await heldAt(page, 0, "bottom");
+    await page.waitForFunction(() => {
+      const box = document.querySelector("[data-scroller]")!.getBoundingClientRect();
+
+      return document.querySelector("[data-sortable-list]")!.getBoundingClientRect().bottom - box.bottom < 1;
+    });
+    await framesPass(page);
+
+    const low = await scrolling(page);
+
+    expect(Math.abs(low.below)).toBeLessThan(2);
+    expect(low.height).toBe(before.height);
+    await dropped(page);
+    expect((await order(page)).at(-1)).toBe("Alder");
+
+    await heldAt(page, 11, "top");
+    await page.waitForFunction(() => {
+      const box = document.querySelector("[data-scroller]")!.getBoundingClientRect();
+
+      return box.top - document.querySelector("[data-sortable-list]")!.getBoundingClientRect().top < 1;
+    });
+    await framesPass(page);
+
+    const high = await scrolling(page);
+
+    expect(Math.abs(high.above)).toBeLessThan(2);
+    expect(high.height).toBe(before.height);
+    await dropped(page);
+    expect((await order(page))[0]).toBe("Alder");
+    await page.context().close();
+  });
+
+
   test.skipIf(!ready)("a mouse lifts the item, the others slide to make room, and the drop answers the move", async () => {
     const page = await opened();
     const start = await handleAt(page, 0);
