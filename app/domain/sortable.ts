@@ -2,7 +2,7 @@ import type { InjectionKey } from "vue";
 
 // The arithmetic of a sortable list's carry (`docs/components.md`, "Sortable lists"): where a carried item would
 // land, how far each other item slides to make room, where the carried item settles, and how fast the box that
-// scrolls the list follows a carry to its edge. Every box is the one an item stood in when the carry lifted, in the
+// scrolls the list follows a carry to its edge, neither passing the list's ends. Every box is the one an item stood in when the carry lifted, in the
 // page's coordinates, and a scroll since then is handed in rather than measured again.
 
 /** How far a mouse or a pen press travels on a handle before it carries anything. */
@@ -101,6 +101,22 @@ export function edgeScroll(edge: SortableBox, y: number): number {
 
   if (above < SORTABLE_EDGE_PX) return -Math.min(SORTABLE_SCROLL_MOST_PX, (SORTABLE_EDGE_PX - above) / 2);
   if (below < SORTABLE_EDGE_PX) return Math.min(SORTABLE_SCROLL_MOST_PX, (SORTABLE_EDGE_PX - below) / 2);
+
+  return 0;
+}
+
+/** Where the carried item's top is drawn for a wish of `top`: never past the list's first item or its last. */
+export function carriedTop(boxes: SortableBox[], from: number, top: number): number {
+  const own = boxes[from]!;
+  const lowest = boxes[boxes.length - 1]!.bottom - (own.bottom - own.top);
+
+  return Math.min(lowest, Math.max(boxes[0]!.top, top));
+}
+
+/** An edge step cut to how far the list's end still lies past that edge of the box, none where it is in view. */
+export function stepWithin(step: number, list: SortableBox, edge: SortableBox): number {
+  if (step > 0) return Math.min(step, Math.max(0, list.bottom - edge.bottom));
+  if (step < 0) return Math.max(step, Math.min(0, list.top - edge.top));
 
   return 0;
 }

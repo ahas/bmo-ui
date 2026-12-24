@@ -1,6 +1,6 @@
 <template>
   <!-- A list a person puts in order by each item's drag handle (docs/components.md, 「Sortable lists」). The carried
-       item lifts where it stands and follows the pointer, its own place left an empty gap; the items it passes slide
+       item lifts where it stands and follows the pointer within the list's ends, its own place left an empty gap; the items it passes slide
        by its room to make way; a drop settles it into the gap, stands the new order and answers the move, and a drop
        outside the list or Escape flies it back and answers nothing. The list is a moving list, so the order a move
        stands takes over from where the carry left every item and nothing slides twice. -->
@@ -41,12 +41,14 @@ import {
   SORTABLE_DROP_SLACK_PX,
   SORTABLE_HANDLE,
   SORTABLE_START_PX,
+  carriedTop,
   edgeScroll,
   inOrder,
   landingPlace,
   roomOf,
   settledTop,
   slideOf,
+  stepWithin,
   steppedPlace
 } from "../domain/sortable";
 
@@ -262,13 +264,18 @@ function moved(event: PointerEvent): void {
   follow(held);
 }
 
-// The carried item stands under the pointer, as far down the list as the list has scrolled since it lifted.
-function follow(held: Carry): void {
-  const scrolled = (scroller?.scrollTop ?? scrolledFrom) - scrolledFrom;
-  const own = held.boxes[held.from]!;
+function scrolledSince(): number {
+  return (scroller?.scrollTop ?? scrolledFrom) - scrolledFrom;
+}
 
-  held.top = pointerY - held.grip + scrolled;
-  held.to = landingPlace(held.boxes, held.from, held.top + (own.bottom - own.top) / 2, reach);
+// The carried item stands under the pointer but inside the list; where it lands is read from the pointer itself,
+// since an item held at an end has not passed the middle of an item as tall as it.
+function follow(held: Carry): void {
+  const own = held.boxes[held.from]!;
+  const top = pointerY - held.grip + scrolledSince();
+
+  held.top = carriedTop(held.boxes, held.from, top);
+  held.to = landingPlace(held.boxes, held.from, top + (own.bottom - own.top) / 2, reach);
 }
 
 // The box that scrolls the list, followed while the carried item stands near its edge.
@@ -289,7 +296,9 @@ function edgeFrame(): void {
 
   const page = scroller === document.scrollingElement;
   const box = page ? { top: 0, bottom: window.innerHeight } : scroller.getBoundingClientRect();
-  const step = edgeScroll({ top: box.top, bottom: box.bottom }, pointerY);
+  const scrolled = scrolledSince();
+  const ends = { top: held.boxes[0]!.top - scrolled, bottom: held.boxes[held.boxes.length - 1]!.bottom - scrolled };
+  const step = stepWithin(edgeScroll(box, pointerY), ends, box);
 
   if (step !== 0) {
     scroller.scrollTop += step;

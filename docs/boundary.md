@@ -153,7 +153,7 @@ Each is named with everything it exports.
 | `monaco` | `languageOf`, `fenceLanguage`, `colourised`, `CodeView`, `openCodeView`, `SourceSelection`, `SourceView`, `openSourceView` |
 | `moving-list` | `unfoldItem`, `standOrUnfoldItem`, `settleItem`, `cameWithTheRest`, `foldItem`, `listSlides`, `MOVING_LIST`, `UNFOLDING_LIST`, `STANDING_LIST`, `NO_PAGE_MOVES` |
 | `moving-list-group` | `MovingListGroup` |
-| `sortable` | `SORTABLE_START_PX`, `SORTABLE_EDGE_PX`, `SORTABLE_SCROLL_MOST_PX`, `SORTABLE_DROP_SLACK_PX`, `SortableBox`, `SortableReach`, `landingPlace`, `steppedPlace`, `roomOf`, `slideOf`, `settledTop`, `edgeScroll`, `inOrder`, `SortableHandleContext`, `SORTABLE_HANDLE` |
+| `sortable` | `SORTABLE_START_PX`, `SORTABLE_EDGE_PX`, `SORTABLE_SCROLL_MOST_PX`, `SORTABLE_DROP_SLACK_PX`, `SortableBox`, `SortableReach`, `landingPlace`, `steppedPlace`, `roomOf`, `slideOf`, `settledTop`, `edgeScroll`, `carriedTop`, `stepWithin`, `inOrder`, `SortableHandleContext`, `SORTABLE_HANDLE` |
 | `next-pages` | `NextPagesOptions`, `NextPages`, `useNextPages` |
 | `numbers` | `countLocale`, `countText`, `COUNT_BADGE`, `figurePlaces`, `turnOf`, `progressText` |
 | `openings` | `useOpenings` |

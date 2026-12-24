@@ -75,8 +75,8 @@ default; a screen supplies what it holds and what a press means there. Every exp
 - **Picking an item up.** A mouse or a pen picks it up once a press on its handle has travelled a few pixels, so a
   press let go where it went down moves nothing. A finger picks it up by the interface's one long press on the
   handle (`useLongPress`): a finger that slides away or lifts before the hold fires moves nothing. The item lifts
-  where it stands, a shadow under it and nothing scaled, and follows the pointer; its own place is left an empty
-  gap of its height.
+  where it stands, a shadow under it and nothing scaled, and follows the pointer, never past the list's two ends;
+  its own place is left an empty gap of its height.
 - **The others make room.** While the pointer travels, the items it passes slide all at once, the same length,
   each as far as the lifted item and the space after it, so the gap stands where the item would land; nothing
   jumps. Where it would land is read from the boxes as they stood when it lifted and how far the list has scrolled
@@ -87,7 +87,8 @@ default; a screen supplies what it holds and what a press means there. Every exp
   promise keeps the new order standing until the promise settles: by then the host's items stand in that order,
   or, where the host refused it, they still stand in the old one and the item slides back.
 - **Reaching the edge.** Carried to the top or bottom edge of the box that scrolls the list, the list scrolls with
-  it, faster the nearer the edge.
+  it, faster the nearer the edge, and stops at the list's end. The carried item never lengthens what the box
+  scrolls.
 - **The keyboard.** With its handle focused, Space or Enter picks an item up, the up and down arrows move it a
   place at a time with the others sliding as they do for the pointer, Space or Enter sets it down and Escape puts
   it back; the handle keeps the focus where the item lands, and each step is said to a reader of the screen.

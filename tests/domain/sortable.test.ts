@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { edgeScroll, inOrder, landingPlace, roomOf, settledTop, slideOf, steppedPlace, SORTABLE_SCROLL_MOST_PX } from "../../app/domain/sortable";
+import { carriedTop, edgeScroll, inOrder, landingPlace, roomOf, settledTop, slideOf, steppedPlace, stepWithin, SORTABLE_SCROLL_MOST_PX } from "../../app/domain/sortable";
 
 import type { SortableBox, SortableReach } from "../../app/domain/sortable";
 
@@ -57,6 +57,37 @@ describe("how the others make room and where the item settles", () => {
     expect(settledTop(BOXES, 0, 2)).toBe(2 * 48);
     expect(settledTop(BOXES, 3, 1)).toBe(48);
     expect(settledTop(BOXES, 2, 2)).toBe(2 * 48);
+  });
+});
+
+describe("the list's ends hold a carry", () => {
+  test("the carried item is drawn no higher than the first item and no lower than the last, whatever its height", () => {
+    const uneven: SortableBox[] = [{ top: 0, bottom: 40 }, { top: 48, bottom: 148 }, { top: 156, bottom: 196 }];
+
+    expect(carriedTop(BOXES, 2, -500)).toBe(0);
+    expect(carriedTop(BOXES, 2, 100)).toBe(100);
+    expect(carriedTop(BOXES, 2, 500)).toBe(4 * 48);
+    expect(carriedTop(uneven, 1, -500)).toBe(0);
+    expect(carriedTop(uneven, 1, 500)).toBe(196 - 100);
+  });
+
+  test("an edge step goes only as far as the list still reaches past that edge", () => {
+    const box = { top: 100, bottom: 500 };
+
+    expect(stepWithin(18, { top: 100, bottom: 900 }, box)).toBe(18);
+    expect(stepWithin(18, { top: -300, bottom: 507 }, box)).toBe(7);
+    expect(stepWithin(18, { top: -300, bottom: 500 }, box)).toBe(0);
+    expect(stepWithin(-18, { top: -300, bottom: 500 }, box)).toBe(-18);
+    expect(stepWithin(-18, { top: 93, bottom: 900 }, box)).toBe(-7);
+    expect(stepWithin(-18, { top: 100, bottom: 900 }, box)).toBe(0);
+  });
+
+  test("a list already in view, or ending short of the edge, is not scrolled either way", () => {
+    const box = { top: 100, bottom: 500 };
+    const short = { top: 150, bottom: 350 };
+
+    expect(stepWithin(18, short, box)).toBe(0);
+    expect(stepWithin(-18, short, box)).toBe(0);
   });
 });
 
