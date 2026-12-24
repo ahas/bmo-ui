@@ -548,5 +548,10 @@
     "sha256": "347720e6fe26228308f61eefa14d3108c0f3fa692735e4d61e481b8cf9fb79e2",
     "bound": "0.1.0-rev.23",
     "why": "A panel may name the role that is drawn it, optional, and the places of panels are stated, so every earlier bundle reads as before."
+  },
+  "bmo-ui-1.1.0-0.nightly.20261224.tgz": {
+    "sha256": "4b626ebfa8058981f3e7953da9594529f5a3247033e5f59046e543a7e8b8cc85",
+    "bound": "0.1.0-rev.23",
+    "why": "A carried sortable item stays inside its list and the edge scroll stops at the list's end"
   }
 }
