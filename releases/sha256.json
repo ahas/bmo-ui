@@ -553,5 +553,10 @@
     "sha256": "4b626ebfa8058981f3e7953da9594529f5a3247033e5f59046e543a7e8b8cc85",
     "bound": "0.1.0-rev.23",
     "why": "A carried sortable item stays inside its list and the edge scroll stops at the list's end"
+  },
+  "bmo-ui-1.1.0-0.nightly.20261226.tgz": {
+    "sha256": "4454cbe3c33fe6723905d2f97812e4a9f312e91b1a6b9ec0c7d88178c06a822f",
+    "bound": "0.1.0-rev.23",
+    "why": "A bundle gains the stream, call, bundle and test host modules and the tab and settings cell parts, and the layer two wording keys a host's pack answers; nothing a bundle already imports changes, so every earlier bundle reads as before."
   }
 }
