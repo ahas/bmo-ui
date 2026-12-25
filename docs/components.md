@@ -392,6 +392,10 @@ default; a screen supplies what it holds and what a press means there. Every exp
   group of radios to a screen reader, named by the setting it stands for), a longer one a list, an
   on-off a switch, an action a button. A row whose control does not fit beside its name puts the
   control under it, at the right.
+- **Settings that stand as a table change in their cells.** A cell is one box from edge to edge of
+  its column and row (the settings-cells module). A value that is one of a list is a
+  `SettingsChoiceCell`, saved as it is picked, a refused save said in a notice; one that takes fields
+  of its own is a `SettingsPopoverCell`, a dropdown at the cell.
 - **Everything in a section takes effect as it is changed.** Nothing waits for a save.
 - **A setting that needs a form of its own opens one** (`SettingsDialog`): a dialog with its title,
   an optional description, its body and a footer, wide enough for a table's row where it asks.
@@ -549,6 +553,11 @@ default; a screen supplies what it holds and what a press means there. Every exp
   screen hands the form's values, never a flag of its own, and the snapshot is taken of those same
   values once the form stands open with its data in it. A form opened and closed untouched holds no
   change, a new record's empty form among them, and neither does a change written and then put back.
+- **A form of more than one subject stands in tabs** (`DialogTabs`): one panel to a tab, drawn by the
+  slot named by its value, every panel mounted in one place so what was typed is kept; a dialog that
+  is only read (`reading`) draws a panel once its tab is opened. A refused save opens the tab holding
+  what was refused and marks it, and a control the browser finds invalid opens its tab. The row is
+  left out where there is one tab.
 - **The snapshot is taken once the form is filled.** A dialog's form is snapshotted when the dialog
   opens and the screen says its form is ready (at once where it says nothing), after everything the
   opening set off has been drawn. Until the reader first presses or types anywhere on the page after

@@ -36,7 +36,7 @@ const PACKAGES = /[\\/]node_modules[\\/]/;
 const NOT_CODE = new Set(["loc", "start", "end", "extra", "comments", "leadingComments", "trailingComments", "innerComments"]);
 
 /** Whether an import names a library the bundle shares with its console, by its package's own path. */
-function shared(id) {
+export function isShared(id) {
   return layer.sharedLibraries.some((name) => id === name || id.startsWith(`${name}/`));
 }
 
@@ -188,7 +188,7 @@ export function consoleBundle(options) {
       root = config.root;
     },
     resolveId(source) {
-      return shared(source) ? { id: source, external: true } : null;
+      return isShared(source) ? { id: source, external: true } : null;
     },
     buildEnd(error) {
       if (error !== undefined && error !== null) return;

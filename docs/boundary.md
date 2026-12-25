@@ -84,7 +84,10 @@ wording keys listed here are the ones the layer's list holds.
 | `SearchButton` | A search with no room for its box: an icon button named by what it searches, which drops the field, focused, and stands marked while its words narrow. |
 | `SearchHit` | The line under a row that matched only in hidden data. |
 | `SearchText` | A shown text with the search's hits marked. |
+| `DialogTabs` | A dialog's body in tabs, every panel kept mounted in one place, the tab holding a refused or an invalid field opened and marked, no row for a single tab. |
 | `SettingsDialog` | A setting's own form as a dialog, asking before it closes on changes. |
+| `SettingsChoiceCell` | A settings table's cell whose value is one of a list, dropped from the cell and saved at once, a refused save saying why in a notice. |
+| `SettingsPopoverCell` | A settings table's cell whose value takes fields of its own, in a dropdown at the cell, spinning while it is saved. |
 | `SettingsGroup` | A group of settings rows under a small heading. |
 | `SettingsRow` | One setting: its name, a muted line, its control. |
 | `SettingsSegment` | A choice of two or three as one segmented control. |
@@ -163,10 +166,13 @@ Each is named with everything it exports.
 | `prompt` | `TOUCH_QUERY`, `EnterKeys`, `enterKeys`, `PromptEnter`, `usePromptEnter`, `PROMPT_MAX_ROWS`, `PROMPT_TEXTAREA_UI`, `PROMPT_WORDS_WRAP` |
 | `question` | `QuestionAsked`, `askQuestion` |
 | `relay` | `relayAddress`, `relaySocketAddress`, `relayCall`, `RelayOptions` |
+| `relay-failure` | `Call`, `Refusal`, `Unreachable`, `sorted` |
+| `relay-stream` | `STREAM_REOPEN_MS`, `StreamMessage`, `StreamReading`, `RelayStream`, `KindedEvent`, `strictStreamReading`, `lenientStreamReading`, `useRelayStream` |
 | `scheme` | `provideBoxScheme`, `useDarkScheme`, `usePageScheme`, `usePreviewScheme` |
 | `screen` | `NARROW_MAX_PX`, `NARROW_QUERY`, `useNarrow`, `VisibleReading`, `VisibleFrame`, `visibleFrame`, `SCREEN_HEIGHT_PROPERTY`, `SCREEN_TOP_PROPERTY`, `SCREEN_FRAME`, `useVisibleScreen`, `STABLE_GUTTER`, `useWidth`, `useScrollGutter` |
 | `scroll-within` | `offsetFor`, `scrollWithin` |
 | `search-fold` | `SEARCH_FOLDS_UNDER_PX`, `searchFolds`, `useSearchFolds` |
+| `settings-cells` | `CELL_BUTTON`, `CELL_BUTTON_LINE`, `CELL_TEXT`, `CELL_TEXT_LINE`, `CELL_FIELD_UI`, `CellChoice` |
 | `share-links` | `ShareLink`, `ShareSpan`, `ShareRoad`, `ShareMark`, `shareEnded`, `shareUntilText` |
 | `share-members` | `SharePerson`, `SHARE_PERMISSIONS`, `SharePermission`, `MEMBER_PERMISSION`, `ShareMember`, `ShareMemberRoad`, `MEMBER_SEARCH_PAUSE_MS`, `PermissionItem`, `permissionItems`, `ShareMembers`, `ShareMembersOptions`, `useShareMembers` |
 | `side-parts` | `SPLIT_HANDLE`, `FULL_SHEET`, `SIDE_HEAD`, `SideChoice`, `SideHeading`, `SideEntry`, `SIDE_LIST_REGION`, `isSideHeading`, `sideEntriesMatching`, `SideNode`, `sideNodeChoices`, `sideNodesMatching`, `sideNodePath`, `sideNodeParents` |
@@ -205,6 +211,20 @@ Each is named with everything it exports.
   call hands that address and the screen's options to the app's fetcher and answers what the fetcher
   reads: the service, the path, the method and the body are the screen's, and the layer names none.
   It is the one place the layer takes a fetcher.
+- **`relay-stream` holds a service's event stream open while a screen stands.** It takes the service,
+  the path its stream is written at, the kinds, the screen's reading of a message, `onEvent` and
+  `onReset`, and opens the browser's `EventSource` at the relay address of the path for those kinds.
+  A message the reading answers nothing for is passed over, and a reading that throws is not caught.
+  A stream the service refused is opened afresh after `STREAM_REOPEN_MS` and `onReset` called, since
+  events may have passed unheard; a screen that stops closes it and opens none. Of the two readings it
+  gives, `strictStreamReading` answers one of the kinds with its body's `data` object and throws an
+  Error naming the service, the kind and the event's id for any other message, and
+  `lenientStreamReading` answers the body's kind and data where it names them, else the message's kind
+  and the whole body, and nothing for a body that does not read.
+- **`relay-failure` sorts what a screen's call threw.** `Call` is the shape of the call a screen hands
+  its API module; `sorted` answers a `Refusal`, with the status, the code, the words and the body the
+  service sent, or an `Unreachable` where no status came or the status is one the screen names as the
+  service not there to ask. It takes no fetcher.
 - **`translation` asks the translator the host names** (`docs/console-bundles.md`, "Translation"),
   through the relay's call: readings in the order of the texts handed, each distinct original asked
   once, in batches of the host's `batch` (`TRANSLATION_BATCH` where it names none), at most the host's
@@ -304,7 +324,9 @@ loads it from the installed package under Node, which reads no TypeScript there.
 
 | Module | Exports |
 | --- | --- |
-| `console-bundle` | `consoleBundle` |
+| `console-bundle` | `consoleBundle`, `isShared` |
+| `console-parts` | `readWords`, `wordsAsset`, `libraryComponent`, `layerComponent`, `declaredNames` |
+| `dev-host` | `devHost` |
 | `console-theme` | `consoleTheme` |
 
 `consoleBundle` is a Vite plugin, imported by path from the package's `bundle/` folder. It takes
@@ -328,6 +350,19 @@ of two parts or more joined by dots, is read as a key by its first part:
   fault; any other string is not read as a key.
 
 A locale's tree holding anything beside the bundle's namespace at its root is a fault as well.
+
+`console-parts` holds what a bundle's build configuration is otherwise written with: `readWords`,
+a folder's word files as one object keyed by locale; `wordsAsset`, the plugin writing them as
+`words.json` beside the module; `libraryComponent` and `layerComponent`, the two finders that answer
+a component a screen writes by name with its own path; and `declaredNames`, which reads the names
+`nuxi prepare` declares for the app at its root and answers where the bundle takes each, with the
+plugin `sharedOnly` that fails the build where a file of the folders named uses one a console does
+not share. `isShared` answers whether an import names a library a console shares.
+
+`dev-host` is what a bundle's browser tests stand on: `devHost` serves the bundle's dev app with
+`nuxt dev` on a free port under the variables handed it, waits until the screen named answers, under
+the base path where one is given, and answers the address and `down`, which ends the host with every
+process it started and then calls `stop`.
 
 `consoleTheme` is a Vite plugin, imported by path from the package's `bundle/` folder, that a bundle's
 stylesheet reads the layer's theme through. It takes `buildDir`, Nuxt's build folder where `nuxi prepare`
@@ -359,7 +394,7 @@ What a coding harness takes the layer through (`docs/harness.md`).
 
 ## Wording keys
 
-The layer reads these 166 keys and no others. The `wording-keys` shared module lists them, the one
+The layer reads these 168 keys and no others. The `wording-keys` shared module lists them, the one
 list a host's pack is held to. Placeholders are named after each key.
 
 - **`common.action`:** `add_choice` `{value}`, `cancel`, `choose_all`, `choose_none`, `close`, `close_all_tabs`,
@@ -372,10 +407,10 @@ list a host's pack is held to. Placeholders are named after each key.
 - **`common.aria`:** `close_named` `{name}`, `column_width` `{name}`, `decrease`, `download_named`
   `{name}`, `holds_chosen`, `image_zoom` `{title}`, `increase`, `member_permission` `{name}`,
   `more_notices` `{n}`, `move_named` `{name}`,
-  `others_count` `{n}`, `pinned_named` `{name}`, `play_named` `{name}`, `player_named` `{name}`, `search_named` `{name}`, `share_address`,
+  `others_count` `{n}`, `pinned_named` `{name}`, `play_named` `{name}`, `player_named` `{name}`, `refused_tab`, `search_named` `{name}`, `share_address`,
   `speed_named` `{speed}`, `window_move`, `window_resize`.
 - **`common.error`:** `choices_find_failed`, `editor_failed`, `link_copy_failed`, `member_change_failed`,
-  `member_search_failed`, `member_share_failed`, `members_read_failed`, `picture_failed`,
+  `member_search_failed`, `member_share_failed`, `members_read_failed`, `not_saved_named` `{name}`, `picture_failed`,
   `share_create_failed`, `share_read_failed`, `unshare_failed`, `video_failed`.
 - **`common.label`:** `day_format` (a date format the time module's day is written in), `days`
   `{d}`, `days_hours` `{d}` `{h}`, `expired`, `expiry`, `forever`, `hours` `{h}`, `hours_minutes`

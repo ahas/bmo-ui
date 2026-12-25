@@ -12,3 +12,6 @@ export declare function consoleBundle(options: {
   /** The bundle's words as its service answers them: each locale's tree under the locale's code. */
   words: Record<string, Record<string, unknown>>;
 }): Plugin;
+
+/** Whether an import names a library the bundle shares with its console, by its package's own path. */
+export declare function isShared(id: string): boolean;

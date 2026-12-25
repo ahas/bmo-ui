@@ -2612,6 +2612,49 @@
       "example": "<UInput v-model=\"query\" icon=\"i-material-symbols-search\" :placeholder=\"t('notes.placeholder.search')\" />\n<ul>\n  <li v-for=\"name in shown\" :key=\"name\"><SearchText :text=\"name\" :query=\"query\" /></li>\n</ul>"
     },
     {
+      "name": "DialogTabs",
+      "kind": "component",
+      "line": "A dialog's body in tabs, every panel kept mounted in one place, the tab holding a refused or an invalid field opened and marked, no row for a single tab.",
+      "props": [
+        {
+          "name": "tabs",
+          "type": "readonly DialogTab[]",
+          "required": true
+        },
+        {
+          "name": "refused",
+          "type": "readonly string[] | undefined",
+          "required": false,
+          "default": "[]"
+        },
+        {
+          "name": "reading",
+          "type": "boolean | undefined",
+          "required": false,
+          "default": "false"
+        },
+        {
+          "name": "flush",
+          "type": "boolean | undefined",
+          "required": false,
+          "default": "false"
+        },
+        {
+          "name": "modelValue",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "slots": [],
+      "events": [
+        {
+          "name": "update:modelValue",
+          "type": "[value: string]"
+        }
+      ],
+      "example": "<DialogTabs v-model=\"tab\" :tabs=\"tabs\" :aria-label=\"t('notes.aria.note_tabs')\">\n  <template #body>\n    <UTextarea v-model=\"body\" class=\"w-full\" />\n  </template>\n  <template #tags>\n    <UInput v-model=\"tag\" class=\"w-full\" />\n  </template>\n</DialogTabs>"
+    },
+    {
       "name": "SettingsDialog",
       "kind": "component",
       "line": "A setting's own form as a dialog, asking before it closes on changes.",
@@ -2662,6 +2705,101 @@
         }
       ],
       "example": "<SettingsDialog v-model:open=\"open\" :title=\"t('notes.title.rename_folder')\" :dirty=\"name !== saved\">\n  <UFormField :label=\"t('notes.label.name')\">\n    <UInput v-model=\"name\" class=\"w-full\" />\n  </UFormField>\n\n  <template #footer=\"{ close }\">\n    <UButton color=\"neutral\" variant=\"ghost\" :label=\"t('common.action.cancel')\" @click=\"close\" />\n    <UButton :label=\"t('common.action.save')\" @click=\"(saved = name), (open = false)\" />\n  </template>\n</SettingsDialog>"
+    },
+    {
+      "name": "SettingsChoiceCell",
+      "kind": "component",
+      "line": "A settings table's cell whose value is one of a list, dropped from the cell and saved at once, a refused save saying why in a notice.",
+      "props": [
+        {
+          "name": "value",
+          "type": "string | number | null",
+          "required": true
+        },
+        {
+          "name": "items",
+          "type": "CellChoice[] | CellChoice[][]",
+          "required": true
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "disabled",
+          "type": "boolean | undefined",
+          "required": false
+        },
+        {
+          "name": "reading",
+          "type": "boolean | undefined",
+          "required": false
+        },
+        {
+          "name": "save",
+          "type": "(value: string | number) => Promise<string | null>",
+          "required": true
+        }
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "type": "{}"
+        }
+      ],
+      "events": [
+        {
+          "name": "open",
+          "type": "[]"
+        }
+      ],
+      "example": "<SettingsChoiceCell :value=\"order\" :items=\"items\" :label=\"t('notes.label.order')\" :save=\"save\">\n  <span class=\"truncate\">{{ items.find((one) => one.value === order)?.label }}</span>\n</SettingsChoiceCell>"
+    },
+    {
+      "name": "SettingsPopoverCell",
+      "kind": "component",
+      "line": "A settings table's cell whose value takes fields of its own, in a dropdown at the cell, spinning while it is saved.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "disabled",
+          "type": "boolean | undefined",
+          "required": false
+        },
+        {
+          "name": "busy",
+          "type": "boolean | undefined",
+          "required": false
+        },
+        {
+          "name": "open",
+          "type": "boolean | undefined",
+          "required": false,
+          "default": "false"
+        }
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "type": "{}"
+        },
+        {
+          "name": "content",
+          "type": "{ close: () => void; }"
+        }
+      ],
+      "events": [
+        {
+          "name": "update:open",
+          "type": "[value: boolean]"
+        }
+      ],
+      "example": "<SettingsPopoverCell v-model:open=\"open\" :label=\"t('notes.label.title')\">\n  <span class=\"truncate\">{{ title }}</span>\n  <template #content=\"{ close }\">\n    <UInput v-model=\"title\" />\n    <UButton :label=\"t('common.action.save')\" @click=\"close\" />\n  </template>\n</SettingsPopoverCell>"
     },
     {
       "name": "SettingsGroup",
