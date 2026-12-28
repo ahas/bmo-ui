@@ -573,5 +573,10 @@
     "sha256": "ff8091c0301e94d18f82904ff4732d04ce39fee5ebfaa596b8e8a971e21b68ef",
     "bound": "0.1.0-rev.23",
     "why": "A bundle gains the moving list's folding choice on two components and one function of the moving-list module; nothing a bundle already imports changes, so every earlier bundle reads as before."
+  },
+  "bmo-ui-1.1.0-0.nightly.20261229.tgz": {
+    "sha256": "b81ff57e1263f0301bb275d91c29c3591918269f843921bb188e01f2cdc9587c",
+    "bound": "0.1.0-rev.23",
+    "why": "A list folding its neighbours together now folds a lone item by its clip and unfolds a run from where it stands; nothing a bundle already imports changes, so every earlier bundle reads as before."
   }
 }
