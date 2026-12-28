@@ -6,7 +6,7 @@
        stands takes over from where the carry left every item and nothing slides twice. A host may also let the
        carried item be let go on another, which answers the two instead of a move. -->
   <div ref="root" class="min-w-0" data-sortable-list>
-    <MovingList :tag="props.tag" :filling="props.filling" :class="props.listClass">
+    <MovingList :tag="props.tag" :filling="props.filling" :folding="props.folding" :class="props.listClass">
       <component
         :is="props.itemTag"
         v-for="(item, index) in shown"
@@ -71,6 +71,7 @@ const props = withDefaults(
     itemTag?: string;
     listClass?: unknown;
     filling?: "stands" | "unfolds";
+    folding?: "each" | "together";
     // The move, from where to where in the items: its answer, where it is a promise, keeps the new order
     // standing until it settles.
     onMove?: (from: number, to: number) => unknown;
@@ -80,7 +81,7 @@ const props = withDefaults(
     // item standing where the carry left it until it settles.
     onJoin?: (from: number, onto: number) => unknown;
   }>(),
-  { movable: undefined, groupOf: undefined, disabled: false, tag: "ul", itemTag: "li", listClass: undefined, filling: "stands", onMove: undefined, joins: undefined, onJoin: undefined }
+  { movable: undefined, groupOf: undefined, disabled: false, tag: "ul", itemTag: "li", listClass: undefined, filling: "stands", folding: "each", onMove: undefined, joins: undefined, onJoin: undefined }
 );
 
 const emit = defineEmits<{ carry: [carrying: boolean] }>();

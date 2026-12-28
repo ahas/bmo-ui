@@ -245,6 +245,11 @@ whole in `docs/boundary.md`; this document says what each is for and how the lay
     margins on the axis aside, and an item standing first gives back the gap after it and the
     leading margin of the item after it. A gap and an overlap drawn as a negative margin close up
     the same way. What an item shows is laid out at its full size throughout and only clipped.
+  - A list may say its neighbouring items fold together, as what a heading opens and shuts does. In a
+    column, items that stand side by side and go, or come, in one change then keep their own sizes and
+    places: one line clips them all as one piece, rising from the bottom to hide them and falling to
+    show them, and what follows rides on that line. A lone item, and every list that is not a column
+    reading downward, moves as above.
   - How a list fills is the list's own choice, and a list read a page at a time is the default. Such a
     list filled or lengthened is a list that stands, not items added to it: items that come with nothing
     but other new items after them, while none of the items it held goes — the first page read into a

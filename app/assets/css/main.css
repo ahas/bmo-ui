@@ -1250,7 +1250,14 @@
     width var(--bmo-motion-unfold) var(--bmo-ease-move),
     padding var(--bmo-motion-unfold) var(--bmo-ease-move),
     border-width var(--bmo-motion-unfold) var(--bmo-ease-move),
-    margin var(--bmo-motion-unfold) var(--bmo-ease-move);
+    margin var(--bmo-motion-unfold) var(--bmo-ease-move),
+    clip-path var(--bmo-motion-unfold) var(--bmo-ease-move);
+}
+
+/* A run folding together draws what follows it up over itself, which would otherwise leave the box
+   around the list scrolling past its end until the run is gone. */
+.bmo-list-together:has(> .bmo-list-run) {
+  overflow-y: clip;
 }
 
 /* A tab's panel (see TabSlide): the old one leaves to one side while the new one comes in from the

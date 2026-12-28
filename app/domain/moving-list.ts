@@ -10,6 +10,11 @@
 // or a margin an item carries, an overlap drawn as a negative one included — is taken back by the
 // folding item's margins on the axis, so the items around it end where they would have stood
 // without it. What the item shows stays laid out at its full size throughout, clipped by the box.
+//
+// A column may instead fold its neighbours together: the items of one change that stand side by side
+// and go the same way keep their boxes and places, one line clips them all from the bottom up, and
+// the last of them takes back the room of the whole run with its margin, so what follows rides on
+// that line.
 
 import type { TransitionGroupProps } from "vue";
 
@@ -160,14 +165,16 @@ export function unfoldItem(element: Element): void {
 // left at its own size and stops reading as coming at once, so a change right after it judges it as standing.
 export function standOrUnfoldItem(element: Element): void {
   if (cameWithTheRest(element)) {
-    element.classList.remove("bmo-list-enter-from", "bmo-list-enter-active", "bmo-list-enter-to");
-    element.classList.add(CAME);
-    requestAnimationFrame(() => element.classList.remove(CAME));
-
-    return;
+    stand(element);
+  } else {
+    unfoldItem(element);
   }
+}
 
-  unfoldItem(element);
+function stand(element: Element): void {
+  element.classList.remove("bmo-list-enter-from", "bmo-list-enter-active", "bmo-list-enter-to");
+  element.classList.add(CAME);
+  requestAnimationFrame(() => element.classList.remove(CAME));
 }
 
 // Where each item of a list stands within the list's own box, so a list the page moves as a whole moves none of
@@ -242,7 +249,8 @@ export function listSlides(list: () => Element | null): { before: () => void; af
 export function settleItem(element: Element): void {
   const item = element as HTMLElement;
 
-  Object.assign(item.style, standing(COLUMN), standing(ROW));
+  Object.assign(item.style, standing(COLUMN), standing(ROW), { clipPath: "" });
+  item.classList.remove(RUN);
 }
 
 // Called with the item about to go: it shrinks to nothing from the size it stands at now.
@@ -253,6 +261,146 @@ export function foldItem(element: Element): void {
   item.style[axis.size] = `${axis.measure(item)}px`;
   void item.offsetHeight;
   Object.assign(item.style, fold);
+}
+
+// The mark of an item moving as part of a run, which the list's stylesheet reads off the list.
+const RUN = "bmo-list-run";
+
+// The collected items that stand side by side, each run in the list's order.
+function runsOf(items: HTMLElement[]): HTMLElement[][] {
+  const collected = new Set<Element>(items);
+
+  return items
+    .filter((item) => item.previousElementSibling === null || !collected.has(item.previousElementSibling))
+    .map((first) => {
+      const run = [first];
+
+      for (let next = first.nextElementSibling; next !== null && collected.has(next); next = next.nextElementSibling) {
+        run.push(next as HTMLElement);
+      }
+
+      return run;
+    });
+}
+
+// What a run is clipped and drawn back by. Read off the layout's own offsets, which leave out a slide or a
+// carry still moving an item.
+interface RunFold {
+  last: HTMLElement;
+  // Each item with the clip that shows it whole and the clip that leaves nothing of it.
+  clips: { item: HTMLElement; shown: string; hidden: string }[];
+  // The last item's trailing margin once the run takes no room.
+  margin: string;
+}
+
+function runFold(run: HTMLElement[]): RunFold {
+  const first = run[0]!;
+  const last = run[run.length - 1]!;
+  const list = first.parentElement!;
+  const bottoms = run.map((item) => item.offsetTop + item.offsetHeight - first.offsetTop);
+  const height = bottoms[bottoms.length - 1]!;
+  const before = first.previousElementSibling;
+  const after = last.nextElementSibling;
+  const marginTop = (item: Element): number => Number.parseFloat(getComputedStyle(item).marginTop) || 0;
+  const gap = before === null && after === null ? 0 : Number.parseFloat(getComputedStyle(list).rowGap) || 0;
+  // A run standing first also gives back the leading margin of the item after it, as one item does.
+  const following = before === null && after !== null ? marginTop(after) : 0;
+  const clip = (bottom: number): string => `inset(0 0 ${bottom}px 0)`;
+
+  return {
+    last,
+    clips: run.map((item, index) => ({ item, shown: clip(bottoms[index]! - height), hidden: clip(bottoms[index]!) })),
+    margin: `${-(height + gap + marginTop(first) + following)}px`
+  };
+}
+
+// Folds a run from where it stands now, so one still unfolding turns back from there.
+function foldRun(run: HTMLElement[]): void {
+  const { last, clips, margin } = runFold(run);
+
+  for (const { item, shown } of clips) {
+    item.classList.add(RUN);
+    item.style.clipPath = shown;
+  }
+
+  void last.offsetHeight;
+
+  for (const { item, hidden } of clips) item.style.clipPath = hidden;
+
+  last.style.marginBottom = margin;
+}
+
+function unfoldRun(run: HTMLElement[]): void {
+  const { last, clips, margin } = runFold(run);
+
+  for (const { item, hidden } of clips) {
+    item.classList.add(RUN);
+    item.style.transition = "none";
+    item.style.clipPath = hidden;
+  }
+
+  last.style.marginBottom = margin;
+  void last.offsetHeight;
+
+  for (const { item, shown } of clips) {
+    item.style.transition = "";
+    item.style.clipPath = shown;
+  }
+
+  last.style.marginBottom = "";
+}
+
+// Moves what one change collected: each run of a column as one piece, a lone item or an item of any other
+// list by its own box.
+function moveRuns(items: HTMLElement[], together: (run: HTMLElement[]) => void, alone: (item: Element) => void): HTMLElement[][] {
+  const runs = runsOf(items);
+
+  for (const run of runs) {
+    if (run.length > 1 && axisOf(run[0]!.parentElement) === COLUMN) together(run);
+    else run.forEach(alone);
+  }
+
+  return runs;
+}
+
+/**
+ * The hooks of a moving list whose neighbouring items fold together. The group hands its items one at a time,
+ * so the hooks only collect them, and `move`, called once the change stands in the page, moves them by runs.
+ */
+export function gatheredFolds(filling: () => "stands" | "unfolds"): { hooks: TransitionGroupProps; move: () => void } {
+  let entering: HTMLElement[] = [];
+  let leaving: HTMLElement[] = [];
+  const goingWith = new WeakMap<Element, HTMLElement[]>();
+
+  return {
+    hooks: {
+      ...MOVING_LIST,
+      onEnter: (element: Element) => {
+        if (filling() === "stands" && cameWithTheRest(element)) stand(element);
+        else entering.push(element as HTMLElement);
+      },
+      onLeave: (element: Element) => {
+        leaving.push(element as HTMLElement);
+      },
+      // The group takes each item out by a timer of its own, and the room of a run hangs on all of them
+      // together: once one is gone, the rest of its run stands no longer either.
+      onAfterLeave: (element: Element) => {
+        for (const item of goingWith.get(element) ?? []) {
+          if (item !== element) item.style.display = "none";
+        }
+      }
+    },
+    move: () => {
+      moveRuns(entering, unfoldRun, unfoldItem);
+
+      for (const run of moveRuns(leaving, foldRun, foldItem)) {
+        for (const item of run) goingWith.set(item, run);
+      }
+
+      entering = [];
+      leaving = [];
+    }
+  };
 }
 
 // What a transition group is handed to move as a moving list read a page at a time: the list's

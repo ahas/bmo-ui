@@ -46,6 +46,9 @@ default; a screen supplies what it holds and what a press means there. Every exp
   of its own says its filling unfolds, and then every item that comes unfolds, one put at its end
   included. The moving-list module's `MOVING_LIST` is the first and `UNFOLDING_LIST` the second, for
   a list the component library draws itself.
+- **The list chooses how neighbours fold.** By default each item folds by its own box. A list whose
+  items open and shut under a heading says its folding is together, and the neighbouring items of one
+  change then fold as one piece (`docs/design.md`, "Motion").
 - **Its axis is its own layout's.** A list laid out as a flex row, forward or reversed, folds and
   unfolds its items' width, inline padding and inline border, and its items close up over the
   list's gap or the overlap its items' negative margins draw. Every other list folds and unfolds its
@@ -60,7 +63,8 @@ default; a screen supplies what it holds and what a press means there. Every exp
 - **A list a person puts in order is a `SortableList`,** each item keyed by its own lasting id and carried by the
   drag handle at its left (`SortableHandle`); the list says nothing of what an order means and only answers each
   move, from where to where in the items it was handed, for its host to save. It is a `MovingList` too, so an item
-  that comes, goes or changes place for any other reason moves as a moving list's item does.
+  that comes, goes or changes place for any other reason moves as a moving list's item does, and it chooses its
+  filling and folding as one does.
 - **The handle.** It stands compact: a 16px mark in a 24px box, the least a finger presses, so a row keeps the
   density it has without one. Its name says which item it carries, and its tooltip says that name. It takes a
   ground on hover and a deeper one from the moment it is pressed until its item is set down. A list draws

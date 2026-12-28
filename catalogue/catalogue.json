@@ -2157,7 +2157,7 @@
     {
       "name": "MovingList",
       "kind": "component",
-      "line": "A list whose items come, go and change places by position alone, along the axis its layout gives it, standing a page read in at its end at once unless it says its filling unfolds.",
+      "line": "A list whose items come, go and change places by position alone, along the axis its layout gives it, standing a page read in at its end at once unless it says its filling unfolds, and folding each item by its own box unless it says neighbours fold together.",
       "props": [
         {
           "name": "tag",
@@ -2170,6 +2170,12 @@
           "type": "\"stands\" | \"unfolds\" | undefined",
           "required": false,
           "default": "\"stands\""
+        },
+        {
+          "name": "folding",
+          "type": "\"each\" | \"together\" | undefined",
+          "required": false,
+          "default": "\"each\""
         }
       ],
       "slots": [
@@ -2242,6 +2248,12 @@
           "type": "\"stands\" | \"unfolds\" | undefined",
           "required": false,
           "default": "\"stands\""
+        },
+        {
+          "name": "folding",
+          "type": "\"each\" | \"together\" | undefined",
+          "required": false,
+          "default": "\"each\""
         },
         {
           "name": "onMove",
