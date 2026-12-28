@@ -265,19 +265,31 @@ on any release from that bound up to its own.
   screen's tabs, draws them in the panel ahead of its own and answers the call that gives the panel back;
   `choose`, given a tab's `value`, opens the panel on it, drawing it out where it stands folded or as a drawer;
   `openQuestions`, where the console has one, opens the place a question put to a person is answered. A tab is
-  `value`, `label`, `icon`, `count?` (shown beside the label where above nought), `wide?` (the panel stands wider
-  while it is chosen), `shares?` (a share link pressed in a room embedded in the screen opens in this tab), and
+  `value`, `label`, `icon`, `count?` (shown beside the label where above nought), `shares?` (a share link pressed
+  in a room embedded in the screen opens in this tab, and the panel stands wider while it shows one), and
   the `component` with its `props?`, which draws the tab whole and scrolls its own body. A screen lends from the
   browser alone, once it stands, and gives the panel back as it goes; found without the key, it draws its own.
-- **The job queue rows.** A console that keeps a job queue panel may offer a screen that panel's list for items
-  the screen names, under the injection key `bmo-console-todo-rows`, as an object of one member, `component`. The
-  component takes `items`, the numbers of the items to list, and `query?`, the phrase whose matches the rows
-  mark. It draws those of the items the reader may read with the rows, the row menu, the drag to reorder and the
-  item window of the console's own panel, and opens the item an address names by `?todo=`. A drag reorders the
-  listed items among the places they already hold and moves no other item. It draws no head, tabs or search of
-  its own and grows with its rows inside the screen's own scrolling. A screen draws it in a tab it lends the side
-  panel and keeps it standing while an address may name an item; found without the key, the screen stands without
-  the list.
+- **The job queue panel.** A console that keeps a job queue panel may offer a screen that panel over one queue,
+  under the injection key `bmo-console-todo-panel`, as an object of one member, `component`. The component takes
+  `queue`, the queue's name; `groups`, the headings its items stand under, each `value` (an item stands under it
+  where its `group` label says so), `title`, `line?`, `detail?` (shown while unfolded), `folded?` (how it stands
+  until the reader says) and `menu?`; `ungrouped`, the title over the items under none; `actions?`, the screen's own
+  acts at the panel's head; `rowMenu?`, given an item's `id` and `group`, answering the acts added to its row's menu;
+  and `reveal?`, a group to unfold and bring into view, with `onRevealed?` called once it has been. An act, in
+  `actions` and either menu, is `label`, `icon` and `onSelect`. The panel reads, searches, orders and opens the
+  queue's items as the console's own does, for what the reader may read, and opens the item an address names by
+  `?todo=`. A screen draws it in a tab it lends the side panel and keeps it standing while an address may name an
+  item; found without the key, the screen stands without it.
+- **The notices panel.** A console that keeps a list of what waits on its reader may offer a screen that list for
+  its own notices, under the injection key `bmo-console-notices`, as an object of two members: `component`, which
+  takes `source`, and `unread`, which, called in a component's setup with a read of the source, answers a computed
+  count of its notices the reader has not marked read. A source is `name`, which keeps the reader's marks apart from
+  every other list's (lower-case letters, digits and hyphens, up to 26); `queue`, whose held items the list shows;
+  `questions`, each `id`, `itemId`, `text`, `choices`, `recommendation`, `state` (`open` or `paused`) and `dueAt`
+  (epoch milliseconds, or null); `checks`, each `id` (the item's number), `title` and `check`; `done?`, given the
+  numbers of checks, marking them done and answering how many it finished, without which the list offers no way to;
+  and `onItem?`, called with an item's number as its link is followed, the address naming the item by `?todo=`, so
+  the screen can show the tab that holds the job queue panel. Found without the key, a screen draws its own.
 - **Panels.** A console may draw a piece of one service's screens inside another's. It provides an object under
   the injection key `bmo-console-panels`, of one member, `at`: given a place, it answers a computed list of the
   panels the reader's bundles offer there, each with `service`, the offering bundle's service name, `name`,
@@ -566,8 +578,10 @@ under `calls`, and its screens hand the module texts and a language.
 - **It offers the panels its bundles name, where it draws them,** under the key `bmo-console-panels` ("How a
   bundle mounts", panels), relaying each panel's calls on its own service's terms, and it lists no bundle whose
   `entry` is false in its menu.
-- **It offers its job queue rows, where it keeps a job queue panel,** under the key `bmo-console-todo-rows` ("How a
-  bundle mounts", the job queue rows), each reader's rows and acts being those its own panel gives them.
+- **It offers its job queue panel, where it keeps one,** under the key `bmo-console-todo-panel` ("How a bundle
+  mounts", the job queue panel), each reader's rows and acts being those its own panel gives them.
+- **It offers its notices panel, where it keeps one,** under the key `bmo-console-notices` ("How a bundle mounts",
+  the notices panel), its marks kept for the signed-in reader alone.
 - **It answers the company's members, where it keeps named accounts,** under the service name `people`
   ("How a bundle mounts", the company's members): a `GET` of `/members`, each member's `user` and `name`
   and nothing more, to a reader signed in as its own permissions let them read its people, the administrator
