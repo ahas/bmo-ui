@@ -568,5 +568,10 @@
     "sha256": "85314193ef7e38dfe75065a4af79129aab2ed961d834aaf91d4ef6c8e8f567fb",
     "bound": "0.1.0-rev.23",
     "why": "A bundle gains the sortable list's join, two optional props, one function of the sortable module and one wording key a host's pack answers; nothing a bundle already imports changes, so every earlier bundle reads as before."
+  },
+  "bmo-ui-1.1.0-0.nightly.20261228.3.tgz": {
+    "sha256": "ff8091c0301e94d18f82904ff4732d04ce39fee5ebfaa596b8e8a971e21b68ef",
+    "bound": "0.1.0-rev.23",
+    "why": "A bundle gains the moving list's folding choice on two components and one function of the moving-list module; nothing a bundle already imports changes, so every earlier bundle reads as before."
   }
 }
