@@ -72,6 +72,11 @@ default; a screen supplies what it holds and what a press means there. Every exp
   moves: it stands no handle, only its room, it is never a landing place and it never slides. A host may also put
   the items in groups: an item lands only among its own group. The items that move stand together, each group
   in one run; an item that never moves stands before or after them, never between two that move.
+- **Joining one item to another.** A host may also say which items the carried one may be let go on, whatever their
+  group and whether they move, and takes the join. The carried item is over such an item while its middle stands in
+  the middle half of that item's box as it lifted: that item does not step aside and is outlined, as the carried one
+  is. It is passed, and slides like any other that moves in the carried one's group, only once the carried middle is
+  through the whole of that half. Without both the host's say and its taking the join, nothing is joined.
 - **Picking an item up.** A mouse or a pen picks it up once a press on its handle has travelled a few pixels, so a
   press let go where it went down moves nothing. A finger picks it up by the interface's one long press on the
   handle (`useLongPress`): a finger that slides away or lifts before the hold fires moves nothing. The item lifts
@@ -79,20 +84,24 @@ default; a screen supplies what it holds and what a press means there. Every exp
   its own place is left an empty gap of its height.
 - **The others make room.** While the pointer travels, the items it passes slide all at once, the same length,
   each as far as the lifted item and the space after it, so the gap stands where the item would land; nothing
-  jumps. Where it would land is read from the boxes as they stood when it lifted and how far the list has scrolled
-  since, so a row whose size the browser settles late is never measured twice.
+  jumps. An item that may be joined holds its place until it is passed. Where it would land is read from the boxes
+  as they stood when it lifted and how far the list has scrolled since, so a row whose size the browser settles late
+  is never measured twice.
 - **Letting go.** Let go over the list, the item settles into the gap, the list stands in its new order at once
   and the move is answered. Let go outside the list, or Escape pressed while it is carried, and it flies back to
   its own place and nothing is answered; that Escape closes nothing around the list. A move whose answer is a
   promise keeps the new order standing until the promise settles: by then the host's items stand in that order,
-  or, where the host refused it, they still stand in the old one and the item slides back.
+  or, where the host refused it, they still stand in the old one and the item slides back. Let go over an item it
+  may join, the carried item settles on it and the join is answered instead, naming the two, with no move and no new
+  order: a host stands the joined result itself. While that answer is a promise, everything stays where the carry
+  left it until the host's items change or the promise settles.
 - **Reaching the edge.** Carried to the top or bottom edge of the box that scrolls the list, the list scrolls with
   it, faster the nearer the edge, and stops at the list's end. The carried item never lengthens what the box
   scrolls.
 - **The keyboard.** With its handle focused, Space or Enter picks an item up, the up and down arrows move it a
   place at a time with the others sliding as they do for the pointer, Space or Enter sets it down and Escape puts
   it back; the handle keeps the focus where the item lands, and each step is said to a reader of the screen.
-  Taking the focus away puts it back too.
+  Taking the focus away puts it back too. The keys join nothing: a host that joins offers another way to do it.
 - **One movement.** The slides and the landing take the layer's unfold length and move easing, and a list that
   moves its items as a moving list takes the landing over from where the carry left it, so nothing slides twice.
   Where the person asks for less motion, nothing slides or flies: the items stand in their new places at once.

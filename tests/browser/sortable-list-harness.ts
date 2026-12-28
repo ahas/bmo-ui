@@ -25,6 +25,7 @@ const WORDS = {
   common: {
     aria: { move_named: "Move {name}" },
     status: {
+      item_joined: "{name} let go on {onto}",
       item_moved: "{name}, place {place} of {count}",
       item_picked: "{name} picked up",
       item_put_back: "{name} put back",

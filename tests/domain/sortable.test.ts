@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { carriedTop, edgeScroll, inOrder, landingPlace, roomOf, settledTop, slideOf, steppedPlace, stepWithin, SORTABLE_SCROLL_MOST_PX } from "../../app/domain/sortable";
+import { carriedTop, edgeScroll, inOrder, joinedPlace, landingPlace, roomOf, settledTop, slideOf, steppedPlace, stepWithin, SORTABLE_SCROLL_MOST_PX } from "../../app/domain/sortable";
 
 import type { SortableBox, SortableReach } from "../../app/domain/sortable";
 
@@ -106,5 +106,30 @@ describe("the edge and the order a move stands", () => {
 
     expect(inOrder(items, null, (item) => item.id)).toBe(items);
     expect(inOrder(items, [2, 1], (item) => item.id).map((item) => item.id)).toEqual([2, 1, 3]);
+  });
+});
+
+describe("over an item the carried one may join", () => {
+  // The third item, whose box is 96 to 136 and its middle half 106 to 126.
+  const third: SortableReach = { ...ALL, joins: (_, index) => index === 2 };
+
+  test("it is over it in the middle half, from either side, and passes it only through the whole of that", () => {
+    expect([105, 106, 126, 127].map((middle) => joinedPlace(BOXES, 0, middle, third))).toEqual([null, 2, 2, null]);
+    expect([106, 126, 127].map((middle) => landingPlace(BOXES, 0, middle, third))).toEqual([1, 1, 2]);
+    expect([126, 106, 105].map((middle) => landingPlace(BOXES, 4, middle, third))).toEqual([3, 3, 2]);
+    expect(joinedPlace(BOXES, 4, 116, third)).toBe(2);
+  });
+
+  test("never an item it may not join, nor itself", () => {
+    expect(joinedPlace(BOXES, 0, 68, third)).toBeNull();
+    expect(joinedPlace(BOXES, 2, 116, third)).toBeNull();
+    expect(joinedPlace(BOXES, 0, 116, ALL)).toBeNull();
+  });
+
+  test("an item of another group, or one that never moves, is joined all the same", () => {
+    const apart: SortableReach = { movable: (index) => index !== 2, group: (index) => index, joins: third.joins };
+
+    expect(joinedPlace(BOXES, 0, 116, apart)).toBe(2);
+    expect(landingPlace(BOXES, 0, 130, apart)).toBe(0);
   });
 });

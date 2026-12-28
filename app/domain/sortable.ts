@@ -24,6 +24,31 @@ export interface SortableBox {
 export interface SortableReach {
   movable: (index: number) => boolean;
   group: (index: number) => unknown;
+  // Whether the carried item may be let go on the item at a place; one of any group, or one that never moves.
+  joins?: (from: number, index: number) => boolean;
+}
+
+// How much of a joinable item's height, at each of its ends, a carried item's middle crosses without being over it.
+const JOIN_MARGIN = 0.25;
+
+// The stretch of a joinable item's box where a carried item's middle is over it.
+function joinSpan(box: SortableBox): SortableBox {
+  const margin = (box.bottom - box.top) * JOIN_MARGIN;
+
+  return { top: box.top + margin, bottom: box.bottom - margin };
+}
+
+/** The place of the item a carried one is over, to be let go on it, or null where it is over none. */
+export function joinedPlace(boxes: SortableBox[], from: number, middle: number, reach: SortableReach): number | null {
+  const at = boxes.findIndex((box, index) => {
+    if (index === from || !reach.joins?.(from, index)) return false;
+
+    const span = joinSpan(box);
+
+    return middle >= span.top && middle <= span.bottom;
+  });
+
+  return at < 0 ? null : at;
 }
 
 // Whether an item is one the carried one may pass or land on: it moves, and in the carried one's own group.
@@ -32,7 +57,8 @@ function among(reach: SortableReach, from: number, index: number): boolean {
 }
 
 /**
- * Where the carried item would land: past every other item of its run whose middle its own middle has passed.
+ * Where the carried item would land: past every other item of its run whose middle its own middle has passed, and
+ * past a joinable one only once its middle is through the whole stretch where it is over it.
  * `middle` is the carried item's middle in the coordinates its boxes were read in.
  */
 export function landingPlace(boxes: SortableBox[], from: number, middle: number, reach: SortableReach): number {
@@ -42,9 +68,10 @@ export function landingPlace(boxes: SortableBox[], from: number, middle: number,
     if (!among(reach, from, index)) return;
 
     const centre = (box.top + box.bottom) / 2;
+    const passed = reach.joins?.(from, index) ? joinSpan(box) : { top: centre, bottom: centre };
 
-    if (index > from && middle > centre) to = Math.max(to, index);
-    if (index < from && middle < centre) to = Math.min(to, index);
+    if (index > from && middle > passed.bottom) to = Math.max(to, index);
+    if (index < from && middle < passed.top) to = Math.min(to, index);
   });
 
   return to;

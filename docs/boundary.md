@@ -71,7 +71,7 @@ wording keys listed here are the ones the layer's list holds.
 | `MarqueeLine` | A line that slides when it is longer than its box. |
 | `MessageIsland` | The one pill every notice stands on. |
 | `MovingList` | A list whose items come, go and change places by position alone, along the axis its layout gives it, standing a page read in at its end at once unless it says its filling unfolds. |
-| `SortableList` | A list a person puts in order by each item's drag handle, by pointer, finger or keys, the lifted item following the pointer where it stands and the others sliding to make room, each move answered from where to where; items that never move and groups an item moves within are the host's to say, and the list is a moving list too. |
+| `SortableList` | A list a person puts in order by each item's drag handle, by pointer, finger or keys, the lifted item following the pointer where it stands and the others sliding to make room, each move answered from where to where; items that never move, groups an item moves within and items one may be let go on are the host's to say, and the list is a moving list too. |
 | `SortableHandle` | The compact drag handle of a sortable list's item, which a host stands where its own row lays it out, or the empty room one would take where there is no item to carry. |
 | `NextPageFoot` | The foot of a list read a page at a time: the next page asked as it comes into view, the incoming rows' placeholder, a failed page's reason with its retry, nothing once no more is held. |
 | `NumberInput` | The number box, as wide as its values, with its two step buttons. |
@@ -156,7 +156,7 @@ Each is named with everything it exports.
 | `monaco` | `languageOf`, `fenceLanguage`, `colourised`, `CodeView`, `openCodeView`, `SourceSelection`, `SourceView`, `openSourceView` |
 | `moving-list` | `unfoldItem`, `standOrUnfoldItem`, `settleItem`, `cameWithTheRest`, `foldItem`, `listSlides`, `MOVING_LIST`, `UNFOLDING_LIST`, `STANDING_LIST`, `NO_PAGE_MOVES` |
 | `moving-list-group` | `MovingListGroup` |
-| `sortable` | `SORTABLE_START_PX`, `SORTABLE_EDGE_PX`, `SORTABLE_SCROLL_MOST_PX`, `SORTABLE_DROP_SLACK_PX`, `SortableBox`, `SortableReach`, `landingPlace`, `steppedPlace`, `roomOf`, `slideOf`, `settledTop`, `edgeScroll`, `carriedTop`, `stepWithin`, `inOrder`, `SortableHandleContext`, `SORTABLE_HANDLE` |
+| `sortable` | `SORTABLE_START_PX`, `SORTABLE_EDGE_PX`, `SORTABLE_SCROLL_MOST_PX`, `SORTABLE_DROP_SLACK_PX`, `SortableBox`, `SortableReach`, `joinedPlace`, `landingPlace`, `steppedPlace`, `roomOf`, `slideOf`, `settledTop`, `edgeScroll`, `carriedTop`, `stepWithin`, `inOrder`, `SortableHandleContext`, `SORTABLE_HANDLE` |
 | `next-pages` | `NextPagesOptions`, `NextPages`, `useNextPages` |
 | `numbers` | `countLocale`, `countText`, `COUNT_BADGE`, `figurePlaces`, `turnOf`, `progressText` |
 | `openings` | `useOpenings` |
@@ -426,8 +426,8 @@ list a host's pack is held to. Placeholders are named after each key.
   `preview_badge`, `preview_field`, `preview_link`, `preview_meta`, `preview_note`, and the error
   page's lines: `no_permission`, `page_failed`, `page_not_found`, `unreachable`.
 - **`common.placeholder`:** `member_search`, `search`.
-- **`common.status`:** `brightness` `{n}`, `copied`, `item_moved` `{name}` `{place}` `{count}`, `item_picked`
-  `{name}`, `item_put_back` `{name}`, `item_set_down` `{name}` `{place}`, `loading`, `members_loading`, `muted`,
+- **`common.status`:** `brightness` `{n}`, `copied`, `item_joined` `{name}` `{onto}`, `item_moved` `{name}`
+  `{place}` `{count}`, `item_picked` `{name}`, `item_put_back` `{name}`, `item_set_down` `{name}` `{place}`, `loading`, `members_loading`, `muted`,
   `next_in` `{n}`, `no_choices`, `no_match`, `no_members`, `picture_loading`, `share_loading`, `speed` `{speed}`, `subtitles_off`,
   `subtitles_on` `{name}`, `turned` `{degrees}`, `unmuted`, `video_loading`, `volume` `{n}`,
   `went_back` `{n}`, `went_forward` `{n}`.

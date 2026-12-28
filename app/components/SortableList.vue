@@ -3,7 +3,8 @@
        item lifts where it stands and follows the pointer within the list's ends, its own place left an empty gap; the items it passes slide
        by its room to make way; a drop settles it into the gap, stands the new order and answers the move, and a drop
        outside the list or Escape flies it back and answers nothing. The list is a moving list, so the order a move
-       stands takes over from where the carry left every item and nothing slides twice. -->
+       stands takes over from where the carry left every item and nothing slides twice. A host may also let the
+       carried item be let go on another, which answers the two instead of a move. -->
   <div ref="root" class="min-w-0" data-sortable-list>
     <MovingList :tag="props.tag" :filling="props.filling" :class="props.listClass">
       <component
@@ -44,6 +45,7 @@ import {
   carriedTop,
   edgeScroll,
   inOrder,
+  joinedPlace,
   landingPlace,
   roomOf,
   settledTop,
@@ -72,8 +74,13 @@ const props = withDefaults(
     // The move, from where to where in the items: its answer, where it is a promise, keeps the new order
     // standing until it settles.
     onMove?: (from: number, to: number) => unknown;
+    // Whether an item carried by a pointer may be let go on another; it counts only beside `onJoin`.
+    joins?: (item: T, onto: T) => boolean;
+    // The join, from the carried item's place onto the other's: its answer, where it is a promise, keeps every
+    // item standing where the carry left it until it settles.
+    onJoin?: (from: number, onto: number) => unknown;
   }>(),
-  { movable: undefined, groupOf: undefined, disabled: false, tag: "ul", itemTag: "li", listClass: undefined, filling: "stands", onMove: undefined }
+  { movable: undefined, groupOf: undefined, disabled: false, tag: "ul", itemTag: "li", listClass: undefined, filling: "stands", onMove: undefined, joins: undefined, onJoin: undefined }
 );
 
 const emit = defineEmits<{ carry: [carrying: boolean] }>();
@@ -83,19 +90,22 @@ defineSlots<{
   row?: (scope: { item: T; index: number }) => unknown;
 }>();
 
-// The item carried now: its key and where it came from, where it would land, by what, the boxes every item stood
-// in as it lifted and the room the carried one takes, where the pointer holds it and where its top stands now
-// (both in the coordinates the boxes were read in), and whether it is on its way down.
+// The item carried now: its key and where it came from, where it would land, the item it is over, by what, the
+// boxes every item stood in as it lifted and the room the carried one takes, where the pointer holds it and where
+// its top stands now (both in the coordinates the boxes were read in), whether it is on its way down, and whether
+// it waits there on the host's answer to a join.
 interface Carry {
   key: unknown;
   from: number;
   to: number;
+  onto: number | null;
   by: "pointer" | "keys";
   boxes: SortableBox[];
   room: number;
   grip: number;
   top: number;
   landing: "set" | "back" | null;
+  answering: boolean;
 }
 
 const root = ref<HTMLElement | null>(null);
@@ -117,6 +127,12 @@ const reach: SortableReach = {
     const item = shown.value[index];
 
     return item === undefined ? undefined : props.groupOf?.(item);
+  },
+  joins: (from, index) => {
+    const item = shown.value[from];
+    const onto = shown.value[index];
+
+    return props.onJoin !== undefined && item !== undefined && onto !== undefined && (props.joins?.(item, onto) ?? false);
   }
 };
 
@@ -170,11 +186,14 @@ function itemClass(index: number): string {
 
   if (index === held.from) {
     const gliding = held.by === "keys" || held.landing !== null ? " bmo-list-sort" : "";
+    const look = held.onto === null ? "ring-1 ring-default" : "opacity-70 ring-2 ring-primary";
 
-    return `relative z-10 rounded-md bg-default shadow-lg ring-1 ring-default${gliding}`;
+    return `relative z-10 rounded-md bg-default shadow-lg ${look}${gliding}`;
   }
 
-  return reach.movable(index) && reach.group(index) === reach.group(held.from) ? "bmo-list-sort" : "";
+  const sliding = reach.movable(index) && reach.group(index) === reach.group(held.from) ? "bmo-list-sort" : "";
+
+  return index === held.onto ? `${sliding} rounded-md ring-2 ring-primary` : sliding;
 }
 
 function labelOf(index: number): string {
@@ -231,7 +250,7 @@ function lift(index: number, y: number, by: Carry["by"]): void {
   scroller = scrollerOf(list());
   scrolledFrom = scroller.scrollTop;
   pointerY = y;
-  carry.value = { key: props.itemKey(item), from: index, to: index, by, boxes, room: roomOf(boxes, index), grip: y - own.top, top: own.top, landing: null };
+  carry.value = { key: props.itemKey(item), from: index, to: index, onto: null, by, boxes, room: roomOf(boxes, index), grip: y - own.top, top: own.top, landing: null, answering: false };
   said.value = { key: "common.status.item_picked", params: { name: labelOf(index) } };
   emit("carry", true);
 
@@ -273,9 +292,11 @@ function scrolledSince(): number {
 function follow(held: Carry): void {
   const own = held.boxes[held.from]!;
   const top = pointerY - held.grip + scrolledSince();
+  const middle = top + (own.bottom - own.top) / 2;
 
   held.top = carriedTop(held.boxes, held.from, top);
-  held.to = landingPlace(held.boxes, held.from, top + (own.bottom - own.top) / 2, reach);
+  held.to = landingPlace(held.boxes, held.from, middle, reach);
+  held.onto = joinedPlace(held.boxes, held.from, middle, reach);
 }
 
 // The box that scrolls the list, followed while the carried item stands near its edge.
@@ -370,14 +391,14 @@ function stopListening(): void {
   window.removeEventListener("keydown", escaped, true);
 }
 
-// The carried item settles where the gap stands, and the move is answered once it is there.
+// The carried item settles where the gap stands, or on the item it is over, and is answered once it is there.
 function setDown(): void {
   const held = carry.value;
 
   if (held === null) return;
 
   held.landing = "set";
-  held.top = settledTop(held.boxes, held.from, held.to);
+  held.top = held.onto === null ? settledTop(held.boxes, held.from, held.to) : held.boxes[held.onto]!.top;
   void landed(held, "set");
 }
 
@@ -388,6 +409,7 @@ function putBack(): void {
   if (held === null) return;
 
   held.to = held.from;
+  held.onto = null;
   held.landing = "back";
   held.top = held.boxes[held.from]!.top;
   void landed(held, "back");
@@ -409,6 +431,12 @@ function finish(how: "set" | "back"): void {
   const held = carry.value;
 
   if (held === null) return;
+
+  if (how === "set" && held.onto !== null) {
+    join(held, held.onto);
+
+    return;
+  }
 
   const name = labelOf(held.from);
   const { from, to, by, key } = held;
@@ -433,6 +461,22 @@ function finish(how: "set" | "back"): void {
   }
 
   if (by === "keys") void nextTick(() => handleOf(key)?.focus());
+}
+
+// Answers a join. While the host's answer is a promise the carry stays, so nothing jumps back and moves again.
+function join(held: Carry, onto: number): void {
+  stopListening();
+  said.value = { key: "common.status.item_joined", params: { name: labelOf(held.from), onto: labelOf(onto) } };
+  held.answering = true;
+  emit("carry", false);
+
+  const answer = props.onJoin?.(held.from, onto);
+  const drop = () => {
+    if (carry.value === held) carry.value = null;
+  };
+
+  if (answer instanceof Promise) void answer.finally(drop);
+  else drop();
 }
 
 function handleOf(key: unknown): HTMLElement | null {
@@ -487,11 +531,18 @@ provide(SORTABLE_HANDLE, {
   blur
 });
 
-// Items the host changes under a carry take it away: the carried item no longer stands where it lifted.
+// Items the host changes under a carry take it away: the carried item no longer stands where it lifted. One waiting
+// on a join goes with any change, which is the host standing the joined result.
 watch(shown, (now) => {
   const held = carry.value;
 
   if (held === null) return;
+
+  if (held.answering) {
+    carry.value = null;
+
+    return;
+  }
 
   const item = now[held.from];
 
@@ -505,6 +556,6 @@ watch(shown, (now) => {
 onBeforeUnmount(() => {
   stopListening();
 
-  if (carry.value !== null) emit("carry", false);
+  if (carry.value !== null && !carry.value.answering) emit("carry", false);
 });
 </script>

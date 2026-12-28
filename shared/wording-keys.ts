@@ -135,6 +135,7 @@ export const WORDING_KEYS = [
   "common.placeholder.search",
   "common.status.brightness",
   "common.status.copied",
+  "common.status.item_joined",
   "common.status.item_moved",
   "common.status.item_picked",
   "common.status.item_put_back",
