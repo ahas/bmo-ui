@@ -2184,7 +2184,7 @@
     {
       "name": "SortableList",
       "kind": "component",
-      "line": "A list a person puts in order by each item's drag handle, by pointer, finger or keys, the lifted item following the pointer where it stands and the others sliding to make room, each move answered from where to where; items that never move and groups an item moves within are the host's to say, and the list is a moving list too.",
+      "line": "A list a person puts in order by each item's drag handle, by pointer, finger or keys, the lifted item following the pointer where it stands and the others sliding to make room, each move answered from where to where; items that never move, groups an item moves within and items one may be let go on are the host's to say, and the list is a moving list too.",
       "props": [
         {
           "name": "items",
@@ -2246,6 +2246,18 @@
         {
           "name": "onMove",
           "type": "((from: number, to: number) => unknown) | undefined",
+          "required": false,
+          "default": "undefined"
+        },
+        {
+          "name": "joins",
+          "type": "((item: T, onto: T) => boolean) | undefined",
+          "required": false,
+          "default": "undefined"
+        },
+        {
+          "name": "onJoin",
+          "type": "((from: number, onto: number) => unknown) | undefined",
           "required": false,
           "default": "undefined"
         }

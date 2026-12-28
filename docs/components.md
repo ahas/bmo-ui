@@ -94,7 +94,7 @@ default; a screen supplies what it holds and what a press means there. Every exp
   or, where the host refused it, they still stand in the old one and the item slides back. Let go over an item it
   may join, the carried item settles on it and the join is answered instead, naming the two, with no move and no new
   order: a host stands the joined result itself. While that answer is a promise, everything stays where the carry
-  left it until the host's items change or the promise settles.
+  left it until the items' keys or their order change or the promise settles.
 - **Reaching the edge.** Carried to the top or bottom edge of the box that scrolls the list, the list scrolls with
   it, faster the nearer the edge, and stops at the list's end. The carried item never lengthens what the box
   scrolls.

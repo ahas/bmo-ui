@@ -532,14 +532,16 @@ provide(SORTABLE_HANDLE, {
 });
 
 // Items the host changes under a carry take it away: the carried item no longer stands where it lifted. One waiting
-// on a join goes with any change, which is the host standing the joined result.
-watch(shown, (now) => {
+// on a join goes with a change of which items stand where, which is the host standing the joined result.
+watch(shown, (now, before) => {
   const held = carry.value;
 
   if (held === null) return;
 
   if (held.answering) {
-    carry.value = null;
+    const same = now.length === before.length && now.every((item, at) => props.itemKey(item) === props.itemKey(before[at]!));
+
+    if (!same) carry.value = null;
 
     return;
   }

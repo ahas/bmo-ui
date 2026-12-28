@@ -1,6 +1,6 @@
 import { plugin } from "bun";
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { computed, createApp, defineComponent, h, nextTick, onBeforeUnmount, onMounted, onScopeDispose, ref, watch } from "vue";
+import { computed, createApp, defineComponent, h, nextTick, onBeforeUnmount, onMounted, onScopeDispose, ref, shallowRef, watch } from "vue";
 import { compileScript, parse } from "vue/compiler-sfc";
 
 import type { Component } from "vue";
@@ -46,11 +46,12 @@ afterAll(() => {
 function opened(answer?: Promise<void>) {
   const answered: [string, number, number][] = [];
   const carries: boolean[] = [];
+  const items = shallowRef(["a", "b", "c"]);
   const root = document.body.appendChild(document.createElement("div"));
   const app = createApp(
     defineComponent(() => () =>
       h(SortableList, {
-        items: ["a", "b", "c"],
+        items: items.value,
         itemKey: (item: unknown) => item as string,
         itemLabel: (item: unknown) => item as string,
         joins: (_: unknown, onto: unknown) => onto === "c",
@@ -69,7 +70,7 @@ function opened(answer?: Promise<void>) {
   app.component("UIcon", defineComponent(() => () => h("i")));
   app.mount(root);
 
-  return { answered, carries, root, close: () => (app.unmount(), root.remove()) };
+  return { answered, carries, items, root, close: () => (app.unmount(), root.remove()) };
 }
 
 async function settled(): Promise<void> {
@@ -126,5 +127,22 @@ describe("letting a carried item go", () => {
     expect(held(list.root)).toBe(false);
     list.close();
     expect(list.carries).toEqual([true, false]);
+  });
+
+  test("keeps a pending join's carry through the same items read again, and lets it go once they change", async () => {
+    const list = opened(new Promise<void>(() => {}));
+
+    await carried(list.root, 116);
+    list.items.value = ["a", "b", "c"];
+    await settled();
+
+    expect(held(list.root)).toBe(true);
+
+    list.items.value = ["b", "a", "c"];
+    await settled();
+
+    expect(held(list.root)).toBe(false);
+    expect(list.carries).toEqual([true, false]);
+    list.close();
   });
 });
