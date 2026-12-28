@@ -558,5 +558,10 @@
     "sha256": "4454cbe3c33fe6723905d2f97812e4a9f312e91b1a6b9ec0c7d88178c06a822f",
     "bound": "0.1.0-rev.23",
     "why": "A bundle gains the stream, call, bundle and test host modules and the tab and settings cell parts, and the layer two wording keys a host's pack answers; nothing a bundle already imports changes, so every earlier bundle reads as before."
+  },
+  "bmo-ui-1.1.0-0.nightly.20261228.tgz": {
+    "sha256": "d92a9e3253128792cad82d6bdc6beca0bcbfff4033b2ebf8ad39cbd7552bf833",
+    "bound": "0.1.0-rev.23",
+    "why": "A bundle gains the sortable list's join, two optional props, one function of the sortable module and one wording key a host's pack answers; nothing a bundle already imports changes, so every earlier bundle reads as before."
   }
 }
