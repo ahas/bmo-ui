@@ -28,7 +28,10 @@ export const MovingListGroup = defineComponent({
 
     // The items are read in this component's own render, so every change to them updates it, and where they
     // stood is read before the change and judged after it.
-    onBeforeUpdate(slides.before);
+    onBeforeUpdate(() => {
+      together.before();
+      slides.before();
+    });
     onUpdated(() => {
       together.move();
       slides.after();
