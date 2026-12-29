@@ -593,5 +593,10 @@
     "sha256": "ef3b135841abbc9e7cb7fdff75202442403395888580dee2d00bb32d9fc17936",
     "bound": "0.1.0-rev.23",
     "why": "A list folding its neighbours together drives its clip and its room by one value and slides nothing a fold under way carries; nothing a bundle already imports changes, so every earlier bundle reads as before."
+  },
+  "bmo-ui-1.1.0-0.nightly.20261229.6.tgz": {
+    "sha256": "f0be170f8f997841152c5dd390cf33dcf8ecaea1935f651068719e8374fd566f",
+    "bound": "0.1.0-rev.23",
+    "why": "The share dialog draws its empty member line with EmptyState, centred like every other empty place; nothing a bundle already imports changes, so every earlier bundle reads as before."
   }
 }
