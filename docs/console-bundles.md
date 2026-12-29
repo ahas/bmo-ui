@@ -278,7 +278,8 @@ on any release from that bound up to its own.
   while the whole list stands, else the rows shown are counted) and `menu?`; a heading's line stays at the top while
   its rows scroll; `ungrouped`, the title over the items under none; `actions?`, the screen's own
   acts at the panel's head; `rowMenu?`, given an item's `id` and `group`, answering the acts added to its row's menu;
-  and `reveal?`, a group to unfold and bring into view, with `onRevealed?` called once it has been. An act, in
+  and `reveal?`, a group to unfold and bring into view, with `onRevealed?` called once it has been; `onChanged?` is
+  called as an item of the queue changes its state or group, on which a screen reads its groups' `progress` again. An act, in
   `actions` and either menu, is `label`, `icon` and `onSelect`. The panel reads, searches, orders and opens the
   queue's items as the console's own does, for what the reader may read, and opens the item an address names by
   `?todo=`. A screen draws it in a tab it lends the side panel and keeps it standing while an address may name an
