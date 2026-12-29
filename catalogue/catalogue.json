@@ -3611,6 +3611,12 @@
       "dark": "var(--ui-color-warning-400)",
       "source": "layer"
     },
+    "--bmo-layer-tip": {
+      "group": "layer",
+      "light": "110",
+      "dark": "110",
+      "source": "layer"
+    },
     "--bmo-motion-pop": {
       "group": "motion",
       "light": "200ms",
