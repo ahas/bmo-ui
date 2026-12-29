@@ -16,9 +16,6 @@ const site = useHarness("moving-list", undefined, ["--enable-blink-features=Comp
 // The places of each folder's head with every folder open.
 const HEADS = { a: 0, b: 424, c: 560 };
 
-// How far under its head's top a head's strip starts.
-const STRIP = 4;
-
 type Press = [folder: string, shut: boolean, after?: { head: string; moved: number }];
 
 interface Frame {
@@ -81,7 +78,7 @@ async function painted(page: Page, presses: Press[]): Promise<Frame[]> {
   await session.send("Page.stopScreencast");
   await session.detach();
 
-  return await page.evaluate(async ({ shots, strip }) => {
+  return await page.evaluate(async (shots) => {
     const frames: Frame[] = [];
 
     for (const shot of shots) {
@@ -97,11 +94,11 @@ async function painted(page: Page, presses: Press[]): Promise<Frame[]> {
       const red = (y: number) => rows[y * 4]! > 150 && rows[y * 4 + 1]! < 60;
       const heights = Array.from({ length: image.height }, (_, y) => y);
 
-      frames.push({ overlap: heights.filter((y) => green(y) && red(y)).length, heads: heights.filter((y) => green(y) && !green(y - 1)).map((y) => y - strip) });
+      frames.push({ overlap: heights.filter((y) => green(y) && red(y)).length, heads: heights.filter((y) => green(y) && !green(y - 1)) });
     }
 
     return frames;
-  }, { shots, strip: STRIP });
+  }, shots);
 }
 
 function worst(frames: Frame[]): number {
