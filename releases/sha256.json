@@ -583,5 +583,10 @@
     "sha256": "fd8c1f40ff462171bd6b35610f1bd1df68b22178c36a443eaa22caf05f8ca0a1",
     "bound": "0.1.0-rev.23",
     "why": "It lets the list of a select widen from the width of its control to its longest choice and never narrow while open, and states the stacking order of the page tooltip as a token a host raises; nothing a bundle reads was taken away, so the bound stays."
+  },
+  "bmo-ui-1.1.0-0.nightly.20261229.3.tgz": {
+    "sha256": "0ecc7e970e337fcfb0866a1f2409349a8642de290d54d2398771a4fd4c05fc69",
+    "bound": "0.1.0-rev.23",
+    "why": "It holds the widening select list of nightly 20261229.2 with the catalogue naming the stacking token of the page tooltip, which that pack left out; nothing a bundle reads was taken away, so the bound stays."
   }
 }
