@@ -135,6 +135,12 @@ describe("the version a pack takes", () => {
     expect(packVersion("1.0.0", [], "20261124", claims.names)).toBe("1.1.0-0.nightly.20261124.3");
   });
 
+  test("takes the number past the day's highest, never one the day left unused", () => {
+    const claimed = ["1.1.0-0.nightly.20261124", "1.1.0-0.nightly.20261124.3"];
+
+    expect(packVersion("1.0.0", [], "20261124", claimed)).toBe("1.1.0-0.nightly.20261124.4");
+  });
+
   test("orders every nightly after the last release and before every alpha, beta, candidate and the release it leads to", () => {
     const ordered = ["1.0.0", "1.1.0-0.nightly.20261124", "1.1.0-0.nightly.20261124.2", "1.1.0-0.nightly.20261125", "1.1.0-alpha.1", "1.1.0-beta.1", "1.1.0-rc.1", "1.1.0"];
 

@@ -100,7 +100,8 @@ testbed declaration, the Korean ledger the quick checks read, `CLAUDE.md`, and t
   while a beta or a release candidate of `X.Y.Z` is, since its first beta cut `release/X.Y`; and to
   `1.0.0`, the set's first release, before any release tag. A tag of major 0 or of another pre-release word,
   an upstream's among them, names no release. A second pack the same
-  day is `1.1.0-0.nightly.20261124.2`, a third `.3`, and so on, counting every pack of that day the
+  day is `1.1.0-0.nightly.20261124.2`, a third `.3`, and so on, one past the highest number any pack of
+  that day holds, so a number left unused is never taken again. It reads every pack of that day the
   repository carries rather than this checkout's ledger alone: the ledger at the tip of each of its
   branches and remote-tracking branches, and the `releases/` folder of each of its checkouts as it
   stands, a pack written there and not yet committed among them. Two checkouts packing the same day

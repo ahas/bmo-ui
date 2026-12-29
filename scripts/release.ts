@@ -145,20 +145,21 @@ export function packOrder(left: string, right: string): number {
 
 /**
  * The version the committed tree packs under, from `declared`, the set's last release the tree reaches: that
- * release where the tree is its commit, tagged `v<version>`, else the day's nightly, with `.<n>` from 2 for each
- * later pack of the same day in either nightly form. `claimed` names every version a pack already holds, from
+ * release where the tree is its commit, tagged `v<version>`, else the day's nightly, with `.<n>` one past the highest
+ * the day holds in either nightly form. `claimed` names every version a pack already holds, from
  * every checkout and branch of the repository and not this one's ledger alone, each read in either nightly form.
  */
 export function packVersion(declared: string, tags: string[], day: string, claimed: Iterable<string>): string {
   if (tags.includes(`v${declared}`)) return declared;
 
   const first = nightly(declared, day);
-  const packed = new Set([...claimed].map(presentForm));
-  let version = first;
+  const taken = [...claimed].map(presentForm).flatMap((version) => {
+    if (version === first) return [1];
 
-  for (let n = 2; packed.has(version); n += 1) version = `${first}.${n}`;
+    return version.startsWith(`${first}.`) ? [Number(version.slice(first.length + 1))] : [];
+  });
 
-  return version;
+  return taken.length === 0 ? first : `${first}.${Math.max(...taken) + 1}`;
 }
 
 /** Why a nightly cannot be packed, or null where it can: it stands after the last nightly the ledger names. */
