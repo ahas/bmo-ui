@@ -588,5 +588,10 @@
     "sha256": "0ecc7e970e337fcfb0866a1f2409349a8642de290d54d2398771a4fd4c05fc69",
     "bound": "0.1.0-rev.23",
     "why": "It holds the widening select list of nightly 20261229.2 with the catalogue naming the stacking token of the page tooltip, which that pack left out; nothing a bundle reads was taken away, so the bound stays."
+  },
+  "bmo-ui-1.1.0-0.nightly.20261229.5.tgz": {
+    "sha256": "ef3b135841abbc9e7cb7fdff75202442403395888580dee2d00bb32d9fc17936",
+    "bound": "0.1.0-rev.23",
+    "why": "A list folding its neighbours together drives its clip and its room by one value and slides nothing a fold under way carries; nothing a bundle already imports changes, so every earlier bundle reads as before."
   }
 }
