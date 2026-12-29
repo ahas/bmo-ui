@@ -272,18 +272,27 @@ on any release from that bound up to its own.
   browser alone, once it stands, and gives the panel back as it goes; found without the key, it draws its own.
 - **The job queue panel.** A console that keeps a job queue panel may offer a screen that panel over one queue,
   under the injection key `bmo-console-todo-panel`, as an object of one member, `component`. The component takes
-  `queue`, the queue's name; `groups`, the headings its items stand under, each `value` (an item stands under it
-  where its `goal` label says so), `title`, `line?`, `detail?` (shown while unfolded), `folded?` (how it stands
-  until the reader says), `progress?` (`done` and `all`, drawn as a bar in the heading and counted as `done/all`
-  while the whole list stands, else the rows shown are counted) and `menu?`; a heading's line stays at the top while
-  its rows scroll; `ungrouped`, the title over the items under none; `actions?`, the screen's own
-  acts at the panel's head; `rowMenu?`, given an item's `id` and `group`, answering the acts added to its row's menu;
-  and `reveal?`, a group to unfold and bring into view, with `onRevealed?` called once it has been; `onChanged?` is
-  called as an item of the queue changes its state or group, on which a screen reads its groups' `progress` again. An act, in
-  `actions` and either menu, is `label`, `icon` and `onSelect`. The panel reads, searches, orders and opens the
-  queue's items as the console's own does, for what the reader may read, and opens the item an address names by
-  `?todo=`. A screen draws it in a tab it lends the side panel and keeps it standing while an address may name an
-  item; found without the key, the screen stands without it.
+`queue`, the queue's name; `goals`, the screen's functions over its goals, which the panel heads its items by;
+  `actions?`, the screen's own acts at the panel's head; `rowMenu?`, given an item's `id` and `group`, answering the
+  acts added to its row's menu; `reveal?`, a goal to unfold and bring into view, with `onRevealed?` called once it
+  has been; and `onChanged?`, called as an item of the queue changes its state or goal. An act, in `actions` and
+  `rowMenu`, is `label`, `icon` and `onSelect`.
+  - `goals` is `editable`, whether the reader may set and change goals and move items; `changes?`, given a goal's or
+    an item's account key or null, narrowing that; `list()` answering the goals in their order; `create(fields)` and
+    `change(id, fields)` each answering the goal; `remove(id)`; `move(item, id)`, where null takes the item off every
+    goal; `repositories()` answering the names a goal can concern; and `raise?`, given a goal or null, which opens the
+    screen's own way of raising an item and without which the panel offers none. `fields` is `title`, `why`,
+    `dueAt` and `repositories`, a change also `state` and only the fields it changes. A refused call rejects with
+    `code` and `message`, the words shown.
+  - A goal is `id`, `title`, `why`, `dueAt` (epoch milliseconds, or null), `state` (`planned`, `active` or `done`),
+    `repositories` (none meaning every one), `progress` (`done` and `total`), and, where goals belong to accounts,
+    `account` and `accountName` (null for the reader's own). An item stands under the goal its `goal` label names,
+    and under 「uncategorized」 where none does. The reader's own goals come first, each group those under way, then
+    planned, then done and folded.
+  - The panel reads, searches, orders and opens the queue's items as the console's own does, for what the reader may
+    read, reads the goals again as an item changes, and opens the item an address names by `?todo=`. A screen draws
+    it in a tab it lends the side panel and keeps it standing while an address may name an item; found without the
+    key, the screen stands without it.
 - **The notices panel.** A console that keeps a list of what waits on its reader may offer a screen that list for
   its own notices, under the injection key `bmo-console-notices`, as an object of two members: `component`, which
   takes `source`, and `unread`, which, called in a component's setup with a read of the source, answers a computed
