@@ -80,7 +80,7 @@
         </div>
       </ContentSkeleton>
 
-      <p v-else-if="members.length === 0" class="text-sm text-muted" data-no-members>{{ $t("common.status.no_members") }}</p>
+      <EmptyState v-else-if="members.length === 0" data-no-members :text="$t('common.status.no_members')" />
 
       <ul v-else class="flex flex-col gap-2" data-member-list>
         <li v-for="member in members" :key="member.person.user" class="flex items-center gap-2" :data-member="member.person.user">

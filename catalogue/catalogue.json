@@ -3049,7 +3049,7 @@
           "type": "[]"
         }
       ],
-      "example": "<USlideover v-model:open=\"open\" :title=\"t('notes.title.details')\" :close=\"false\">\n  <template #actions>\n    <ShellClose @close=\"open = false\" />\n  </template>\n  <template #body>\n    <p>{{ t(\"notes.message.no_details\") }}</p>\n  </template>\n</USlideover>"
+      "example": "<USlideover v-model:open=\"open\" :title=\"t('notes.title.details')\" :close=\"false\">\n  <template #actions>\n    <ShellClose @close=\"open = false\" />\n  </template>\n  <template #body>\n    <EmptyState :text=\"t('notes.message.no_details')\" />\n  </template>\n</USlideover>"
     },
     {
       "name": "SkeletonBar",

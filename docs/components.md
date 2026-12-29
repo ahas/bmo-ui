@@ -1324,10 +1324,15 @@ component's.
 
 - **A screen, list, tab or table that holds nothing as a whole says so in one line drawn by `EmptyState`,**
   standing where its content would have stood; a panel, a side list and a dialog's pick are such places too.
-  No screen draws an empty line of its own, and no whole place stands silently empty.
+  No screen draws an empty line of its own, the marked exception below aside, and no whole place stands
+  silently empty.
 - **A part that exists only once a person makes it says nothing while it is empty:** what they pinned, hid,
   marked a favourite or grouped themselves. Its title, its line, its dividing rule and its space are not drawn,
   in any state of the screen. It comes with its first item and goes with its last.
+- **A part a screen can do without is hidden whole, its title with it, while it is empty** and all three
+  hold: it is a titled part standing beside others, the person looking cannot fill it there, and its being
+  empty is not what the screen is there to answer. Where any of them fails, a part nobody has to make keeps
+  its line, as a settings list beside its add button does.
 - **An empty part that is needed as a place to drop on** stands only while something is carried, and holds no
   words.
 - **The line stands centred across the whole width of the container the content would fill,** in the
@@ -1348,7 +1353,12 @@ component's.
   be read is not an empty one: it says its failure.
 - **To check an empty part,** empty it: neither its title nor a line for none is on the screen or in the
   accessibility tree, and the space above and below is that of a list without the part. Every line for none that
-  remains is an `EmptyState`, with the same space on its left as on its right.
+  remains is an `EmptyState`, with the same space on its left as on its right, or carries the reason it differs.
+- **The line is given equal space on both sides or none,** as `p-*`, `px-*` or `py-*`; a border or an outer
+  margin goes on an element wrapping it.
+- **The repository's quick checks hold the rule,** as far as a condition or a wording key says a place is
+  empty. A place that differs on purpose says why in `<!-- empty-line: reason -->`, in English, right before
+  the element; a comment with no reason, or with nothing to excuse, is a fault of its own.
 
 ## Skeletons and loading
 

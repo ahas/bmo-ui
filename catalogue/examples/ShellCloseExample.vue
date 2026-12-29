@@ -4,7 +4,7 @@
       <ShellClose @close="open = false" />
     </template>
     <template #body>
-      <p>{{ t("notes.message.no_details") }}</p>
+      <EmptyState :text="t('notes.message.no_details')" />
     </template>
   </USlideover>
 </template>
