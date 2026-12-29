@@ -272,7 +272,7 @@ on any release from that bound up to its own.
 - **The job queue panel.** A console that keeps a job queue panel may offer a screen that panel over one queue,
   under the injection key `bmo-console-todo-panel`, as an object of one member, `component`. The component takes
   `queue`, the queue's name; `groups`, the headings its items stand under, each `value` (an item stands under it
-  where its `group` label says so), `title`, `line?`, `detail?` (shown while unfolded), `folded?` (how it stands
+  where its `goal` label says so), `title`, `line?`, `detail?` (shown while unfolded), `folded?` (how it stands
   until the reader says) and `menu?`; `ungrouped`, the title over the items under none; `actions?`, the screen's own
   acts at the panel's head; `rowMenu?`, given an item's `id` and `group`, answering the acts added to its row's menu;
   and `reveal?`, a group to unfold and bring into view, with `onRevealed?` called once it has been. An act, in
