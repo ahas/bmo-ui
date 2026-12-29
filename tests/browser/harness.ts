@@ -28,8 +28,8 @@ export interface Harness {
 }
 
 // Called at a test file's top level. `answer` serves what the page asks for beyond itself, handed the
-// page's own answer for a path that draws it too.
-export function useHarness(name: string, answer?: (path: string, page: Answer) => Answer | undefined): Harness {
+// page's own answer for a path that draws it too, and `args` starts the browser.
+export function useHarness(name: string, answer?: (path: string, page: Answer) => Answer | undefined, args: string[] = []): Harness {
   let out = "";
   let script = "";
   // The components' own scoped sheets, where the build writes any beside the script.
@@ -52,7 +52,7 @@ export function useHarness(name: string, answer?: (path: string, page: Answer) =
 
     script = await Bun.file(join(out, `${name}-harness.js`)).text();
     sheet = (await Promise.all(readdirSync(out).filter((file) => file.endsWith(".css")).map((file) => Bun.file(join(out, file)).text()))).join("\n");
-    browser = await chromium.launch();
+    browser = await chromium.launch({ args });
   }, BROWSER_HOOK_MS);
 
   afterAll(async () => {
