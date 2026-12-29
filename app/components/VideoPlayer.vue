@@ -564,7 +564,7 @@ usePlayerGestures({
   onSeekStart: (pointerId) => {
     if (length.value !== null) hold.grab(pointerId);
   },
-  onSeekEnd: hold.release,
+  onSeekEnd: letGo,
   onSettled: announceGesture,
   onTap: () => {
     if (!hiddenAtPress) awake.value = false;
@@ -596,9 +596,13 @@ function grabBar(event: PointerEvent): void {
   if (event.button === 0 && length.value !== null) hold.grab(event.pointerId);
 }
 
-function releaseBar(event: PointerEvent): void {
-  hold.release(event.pointerId);
+function letGo(pointerId: number): void {
+  hold.release(pointerId);
   wake();
+}
+
+function releaseBar(event: PointerEvent): void {
+  letGo(event.pointerId);
 }
 
 // The picture's own quarter turns, and the player's size it is fitted to, where the screen's orientation cannot turn it.
