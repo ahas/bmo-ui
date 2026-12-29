@@ -262,7 +262,8 @@ on any release from that bound up to its own.
   found without the key, it draws no counts.
 - **The side panel.** A console that keeps a panel beside its screens may lend it to a screen, under the
   injection key `bmo-console-side-panel`, as an object of two calls and one optional: `lend`, given a read of the
-  screen's tabs, draws them in the panel ahead of its own and answers the call that gives the panel back;
+  screen's tabs and, optionally, one of its acts (each `label`, `icon` and `onSelect`), draws the tabs in the panel
+  ahead of its own, the acts as buttons at the right end of the tab row, and answers the call that gives the panel back;
   `choose`, given a tab's `value`, opens the panel on it, drawing it out where it stands folded or as a drawer;
   `openQuestions`, where the console has one, opens the place a question put to a person is answered. A tab is
   `value`, `label`, `icon`, `count?` (shown beside the label where above nought), `shares?` (a share link pressed
@@ -273,7 +274,9 @@ on any release from that bound up to its own.
   under the injection key `bmo-console-todo-panel`, as an object of one member, `component`. The component takes
   `queue`, the queue's name; `groups`, the headings its items stand under, each `value` (an item stands under it
   where its `goal` label says so), `title`, `line?`, `detail?` (shown while unfolded), `folded?` (how it stands
-  until the reader says) and `menu?`; `ungrouped`, the title over the items under none; `actions?`, the screen's own
+  until the reader says), `progress?` (`done` and `all`, drawn as a bar in the heading and counted as `done/all`
+  while the whole list stands, else the rows shown are counted) and `menu?`; a heading's line stays at the top while
+  its rows scroll; `ungrouped`, the title over the items under none; `actions?`, the screen's own
   acts at the panel's head; `rowMenu?`, given an item's `id` and `group`, answering the acts added to its row's menu;
   and `reveal?`, a group to unfold and bring into view, with `onRevealed?` called once it has been. An act, in
   `actions` and either menu, is `label`, `icon` and `onSelect`. The panel reads, searches, orders and opens the
