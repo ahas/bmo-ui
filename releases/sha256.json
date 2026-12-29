@@ -578,5 +578,10 @@
     "sha256": "b81ff57e1263f0301bb275d91c29c3591918269f843921bb188e01f2cdc9587c",
     "bound": "0.1.0-rev.23",
     "why": "A list folding its neighbours together now folds a lone item by its clip and unfolds a run from where it stands; nothing a bundle already imports changes, so every earlier bundle reads as before."
+  },
+  "bmo-ui-1.1.0-0.nightly.20261229.2.tgz": {
+    "sha256": "fd8c1f40ff462171bd6b35610f1bd1df68b22178c36a443eaa22caf05f8ca0a1",
+    "bound": "0.1.0-rev.23",
+    "why": "It lets the list of a select widen from the width of its control to its longest choice and never narrow while open, and states the stacking order of the page tooltip as a token a host raises; nothing a bundle reads was taken away, so the bound stays."
   }
 }
