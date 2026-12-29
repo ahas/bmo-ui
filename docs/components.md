@@ -1318,9 +1318,14 @@ component's.
 
 ## An empty place
 
-- **A place that holds nothing says so in one line drawn by `EmptyState`,** standing where its content
-  would have stood: a list, a table's body, a panel, a side list, a tab's content, a dialog's pick. No
-  screen draws an empty line of its own, and no place stands silently empty.
+- **A screen, list, tab or table that holds nothing as a whole says so in one line drawn by `EmptyState`,**
+  standing where its content would have stood; a panel, a side list and a dialog's pick are such places too.
+  No screen draws an empty line of its own, and no whole place stands silently empty.
+- **A part that exists only once a person makes it says nothing while it is empty:** what they pinned, hid,
+  marked a favourite or grouped themselves. Its title, its line, its dividing rule and its space are not drawn,
+  in any state of the screen. It comes with its first item and goes with its last.
+- **An empty part that is needed as a place to drop on** stands only while something is carried, and holds no
+  words.
 - **The line stands centred across the whole width of the container the content would fill,** in the
   muted colour and the small size, on one line. It is centred across that width at every width, so a
   phone centres it as a desk does. It takes the container's width and gives room back to anything
@@ -1335,7 +1340,11 @@ component's.
 - **A value with nothing in it is not an empty place.** A field, a cell or a record's part that holds no
   value keeps its own word for none, standing where the value would, on the line it belongs to.
 - **The line stands for content that has landed and is not there.** A place still waiting on its first
-  read keeps its skeleton, and a place whose read failed keeps its reason, not this line.
+  read keeps its skeleton, and a place whose read failed keeps its reason, not this line. A part that could not
+  be read is not an empty one: it says its failure.
+- **To check an empty part,** empty it: neither its title nor a line for none is on the screen or in the
+  accessibility tree, and the space above and below is that of a list without the part. Every line for none that
+  remains is an `EmptyState`, with the same space on its left as on its right.
 
 ## Skeletons and loading
 
