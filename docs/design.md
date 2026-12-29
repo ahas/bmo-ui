@@ -238,7 +238,8 @@ whole in `docs/boundary.md`; this document says what each is for and how the lay
     down.
   - The items that stay slide to their new places within the list, judged by where each stands in
     the list's own box: a list the page moves as a whole, a head or a skeleton above it changing size
-    in the same change, slides none of its items. An item that comes unfolds from nothing where it
+    in the same change, slides none of its items. A change made while items are still coming or going
+    slides none of the others unless their order changed, since that movement is already carrying them. An item that comes unfolds from nothing where it
     lands, one that goes folds to nothing where it stood: its size along the axis, its padding and
     its border on that axis's two sides. The items around it close up as it does, so nothing jumps
     at the end: an item with one before it gives back the list's gap before it and sets its own
@@ -248,7 +249,8 @@ whole in `docs/boundary.md`; this document says what each is for and how the lay
   - A list may say its neighbouring items fold together, as what a heading opens and shuts does. In a
     column, items that stand side by side and go, or come, in one change then keep their own sizes and
     places: one line clips them all as one piece, rising from the bottom to hide them and falling to
-    show them, and what follows rides on that line. A lone item folds the same way. Opened again while
+    show them, and what follows rides on that line: one value drives both the clip and the room taken back,
+    so what follows never stands over an item not yet hidden. A lone item folds the same way. Opened again while
     it folds, a run unfolds from where the line stands, so what follows goes back without a jump.
     Every list that is not a column reading downward moves as above.
   - How a list fills is the list's own choice, and a list read a page at a time is the default. Such a

@@ -177,6 +177,11 @@ function stand(element: Element): void {
   requestAnimationFrame(() => element.classList.remove(CAME));
 }
 
+// Whether an item is still coming or going.
+function onTheMove(item: Element): boolean {
+  return item.classList.contains("bmo-list-enter-active") || leaving(item);
+}
+
 // Where each item of a list stands within the list's own box, so a list the page moves as a whole moves none of
 // its items.
 function placesIn(list: Element): Map<Element, { x: number; y: number }> {
@@ -211,18 +216,29 @@ function slide(item: HTMLElement, dx: number, dy: number): void {
   item.addEventListener("transitionend", done);
 }
 
+// Whether the items standing before and after a change, neither coming nor going, follow one another as they did.
+function keepOrder(before: Map<Element, unknown>, after: Map<Element, unknown>): boolean {
+  const kept = (item: Element) => before.has(item) && after.has(item) && !onTheMove(item);
+  const order = [...before.keys()].filter(kept);
+
+  return [...after.keys()].filter(kept).every((item, index) => item === order[index]);
+}
+
 /**
  * The slides of a moving list's items, judged by where each stands within the list rather than on the page
  * (docs/design.md, "Motion"): read where they stand before a change with `before`, and slide the ones that stayed
- * and changed place with `after`. An item coming or going is the enter and leave hooks' and slides here never.
+ * and changed place with `after`. An item coming or going is the enter and leave hooks' and slides here never,
+ * and a change made while some are still on their way slides only where the others changed their order.
  */
 export function listSlides(list: () => Element | null): { before: () => void; after: () => void } {
   let places = new Map<Element, { x: number; y: number }>();
+  let riding = false;
 
   return {
     before: () => {
       const element = list();
 
+      riding = element !== null && Array.from(element.children).some(onTheMove);
       places = element === null ? new Map() : placesIn(element);
     },
     after: () => {
@@ -230,11 +246,15 @@ export function listSlides(list: () => Element | null): { before: () => void; af
 
       if (element === null) return;
 
-      for (const [item, now] of placesIn(element)) {
-        const was = places.get(item);
-        const moving = item.classList.contains("bmo-list-enter-active") || item.classList.contains("bmo-list-leave-active");
+      const stands = placesIn(element);
 
-        if (was === undefined || moving) continue;
+      // While items come or go, those keeping their order are only being carried by that movement.
+      if (riding && keepOrder(places, stands)) return;
+
+      for (const [item, now] of stands) {
+        const was = places.get(item);
+
+        if (was === undefined || onTheMove(item)) continue;
 
         const dx = was.x - now.x;
         const dy = was.y - now.y;
@@ -250,6 +270,7 @@ export function settleItem(element: Element): void {
   const item = element as HTMLElement;
 
   Object.assign(item.style, standing(COLUMN), standing(ROW), { clipPath: "" });
+  item.style.removeProperty(FOLDED);
   item.classList.remove(RUN);
 }
 
@@ -283,14 +304,18 @@ function runsOf(items: HTMLElement[]): HTMLElement[][] {
     });
 }
 
+// How much of its run an item has folded away, from none to all: the one value its clip and the run's room follow.
+const FOLDED = "--bmo-list-folded";
+
 // What a run is clipped and drawn back by. Read off the layout's own offsets, which leave out a slide or a
 // carry still moving an item.
 interface RunFold {
   last: HTMLElement;
   // The room the run takes in the list, which the last item's trailing margin gives back.
   room: number;
-  // Each item's clip with that share of the run folded away, from none of it to all.
-  clips: { item: HTMLElement; at: (folded: number) => string }[];
+  // Each item's clip, and the last item's trailing margin, both following the share folded.
+  clips: { item: HTMLElement; clip: string }[];
+  margin: string;
 }
 
 function runFold(run: HTMLElement[]): RunFold {
@@ -306,10 +331,16 @@ function runFold(run: HTMLElement[]): RunFold {
   // A run standing first also gives back the leading margin of the item after it, as one item does.
   const following = before === null && after !== null ? marginTop(after) : 0;
 
+  // A run still moving carries its own margin here, so the stylesheet's is read with that cleared.
+  last.style.marginBottom = "";
+  const own = Number.parseFloat(getComputedStyle(last).marginBottom) || 0;
+  const room = height + gap + marginTop(first) + following + own;
+
   return {
     last,
-    room: height + gap + marginTop(first) + following,
-    clips: run.map((item, index) => ({ item, at: (folded) => `inset(0 0 ${bottoms[index]! - height * (1 - folded)}px 0)` }))
+    room,
+    margin: `calc(${own}px - var(${FOLDED}) * ${room}px)`,
+    clips: run.map((item, index) => ({ item, clip: `inset(0 0 calc(var(${FOLDED}) * ${height}px - ${height - bottoms[index]!}px) 0)` }))
   };
 }
 
@@ -321,42 +352,41 @@ interface GoingRun {
 
 // Folds a run from where it stands now, so one still unfolding turns back from there.
 function foldRun(items: HTMLElement[]): GoingRun {
-  const { last, room, clips } = runFold(items);
+  const { last, room, clips, margin } = runFold(items);
 
-  for (const { item, at } of clips) {
+  for (const { item, clip } of clips) {
     item.classList.add(RUN);
-    item.style.clipPath = at(0);
+    item.style.clipPath = clip;
+    item.style.setProperty(FOLDED, "0");
   }
 
+  last.style.marginBottom = margin;
   void last.offsetHeight;
 
-  for (const { item, at } of clips) item.style.clipPath = at(1);
-
-  last.style.marginBottom = `${-room}px`;
+  for (const { item } of clips) item.style.setProperty(FOLDED, "1");
 
   return { items, room };
 }
 
 // Unfolds a run from nothing, or from the room a run going from the same place still took.
 function unfoldRun(items: HTMLElement[], left: number): void {
-  const { last, room, clips } = runFold(items);
+  const { last, room, clips, margin } = runFold(items);
   const folded = room > 0 ? Math.min(Math.max(1 - left / room, 0), 1) : 1;
 
-  for (const { item, at } of clips) {
+  for (const { item, clip } of clips) {
     item.classList.add(RUN);
     item.style.transition = "none";
-    item.style.clipPath = at(folded);
+    item.style.clipPath = clip;
+    item.style.setProperty(FOLDED, String(folded));
   }
 
-  last.style.marginBottom = `${-room * folded}px`;
+  last.style.marginBottom = margin;
   void last.offsetHeight;
 
-  for (const { item, at } of clips) {
+  for (const { item } of clips) {
     item.style.transition = "";
-    item.style.clipPath = at(0);
+    item.style.setProperty(FOLDED, "0");
   }
-
-  last.style.marginBottom = "";
 }
 
 // Moves what one change collected: each run of a column as one piece, an item of any other list by its own box.
@@ -408,9 +438,9 @@ export function gatheredFolds(filling: () => "stands" | "unfolds"): { hooks: Tra
       left.clear();
 
       for (const { items, room } of going) {
-        const margin = Number.parseFloat(getComputedStyle(items[items.length - 1]!).marginBottom) || 0;
+        const folded = Number.parseFloat(getComputedStyle(items[0]!).getPropertyValue(FOLDED)) || 0;
 
-        left.set(items[0]!.previousElementSibling, room + margin);
+        left.set(items[0]!.previousElementSibling, room * (1 - folded));
       }
     },
     move: () => {

@@ -1252,8 +1252,19 @@
     width var(--bmo-motion-unfold) var(--bmo-ease-move),
     padding var(--bmo-motion-unfold) var(--bmo-ease-move),
     border-width var(--bmo-motion-unfold) var(--bmo-ease-move),
-    margin var(--bmo-motion-unfold) var(--bmo-ease-move),
-    clip-path var(--bmo-motion-unfold) var(--bmo-ease-move);
+    margin var(--bmo-motion-unfold) var(--bmo-ease-move);
+}
+
+/* An item of a run folding together is clipped, and the run's room taken back, by one value alone, so the two
+   cannot drift apart while they move. */
+@property --bmo-list-folded {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.bmo-list-together > .bmo-list-run {
+  transition: --bmo-list-folded var(--bmo-motion-unfold) var(--bmo-ease-move);
 }
 
 /* A run folding together draws what follows it up over itself, which would otherwise leave the box

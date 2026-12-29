@@ -499,7 +499,8 @@ Every token is a custom property stated by the layer's stylesheet on the root un
 - **Utilities:** `rounded-inherit`, `focus-inset`, `pair-list`.
 - **Classes:** `tabular-nums` at geometric precision; `badge-ink`; `focus-bar`; `marquee`,
   `marquee-line` and `marquee-line--moving`; the moving list's and the tab slide's transition
-  classes under `bmo-list-*` (the sortable list's carry among them) and `bmo-slide-*`.
+  classes under `bmo-list-*` (the sortable list's carry among them) and `bmo-slide-*`, and
+  `--bmo-list-folded`, the share of a run folded away, which the moving list sets on the run's items.
 - **Rendered text:** inside a host's container carrying `markdown`, the layer styles a fenced block,
   its box with the copy button, its language head, a diagram's figure and a chart's, under the classes
   `markdown-code`, `markdown-code-head`, `markdown-code-language`, `markdown-copy`,

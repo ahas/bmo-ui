@@ -16,7 +16,7 @@ export interface HeldSize {
 }
 
 // The properties a part of the content changes its size by while it folds or unfolds.
-const SIZE_PROPERTY = /^(width|height|min-width|min-height|max-width|max-height|inline-size|block-size|flex-basis|padding|margin|border-.*width)/;
+const SIZE_PROPERTY = /^(width|height|min-width|min-height|max-width|max-height|inline-size|block-size|flex-basis|padding|margin|border-.*width|--bmo-list-folded)/;
 
 // Whether a part of the content is changing its own size by a transition now. A turning mark, a
 // colour or a slide changes no size and is not counted.
