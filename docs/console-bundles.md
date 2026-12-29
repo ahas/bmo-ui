@@ -337,6 +337,10 @@ on any release from that bound up to its own.
 - **The screen's foot.** A bar a screen stands at its foot for the reader to act from — an input bar, a row of
   keys — carries the attribute `data-screen-foot`. What a console floats over the page area of its own accord
   stands above every element so marked, so it never covers that bar until the reader moves it there.
+- **The screen's head.** A bar a screen keeps standing right under its title bar for the reader to act from — a
+  find or selection row, a toolbar — carries the attribute `data-screen-head` while it stands there. What a
+  console floats over the page area of its own accord stands below every element so marked, so it does not cover
+  that bar until the reader moves it there.
 - **Notices.** A console that raises notices reads the service's event stream for the kinds under
   `pushKinds`: a read of `<apiPrefix>/events` on the console's credential alone, with no `Owner-Role` and no
   `Owner-Key`. The service answers that path outside its console-face guard and sends every event only where the
@@ -594,6 +598,9 @@ under `calls`, and its screens hand the module texts and a language.
 - **It keeps a screen's foot clear,** standing whatever it floats over the page area of its own accord above every
   element carrying `data-screen-foot` ("How a bundle mounts", the screen's foot), so it does not cover a screen's
   foot bar until the reader moves it there.
+- **It keeps a screen's head clear,** standing whatever it floats over the page area of its own accord below every
+  element carrying `data-screen-head` ("How a bundle mounts", the screen's head), so it does not cover a screen's
+  head bar until the reader moves it there.
 - **It places a bundle's entry in the section its manifest names,** where its sidebar parts entries into sections
   ("How a bundle mounts", the sidebar section), for each reader the section named for the role they hold where the
   manifest names one, reading the section from the manifest alone and keeping no list of its own of which bundle
