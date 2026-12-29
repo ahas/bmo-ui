@@ -1,6 +1,8 @@
 // Playing what a screen holds: a sound in the layer's own player and a video in the browser's,
 // each where it stands. The address a sound plays from is the host's, taken as given.
 
+import { computed, reactive, shallowRef } from "vue";
+
 // What of a player the rule below touches.
 export interface Playing {
   paused: boolean;
@@ -15,6 +17,59 @@ export function playAlone(started: Playing, players: Iterable<Playing>): void {
       player.pause();
     }
   }
+}
+
+/** What of a player's element a held bar touches. */
+export interface HeldMedia extends Playing {
+  play: () => Promise<void>;
+}
+
+/** The hold a pointer has on a playback bar: the playback stands still until that pointer lets go. */
+export interface BarHold {
+  readonly held: boolean;
+  grab: (pointerId: number) => void;
+  release: (pointerId: number) => void;
+  /** Ends the hold without playing on, as where the media is left. */
+  drop: () => void;
+}
+
+export function createBarHold(media: () => HeldMedia | null, refused: () => void): BarHold {
+  const hold = shallowRef<{ pointerId: number; media: HeldMedia; playing: boolean } | null>(null);
+
+  return reactive({
+    held: computed(() => hold.value !== null),
+    grab: (pointerId: number) => {
+      const element = media();
+
+      if (hold.value !== null || element === null) return;
+
+      hold.value = { pointerId, media: element, playing: !element.paused };
+      element.pause();
+    },
+    release: (pointerId: number) => {
+      const ended = hold.value;
+
+      if (ended === null || ended.pointerId !== pointerId) return;
+
+      hold.value = null;
+
+      if (!ended.playing) return;
+
+      ended.media.play().catch(() => {
+        if (hold.value === null && media() === ended.media && ended.media.paused) refused();
+      });
+    },
+    drop: () => {
+      hold.value = null;
+    }
+  });
+}
+
+// Reaching the end ends a playback, so a held place stops this far short of it.
+const HELD_SHORT_S = 0.1;
+
+export function heldPlace(seconds: number, length: number): number {
+  return Math.max(0, Math.min(seconds, length - HELD_SHORT_S));
 }
 
 // Where a sound stands, as a player reads it: minutes and seconds, each in two places, and hours in

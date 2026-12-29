@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { BRIGHTNESS_MAX, BRIGHTNESS_MIN, brightnessFrom, dragAxis, DOUBLE_TAP_MS, heldSpeed, levelFrom, overlayOpen, seekFrom, sideOf, tapMatches } from "~/domain/video-gestures";
+import { attachGestures, BRIGHTNESS_MAX, BRIGHTNESS_MIN, brightnessFrom, dragAxis, DOUBLE_TAP_MS, heldSpeed, levelFrom, overlayOpen, seekFrom, sideOf, tapMatches } from "~/domain/video-gestures";
 
 // How a finger on the video player's picture is read, apart from the element it drives: which half it landed on, what a travel
 // makes of it, where a drag lands, and how fast a held finger plays.
@@ -60,6 +60,71 @@ describe("where a horizontal drag lands", () => {
   test("stands still where the length is unknown or the picture has no width", () => {
     expect(seekFrom(30, 200, 400, null)).toBeNull();
     expect(seekFrom(30, 200, 0, 100)).toBeNull();
+  });
+});
+
+describe("a drag's hold on the position", () => {
+  function reading() {
+    const picture = document.createElement("video");
+    const told: string[] = [];
+
+    picture.getBoundingClientRect = () => new DOMRect(0, 0, 400, 200);
+
+    const reader = attachGestures(picture, {
+      length: () => 100,
+      speed: () => 1,
+      volume: () => 1,
+      setVolume: () => undefined,
+      brightness: () => 1,
+      setBrightness: () => undefined,
+      onTime: () => undefined,
+      onSeekStart: (pointerId) => told.push(`start ${pointerId}`),
+      onSeekEnd: (pointerId) => told.push(`end ${pointerId}`),
+      onCue: () => undefined,
+      onSettled: () => undefined,
+      onTap: () => undefined,
+      wake: () => undefined,
+      blocked: () => false
+    });
+    const finger = (type: string, x: number, y: number) =>
+      picture.dispatchEvent(new PointerEvent(type, { pointerType: "touch", isPrimary: true, pointerId: 7, clientX: x, clientY: y }));
+
+    return { reader, finger, told };
+  }
+
+  test("starts once a drag goes sideways and ends once as it lifts or is cancelled", () => {
+    for (const ending of ["pointerup", "pointercancel"]) {
+      const { reader, finger, told } = reading();
+
+      finger("pointerdown", 100, 100);
+      finger("pointermove", 200, 100);
+      finger("pointermove", 250, 100);
+      finger(ending, 250, 100);
+      reader.dispose();
+
+      expect(told).toEqual(["start 7", "end 7"]);
+    }
+  });
+
+  test("ends where the reader goes while the finger is still down", () => {
+    const { reader, finger, told } = reading();
+
+    finger("pointerdown", 100, 100);
+    finger("pointermove", 200, 100);
+    reader.dispose();
+
+    expect(told).toEqual(["start 7", "end 7"]);
+  });
+
+  test("never starts for a vertical drag", () => {
+    const { reader, finger, told } = reading();
+
+    finger("pointerdown", 100, 100);
+    finger("pointermove", 100, 180);
+    finger("pointerup", 100, 180);
+    reader.dispose();
+
+    expect(told).toEqual([]);
   });
 });
 

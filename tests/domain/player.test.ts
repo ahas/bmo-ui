@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { auraOf, AURA_STILL, buttonAfter, easedLoudness, knownLength, loudnessOf, playAlone, playClock } from "~/domain/player";
+import { auraOf, AURA_STILL, buttonAfter, createBarHold, easedLoudness, heldPlace, knownLength, loudnessOf, playAlone, playClock } from "~/domain/player";
 
 import type { PlayerButton, PlayerSignal } from "~/domain/player";
 
@@ -35,6 +35,97 @@ describe("one thing playing at a time", () => {
     playAlone(started, [started, stopped]);
 
     expect(stopped.pauses).toBe(0);
+  });
+});
+
+describe("a held playback bar", () => {
+  function held(paused: boolean, answer: () => Promise<void> = () => Promise.resolve()) {
+    const media = {
+      paused,
+      plays: 0,
+      pause: () => {
+        media.paused = true;
+      },
+      play: () => {
+        media.plays += 1;
+        media.paused = false;
+
+        return answer();
+      }
+    };
+    let refusals = 0;
+    const hold = createBarHold(
+      () => media,
+      () => {
+        refusals += 1;
+      }
+    );
+
+    return { media, hold, refusals: () => refusals };
+  }
+
+  test("pauses what plays and plays it on once let go", () => {
+    const { media, hold } = held(false);
+
+    hold.grab(1);
+    expect([hold.held, media.paused]).toEqual([true, true]);
+
+    hold.release(1);
+    expect([hold.held, media.paused, media.plays]).toEqual([false, false, 1]);
+  });
+
+  test("leaves what was paused paused", () => {
+    const { media, hold } = held(true);
+
+    hold.grab(1);
+    hold.release(1);
+
+    expect([media.paused, media.plays]).toEqual([true, 0]);
+  });
+
+  test("answers only the pointer that grabbed it, and only once", () => {
+    const { media, hold } = held(false);
+
+    hold.grab(1);
+    hold.grab(2);
+    hold.release(2);
+    expect([hold.held, media.plays]).toEqual([true, 0]);
+
+    // The press's end and then its lost capture.
+    hold.release(1);
+    hold.release(1);
+    expect(media.plays).toBe(1);
+  });
+
+  test("never plays what it drops", () => {
+    const { media, hold } = held(false);
+
+    hold.grab(1);
+    hold.drop();
+    hold.release(1);
+
+    expect([hold.held, media.plays]).toEqual([false, 0]);
+  });
+
+  test("tells of a play refused on letting go", async () => {
+    const refusal = Promise.reject(new Error("refused"));
+    const { media, hold, refusals } = held(false, () => {
+      media.paused = true;
+
+      return refusal;
+    });
+
+    hold.grab(1);
+    hold.release(1);
+    await refusal.catch(() => undefined);
+
+    expect(refusals()).toBe(1);
+  });
+
+  test("keeps a held place short of the end and inside the start", () => {
+    expect(heldPlace(30, 100)).toBe(30);
+    expect(heldPlace(100, 100)).toBeCloseTo(99.9);
+    expect(heldPlace(0, 0.05)).toBe(0);
   });
 });
 

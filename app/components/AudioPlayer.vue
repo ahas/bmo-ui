@@ -19,7 +19,7 @@
       @play="started"
       @playing="playingNow"
       @waiting="hear('waiting')"
-      @pause="hear('pause')"
+      @pause="paused"
       @ended="ended"
       @error="failed"
     />
@@ -60,6 +60,7 @@
         @pointermove="drag"
         @pointerup="letGo"
         @pointercancel="dropped"
+        @lostpointercapture="dropped"
         @touchstart.stop
         @contextmenu.stop.prevent
         @keydown="stepped"
@@ -145,7 +146,7 @@
 </template>
 
 <script setup lang="ts">
-import { auraOf, AURA_STILL, buttonAfter, easedLoudness, knownLength, loudnessOf, playAlone, playClock } from "../domain/player";
+import { auraOf, AURA_STILL, buttonAfter, createBarHold, easedLoudness, heldPlace, knownLength, loudnessOf, playAlone, playClock } from "../domain/player";
 import { useNarrow } from "../domain/screen";
 import { TAP_FFT, tapOf } from "../domain/sound-tap";
 import { useVolume } from "../domain/volume";
@@ -204,6 +205,13 @@ const told = ref<number | null>(null);
 // Where the waveform is being dragged to; the sound moves there once the drag lets go, so the clock
 // follows the finger without the sound stuttering along behind it.
 const scrub = ref<number | null>(null);
+// The pointer dragging the waveform, which holds the sound still. While it holds, the button says whether the
+// sound plays on once let go.
+let scrubbing: number | null = null;
+const hold = createBarHold(
+  () => element.value,
+  () => hear("refused")
+);
 const levels = ref<number[] | null>(null);
 const decodedSeconds = ref<number | null>(null);
 const count = ref(0);
@@ -279,7 +287,7 @@ function suspended(): void {
 function toggle(): void {
   const audio = element.value;
 
-  if (audio === null) {
+  if (audio === null || hold.held) {
     return;
   }
 
@@ -287,7 +295,10 @@ function toggle(): void {
     startedFrom = audio.currentTime;
     hear("pressed");
     audio.play().catch(() => {
-      hear("refused");
+      // A hold taken while the sound was starting rejects this play, and will play on itself.
+      if (!hold.held && audio.paused) {
+        hear("refused");
+      }
     });
   } else {
     audio.pause();
@@ -296,6 +307,13 @@ function toggle(): void {
 
 function hear(signal: PlayerSignal): void {
   button.value = buttonAfter(button.value, signal);
+}
+
+// A pause event arrives late: one a hold raised may land once the sound plays on.
+function paused(): void {
+  if (!hold.held && element.value?.paused !== false) {
+    hear("pause");
+  }
 }
 
 function ticked(): void {
@@ -368,30 +386,43 @@ function placeOf(event: PointerEvent): number {
 }
 
 function grab(event: PointerEvent): void {
-  if (!seekable.value || event.button !== 0) {
+  if (!seekable.value || event.button !== 0 || hold.held) {
     return;
   }
 
   wave.value?.setPointerCapture(event.pointerId);
+  scrubbing = event.pointerId;
   scrub.value = placeOf(event);
+  hold.grab(event.pointerId);
 }
 
 function drag(event: PointerEvent): void {
-  if (scrub.value !== null) {
+  if (scrub.value !== null && event.pointerId === scrubbing) {
     scrub.value = placeOf(event);
   }
 }
 
-function letGo(): void {
-  if (scrub.value !== null) {
-    seekTo(scrub.value);
+function letGo(event: PointerEvent): void {
+  if (event.pointerId !== scrubbing) {
+    return;
+  }
+
+  if (scrub.value !== null && length.value !== null) {
+    // A sound playing on from its very end would finish and start over.
+    seekTo(button.value === "play" ? scrub.value : heldPlace(scrub.value, length.value));
   }
 
   scrub.value = null;
+  hold.release(event.pointerId);
 }
 
-function dropped(): void {
+function dropped(event: PointerEvent): void {
+  if (event.pointerId !== scrubbing) {
+    return;
+  }
+
   scrub.value = null;
+  hold.release(event.pointerId);
 }
 
 function stepped(event: KeyboardEvent): void {
@@ -574,6 +605,7 @@ function awaitNear(): void {
 watch(
   () => props.src,
   () => {
+    hold.drop();
     told.value = null;
     decodedSeconds.value = null;
     levels.value = null;
@@ -613,6 +645,7 @@ onMounted(() => {
 
 // Leaving the screen takes the player with it, and a sound going stops there.
 onBeforeUnmount(() => {
+  hold.drop();
   element.value?.pause();
   near?.disconnect();
   sized?.disconnect();

@@ -1,4 +1,5 @@
 import { followSurface, pressTravelled, useLongPress } from "./longpress";
+import { heldPlace } from "./player";
 import { SKIP_SECONDS, skipTo } from "./video";
 
 // What a finger on the video player's picture does (`docs/components.md`, "The video player"): a tap brings or
@@ -106,6 +107,10 @@ export interface GestureSpec {
   setBrightness: (level: number) => void;
   /** The position as the picture now stands at it, while a finger moves it. */
   onTime: (seconds: number) => void;
+  /** A finger's drag has settled as one that moves the position. */
+  onSeekStart?: (pointerId: number) => void;
+  /** That drag's press has ended, however it ended. */
+  onSeekEnd?: (pointerId: number) => void;
   /** The cue to stand over the picture, or none. */
   onCue: (cue: PlayerCue | null) => void;
   /** What a finished gesture did, said once. */
@@ -184,6 +189,10 @@ export function attachGestures(picture: HTMLVideoElement, spec: GestureSpec): Ge
     spec.onSettled({ kind: "hold", speed: spec.speed() });
   }
 
+  function endSeek(ended: Press): void {
+    if (ended.axis === "seek") spec.onSeekEnd?.(ended.pointerId);
+  }
+
   function hold(): void {
     if (press === null || press.held || press.axis !== null) return;
 
@@ -244,15 +253,17 @@ export function attachGestures(picture: HTMLVideoElement, spec: GestureSpec): Ge
       if (axis === null) return;
 
       press.axis = axis === "seek" ? "seek" : press.side === "left" ? "brightness" : "volume";
+
+      if (press.axis === "seek") spec.onSeekStart?.(press.pointerId);
     }
 
     if (press.axis === "seek") {
       const length = spec.length();
       const to = seekFrom(press.startTime, dx, press.width, length);
 
-      if (to === null) return;
+      if (to === null || length === null) return;
 
-      picture.currentTime = to;
+      picture.currentTime = heldPlace(to, length);
       spec.onTime(to);
       setCue({ kind: "seek", seconds: to, from: press.startTime, length, by: null });
     } else if (press.axis === "volume") {
@@ -322,6 +333,7 @@ export function attachGestures(picture: HTMLVideoElement, spec: GestureSpec): Ge
 
     press = null;
     settle(ended, event.timeStamp);
+    endSeek(ended);
   }
 
   function cancel(event: PointerEvent): void {
@@ -338,6 +350,8 @@ export function attachGestures(picture: HTMLVideoElement, spec: GestureSpec): Ge
 
       if (cue !== null) settleCue(cue);
     }
+
+    endSeek(ended);
   }
 
   function preventMenu(event: Event): void {
@@ -363,6 +377,9 @@ export function attachGestures(picture: HTMLVideoElement, spec: GestureSpec): Ge
       if (cueTimer !== null) clearTimeout(cueTimer);
 
       if (press?.holding) picture.playbackRate = spec.speed();
+      if (press !== null) endSeek(press);
+
+      press = null;
     }
   };
 }

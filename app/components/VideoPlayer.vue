@@ -130,6 +130,10 @@
           aria-keyshortcuts="ArrowLeft ArrowRight"
           :disabled="length === null"
           @update:model-value="seek"
+          @pointerdown.capture="grabBar"
+          @pointerup="releaseBar"
+          @pointercancel="releaseBar"
+          @lostpointercapture="releaseBar"
         />
         <span data-video-clock class="shrink-0 text-white">{{ playClock(current) }} / {{ playClock(length ?? 0) }}</span>
       </div>
@@ -218,12 +222,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, useTemplateRef, watch } from "vue";
+import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { useBarGathers } from "../domain/actionbar";
 import { followSurface } from "../domain/longpress";
-import { knownLength, playAlone, playClock } from "../domain/player";
+import { createBarHold, heldPlace, knownLength, playAlone, playClock } from "../domain/player";
 import { useNarrow } from "../domain/screen";
 import { closeLayer, listenForBack, openLayer } from "../domain/layers";
 import { CONTROLS_IDLE_MS, CUE_LINE_OVER_CONTROLS, NUDGE_SECONDS, SAVE_EVERY_MS, SKIP_SECONDS, SPEEDS, VOLUME_STEP, hostControlFor, keyAction, nextCardLead, nextTurn, otherOrientation, skipTo, speedText, steppedVolume, toggledTrack, turnedBox } from "../domain/video";
@@ -315,6 +319,16 @@ const brightness = ref(1);
 const cue = ref<PlayerCue | null>(null);
 // Where a touch last landed, so the browser's own double-click after two taps opens no full screen.
 let lastTouchAt = Number.NEGATIVE_INFINITY;
+// The seek bar or a finger on the picture holding the position. While it holds, `playing` says whether the video
+// plays on once let go.
+const hold = createBarHold(
+  () => videoRef.value,
+  () => {
+    if (playing.value) onPause();
+  }
+);
+// Ahead of the gesture reader's own teardown, which lets go and would play on a video being left.
+onBeforeUnmount(hold.drop);
 
 // Whether the reader sent the card offering the next video away; moving back before its moment brings it again.
 const nextDismissed = ref(false);
@@ -324,7 +338,7 @@ const secondsLeft = computed(() => Math.max(0, Math.ceil((length.value ?? 0) - c
 const nextCard = computed(() => nextLead.value !== null && started.value && !failed.value && !nextDismissed.value && secondsLeft.value > 0 && secondsLeft.value <= nextLead.value);
 // A menu or a tooltip opened in full screen stands inside the player, which is all the browser shows.
 const portal = computed(() => (fullscreen.value ? (rootRef.value ?? true) : true));
-const controlsShown = computed(() => !playing.value || awake.value || failed.value);
+const controlsShown = computed(() => !playing.value || awake.value || failed.value || hold.held);
 const muteIcon = computed(() => volumeIcon(volume.heard.value));
 
 function volumeIcon(level: number): string {
@@ -408,6 +422,8 @@ watch(controlsShown, () => placeCues());
 watch(
   () => [props.src, props.video] as const,
   (_now, [, left]) => {
+    hold.drop();
+
     if (started.value) emit("position", left, videoRef.value?.currentTime ?? current.value);
 
     stopSaving();
@@ -480,7 +496,7 @@ function wake(): void {
 function toggle(): void {
   const element = videoRef.value;
 
-  if (!element) return;
+  if (!element || hold.held) return;
 
   if (element.paused) void element.play().catch(() => undefined);
   else element.pause();
@@ -545,6 +561,10 @@ usePlayerGestures({
   onCue: (next) => {
     cue.value = next;
   },
+  onSeekStart: (pointerId) => {
+    if (length.value !== null) hold.grab(pointerId);
+  },
+  onSeekEnd: hold.release,
   onSettled: announceGesture,
   onTap: () => {
     if (!hiddenAtPress) awake.value = false;
@@ -568,8 +588,17 @@ function seek(value: number | undefined): void {
 
   if (!element || value === undefined) return;
 
-  element.currentTime = value;
+  element.currentTime = hold.held && length.value !== null ? heldPlace(value, length.value) : value;
   current.value = value;
+}
+
+function grabBar(event: PointerEvent): void {
+  if (event.button === 0 && length.value !== null) hold.grab(event.pointerId);
+}
+
+function releaseBar(event: PointerEvent): void {
+  hold.release(event.pointerId);
+  wake();
 }
 
 // The picture's own quarter turns, and the player's size it is fitted to, where the screen's orientation cannot turn it.
@@ -652,6 +681,8 @@ function onMetadata(): void {
 }
 
 function onTime(): void {
+  if (hold.held) return;
+
   current.value = videoRef.value?.currentTime ?? 0;
 }
 
@@ -671,17 +702,31 @@ function tell(): void {
 function onPlay(): void {
   const element = videoRef.value;
 
+  if (hold.held) {
+    element?.pause();
+
+    return;
+  }
+
   if (element) playAlone(element, document.querySelectorAll<HTMLMediaElement>("[data-player]"));
+
+  // A video let go of plays on as it did: nothing new is said.
+  if (playing.value) return;
 
   started.value = true;
   playing.value = true;
   wake();
   say(t("common.action.play"));
   stopSaving();
-  saving = setInterval(tell, SAVE_EVERY_MS);
+  saving = setInterval(() => {
+    if (!hold.held) tell();
+  }, SAVE_EVERY_MS);
 }
 
 function onPause(): void {
+  // A pause event arrives late: one a hold raised may land once the video plays on.
+  if (hold.held || videoRef.value?.paused === false) return;
+
   playing.value = false;
   stopSaving();
   if (!videoRef.value?.ended) say(t("common.action.pause"));

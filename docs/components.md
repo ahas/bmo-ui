@@ -1407,6 +1407,10 @@ component's.
   standing, since a spinning button takes no press and the one press that must always work there is
   the one that stops it. A press the browser refuses, the end, a failure and a stop from elsewhere
   stand it at play again.
+- **A held waveform holds the sound.** While a mouse or a finger holds it, the sound stands still, the
+  accent and the clock stand at the held place, and the button does not change. Letting go plays on
+  from there where it was playing and leaves it paused where it was paused. A cancelled or lost press
+  does the same, the sound standing where it stood before the press.
 - **`AudioPlayer`'s volume stands beside its download:** a button whose icon says how loud the players
   play opens a popover holding a mute toggle and a volume slider. The popover closes on a press away and
   on Escape, the focus going back to the button, and the keyboard reaches all of it: the toggle by Tab,
@@ -1481,6 +1485,12 @@ a message holds, which opens the full player large.
   or pauses, and a double press takes it to full screen. A finger's tap shows hidden controls and
   hides standing ones: the press is read on its way down through the player, before the gesture
   reader brings the controls itself, so the tap that brought them does not hide them.
+- **A held position holds the video.** While the position bar is held, by a mouse or a finger, or a
+  finger drags the picture sideways, playback stands still: the thumb, the picture and the clock stand
+  at the held place, the controls stay and the button does not change. Letting go plays on from there
+  where it was playing and leaves it paused where it was paused; a cancelled or lost press does the
+  same. A held place stops just short of the end, so no video ends or gives way to the next while it
+  is held.
 - **A finger on the picture** takes the player's gestures. A double tap on its left or right half
   skips ten seconds back or forward; a held finger, by the layer's one long press, plays at twice the
   chosen speed, never under two nor over four times, until it lifts; a horizontal drag moves the
