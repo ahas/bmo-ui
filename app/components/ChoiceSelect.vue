@@ -10,8 +10,9 @@
        choice of nothing, keyed by the empty string, is listed and chosen as every choice is. The field stands at the top of the opened list
        with the pack's words for a search, takes the focus unless a finger opened it, and matches what
        each choice shows, its hits marked where they stand. A choice shows the line under its label only
-       where another choice of the list shows the same label, and the list stands at the control's
-       width, a label or a line longer than that cut at its end. An empty list says whether nothing matched,
+       where another choice of the list shows the same label. The list is as wide as the layer's theme
+       says a select's is, and while it stands open it never narrows: the width it has is read before
+       its choices change and held as its least. An empty list says whether nothing matched,
        nothing is there or the road refused, and the road's first answer, or the first choices the
        screen says are on their way, is awaited under a skeleton line. The list opens against the
        control's leading edge, and against its trailing edge where the leading one leaves it no room.
@@ -194,7 +195,17 @@ const words = ref("");
 // then and the list being placed on the screen move none of its choices.
 const moving = ref(false);
 
+// The width the open list has stood at, held as its least so that fewer choices never narrow it.
+const held = ref<string>();
+
+function holdWidth(): void {
+  const list = menu.value?.viewportRef?.closest("[data-slot=content]");
+
+  if (list) held.value = getComputedStyle(list).width;
+}
+
 function takeWords(now: string): void {
+  holdWidth();
   moving.value = true;
   words.value = now;
   if (cuts.value) void nextTick(endTyped);
@@ -204,6 +215,7 @@ function followOpen(open: boolean): void {
   if (open) {
     moving.value = false;
     words.value = "";
+    held.value = undefined;
   } else if (takesOnClose.value) {
     takeValues([words.value]);
   }
@@ -342,6 +354,8 @@ function fromListScope<Scope extends object>(name: string, scope: Scope | undefi
 }
 
 function takeChosen(value: unknown): void {
+  holdWidth();
+
   const chosen = fromList(value);
 
   keepChosen(chosen);
@@ -372,7 +386,7 @@ const offered = computed(() => (props.createItem && !finding.value ? typedValue(
 // The library's select menu holds the list open once its new value is chosen, as it must for a list of
 // several values. A list of one value closes as it does on any choice: through its control, as a press
 // on the control closes an open list, so the menu hears its list close as it hears any closing.
-const menu = useTemplateRef<{ triggerRef?: HTMLElement }>("menu");
+const menu = useTemplateRef<{ triggerRef?: HTMLElement; viewportRef?: HTMLElement | null }>("menu");
 
 function takeOffered(): void {
   if (offered.value === null) return;
@@ -479,8 +493,14 @@ const awaited = computed(() => finding.value || (loadingOwn.value && !landed.val
 
 // The list opens against the control's leading edge unless the screen says where. Where that edge
 // leaves the list no room on the screen, the library tries the trailing edge before it slides the
-// list along, which it otherwise does first.
-const content = computed(() => ({ align: "start" as const, prioritizePosition: true, ...(attrs.content as object | undefined) }));
+// list along, which it otherwise does first. A held width stands over the theme's least width, so it
+// keeps the control's width under it, which may have grown with the values chosen.
+const content = computed(() => {
+  const own = attrs.content as { style?: object } | undefined;
+  const least = held.value === undefined ? {} : { minWidth: `min(max(${held.value}, var(--reka-combobox-trigger-width)), calc(100vw - 1rem))` };
+
+  return { align: "start" as const, prioritizePosition: true, ...own, style: { ...own?.style, ...least } };
+});
 
 // The library names what is chosen from the list it shows, which the words typed may have narrowed
 // past the chosen choice; the control names it from every choice the select knows instead, in the

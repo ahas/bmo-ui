@@ -287,9 +287,9 @@ default; a screen supplies what it holds and what a press means there. Every exp
 - **Dropdowns** open against the edge of the control that opened them. A menu dropped from a button
   is exactly as wide as its longest item and never wider than the screen less a gutter each side, its
   items scrolling sideways together past that, and an item's trailing column takes no room on a row
-  that has none. A list that drops for a value it shows, a select or an input with a list, is exactly
-  its control's width, its choices cut at their end ("Choosing a value"). The layer's overrides of the
-  library state this once.
+  that has none. A select's list is never narrower than its control and widens to its longest choice
+  up to a limit, and a list on a field being written in is exactly that field's width ("Choosing a
+  value"). The layer's overrides of the library state this once.
 - **The toolbar** (`ToolBar`) binds the information and buttons for one target in one line, flush
   against it. It fills its container end to end, its borders continue the rows it touches, and its
   items are cells parted by dividers. What does not fit scrolls sideways within it. A cell pushed to
@@ -689,10 +689,14 @@ default; a screen supplies what it holds and what a press means there. Every exp
 - **The list opens against the control's leading edge,** as every dropdown does (see "Tab bar and
   toolbar"), and against its trailing edge where the leading one leaves the list no room on the
   screen. Only a list that fits against neither edge is slid back inside the screen.
-- **The list is its control's width,** never wider than the screen less a gutter each side, so it
-  lines up under what it replaces. A choice's label and the line under it are one line each, cut at
-  their end past that width; a screen gives the control the width its labels need. The search field
-  fills the list's width.
+- **The list is never narrower than its control and widens to its longest choice.** It stops at the
+  smaller of 20rem and the screen less a gutter each side, and a control wider than that limit gives
+  the list its own width, never past the screen. A choice's label and the line under it are one line
+  each; one longer than the list is cut at its end, and the cut line's tooltip says it whole
+  ("Tooltips"). While the list stands open it never narrows, so typing does not make its width jump.
+  The search field, an empty list's words and the entry offering a new value fill the list's width
+  and never widen it. A list on a field being written in (the library's input menu) is that field's
+  width.
 - **The line under a label tells apart choices of one name.** A choice shows it only where another
   choice of the list standing shows the same label, its ends trimmed and its letter case folded: the
   list handed, or over a road the last answer. A line on a choice whose label is its own is not

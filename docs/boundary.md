@@ -467,6 +467,8 @@ Every token is a custom property stated by the layer's stylesheet on the root un
   layer as the neutral's 600 in the light mode and its 400 in the dark.
 - **Width:** `--ui-container`, 48rem, the reading width and the widest the message island stands; `--bmo-inset`, a container's own side room,
   added outside the reading width.
+- **Layer:** `--bmo-layer-tip`, 110, the stacking order of the page's tooltips. A host whose lists or
+  other overlays stand higher raises it past them.
 - **Height:** the library's `--ui-header-height`, 3rem, one height for a top bar and a panel's head.
 - **Side list head:** `--bmo-list-head`, the height of a side list's head, a tab row's 3rem, stated on
   the body of a `ChoiceSidebar` while the list stands beside it and nowhere else; the shared table's
@@ -551,7 +553,7 @@ Every token is a custom property stated by the layer's stylesheet on the root un
   14-pixel floor with `badge-ink`; soft and subtle alerts with `badge-ink` and their description at
   full colour; the tooltip at caption size; focus inside clipping rows; the reading width on the
   dashboard panel and the container's inset outside it; no floor on the panel or the sidebar;
-  a value's list at its control's width with its choices cut at their end, a menu as wide as its longest item and no wider than the screen, their rows padded and spaced on the 4px grid; a select menu's search field taking the elevated background while it holds the focus; a field's description under its control, giving its place to the field's error; dialogs growing out of their
+  a select's list no narrower than its control and widening to its longest choice up to a limit, an input menu's list at its field's width, both with their choices cut at their end, a menu as wide as its longest item and no wider than the screen, their rows padded and spaced on the 4px grid; a select menu's search field taking the elevated background while it holds the focus; a field's description under its control, giving its place to the field's error; dialogs growing out of their
   control, standing at once when they fill the screen, keeping one padding in their head, body
   and foot at every width, and their close in the head's row on the title's centre line; sheets
   clear of the safe area; popovers held to their room; the message bar's focus on its bar; text

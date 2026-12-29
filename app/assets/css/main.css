@@ -933,6 +933,8 @@
   --ui-container: 48rem;
   /* A top bar and the heads of the panels beside it, one height across the window. */
   --ui-header-height: 3rem;
+  /* The page's tooltips; a host whose overlays stand higher raises it. */
+  --bmo-layer-tip: 110;
 }
 
 /* How much of the window is actually on the screen, and where that part begins (`docs/design.md`,

@@ -20,7 +20,7 @@ const SKIP_WAIT_MS = 300;
 // A layer is mounted with the app, before any dialog or notice opens, so its tooltip is put in front
 // of them all by its stacking order rather than its place in the page: what it names is always the
 // one in front, a notice's included.
-export const PAGE_TIP_UI = { ...TOOLTIP_UI, content: `${TOOLTIP_UI.content} z-[110]` };
+export const PAGE_TIP_UI = { ...TOOLTIP_UI, content: `${TOOLTIP_UI.content} z-(--bmo-layer-tip)` };
 
 // How the tooltip now standing was brought up, which says what puts it away.
 export type PageTipBy = "pointer" | "focus" | "finger";

@@ -21,17 +21,21 @@ function menu() {
   };
 }
 
-// What every list dropped for a value its control shows stands as: the control's own width, as the
-// library already sets it, so it lines up under what it replaces whatever its choices hold; only the
-// screen less a gutter each side caps it, for a control wider than a phone. A choice's label and the
-// line under it each stay on one line, cut at its end as the library cuts them. The trailing column
-// takes room only where it holds a check.
-function valueList() {
+// What every list dropped for a value stands as, its width said by the caller. A choice's label and
+// the line under it each stay on one line, cut at its end as the library cuts them, which is what the
+// cut line's tooltip finds. The trailing column takes room only where it holds a check.
+function valueList(width: string) {
   return {
-    content: `max-w-[calc(100vw-1rem)] ${GROWS}`,
+    content: `${width} ${GROWS}`,
     itemTrailing: "empty:hidden gap-2"
   };
 }
+
+// A select's list is no narrower than its control and widens to its longest choice up to a limit
+// (`docs/components.md`, "Choosing a value"). Each is written whole, since the stylesheet is built
+// from the words written here and the two selects name their control's width differently.
+const SELECT_WIDTH = "w-max max-w-[min(20rem,calc(100vw-1rem))] min-w-[min(var(--reka-select-trigger-width),calc(100vw-1rem))]";
+const SELECT_MENU_WIDTH = "w-max max-w-[min(20rem,calc(100vw-1rem))] min-w-[min(var(--reka-combobox-trigger-width),calc(100vw-1rem))]";
 
 // What every list dropped from a control stands its rows on at each size: the 4px grid (`docs/design.md`,
 // "Lists"). The library pads a row and a group's label 6px in and spaces their parts 6px apart at the
@@ -234,29 +238,33 @@ export default defineAppConfig({
     container: {
       base: "[--bmo-inset:2rem] sm:[--bmo-inset:3rem] lg:[--bmo-inset:4rem] max-w-[calc(var(--ui-container)+var(--bmo-inset))]"
     },
-    // A list that drops for a value is its control's width, the library's own, so it lines up under
-    // what it replaces, and a choice longer than that is cut at its end (`docs/components.md`,
-    // "Choosing a value"). A menu dropped from a button or a pointer is its content's own width, never
-    // narrower than its longest item nor wider than the screen, its items scrolling sideways together
-    // past that: the button says nothing of the menu's content, and the library's own fixed minimum
-    // leaves a short menu standing half empty, so it is taken back to none. Every list that drops from
-    // a control is held to one of the two here, so a list written later cannot be the one that forgot.
+    // A select's list is no narrower than its control and widens to its longest choice, and an input
+    // menu's is its field's own width, the library's, since a list narrowing as the field is written
+    // in would jump (`docs/components.md`, "Choosing a value"). A menu dropped from a button or a
+    // pointer is its content's own width, never narrower than its longest item nor wider than the
+    // screen, its items scrolling sideways together past that: the button says nothing of the menu's
+    // content, and the library's own fixed minimum leaves a short menu standing half empty, so it is
+    // taken back to none. Every list that drops from a control is held to one of these here, so a list
+    // written later cannot be the one that forgot.
     // A select's own list stands as a popper, and its growing is said on that position rather than on
     // the list itself, so the layer's timing is said there too.
     select: {
-      slots: valueList(),
+      slots: valueList(SELECT_WIDTH),
       variants: { position: { popper: { content: GROWS } }, size: ROWS_ON_THE_GRID }
     },
     // A select menu's search field is drawn with no edge of its own, so its focus is said by the
-    // elevated background a field with no edge takes. It fills the width of its list.
+    // elevated background a field with no edge takes. It, the empty list's words and the entry offering
+    // a new value, the one label standing straight in its row, fill the list without widening it.
     selectMenu: {
       slots: {
-        ...valueList(),
-        input: "border-b border-default has-[input:focus]:bg-elevated"
+        ...valueList(SELECT_MENU_WIDTH),
+        input: "w-0 min-w-full border-b border-default has-[input:focus]:bg-elevated",
+        empty: "w-0 min-w-full",
+        itemLabel: "[[data-slot=item]>&]:w-0 [[data-slot=item]>&]:grow"
       },
       variants: { position: { popper: { content: GROWS } }, size: ROWS_ON_THE_GRID }
     },
-    inputMenu: { slots: valueList(), variants: { size: ROWS_ON_THE_GRID } },
+    inputMenu: { slots: valueList("max-w-[calc(100vw-1rem)]"), variants: { size: ROWS_ON_THE_GRID } },
     dropdownMenu: { slots: menu(), variants: { size: KEYED_ROWS_ON_THE_GRID } },
     contextMenu: { slots: menu(), variants: { size: KEYED_ROWS_ON_THE_GRID } },
     // A field's words stand under its control (`docs/components.md`, "Forms"): the description the
