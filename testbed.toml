@@ -12,7 +12,7 @@ browser = ["tests/browser/**/*.test.ts"]
 setup = ["bun install --frozen-lockfile"]
 
 [check]
-quick = ["korean", "layout", "dependencies"]
+quick = ["korean", "layout", "dependencies", "tailored"]
 # Hangul reaches the code only as test input, written as \u escapes. The ledger allows the test
 # files that hold it their lines, and every other file none.
 korean_ledger = "korean-ledger.json"
