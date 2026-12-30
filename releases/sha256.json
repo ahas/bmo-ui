@@ -603,5 +603,10 @@
     "sha256": "346e1fa946bb7b747556c78cc143c06395e0007bf7a0f5d906277591f84cb9e3",
     "bound": "0.1.0-rev.23",
     "why": "A held playback bar holds the playback still, on the video player and the sound player; the player module and the video gestures gain exports and optional members and nothing a bundle already imports changes, so the bound stays."
+  },
+  "bmo-ui-1.1.0-0.nightly.20261230.2.tgz": {
+    "sha256": "cbe44c3a98aedb3af243c81c7a9b53d7960cab4af96ade21cef18f259f50d7f9",
+    "bound": "0.1.0-rev.23",
+    "why": "Layers beside the page close to the back gesture, and the module steps back by entry name; useBackClose and openLayer gain an optional argument and LayerHistory optional members, and nothing a bundle already imports changes, so the bound stays."
   }
 }
