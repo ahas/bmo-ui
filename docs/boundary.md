@@ -145,7 +145,7 @@ Each is named with everything it exports.
 | `holdmenu` | `HoldMenu`, `useHoldMenu` |
 | `icon-styles` | `IconStyleOptions`, `isIconStyle` |
 | `island` | `IslandTone`, `IslandAction`, `IslandMessage`, `IslandSaid`, `IslandState`, `TONE_ICONS`, `TONE_MS`, `WAITING_MAX`, `emptyIsland`, `messageOf`, `expands`, `raise`, `settle`, `Island`, `ISLAND_STATE`, `islandState`, `useIsland` |
-| `layers` | `stepsLanded`, `layerCount`, `LayerHistory`, `holdHistory`, `openLayer`, `closeLayer`, `handlePop`, `listenForBack`, `useBackClose` |
+| `layers` | `stepsLanded`, `layerCount`, `Beside`, `LayerHistory`, `holdHistory`, `openLayer`, `closeLayer`, `handlePop`, `listenForBack`, `useBackClose` |
 | `list-place` | `scrollable`, `reached`, `useListPlace` |
 | `list-preview` | `PREVIEW_ITEM`, `HighlightedItem`, `ListPreview`, `useListPreview` |
 | `loading` | `useInitialRead`, `useLastRead`, `markPainted`, `usePainted` |

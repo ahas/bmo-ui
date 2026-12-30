@@ -1099,6 +1099,8 @@ host's; how the tree is searched, drawn, opened and laid beside the body are the
   - A tooltip naming a control of what the press closes is put away in the same press: it is asked
     first, and the floating thing is asked again before the press is over.
   - A choice that changes the page leaves its entry behind, and returning passes it.
+  - Every step the module takes goes to the entry just below, by name where the history names its
+    entries, so the entries a link inside a frame made are gone past with it.
   - Taking an entry back is the layer's own step, never a move of the reader's; a move begun while
     that step is landing waits for it.
 - **Leaving a state the screen entered does not move the keyboard.** Nothing rebuilt on the way out
@@ -1135,7 +1137,24 @@ host's; how the tree is searched, drawn, opened and laid beside the body are the
   as one block and the close against that block. A long title wraps 8 pixels before the close
   rather than running under it. The layer's app configuration sets this on every dialog the library
   draws, so no screen sets it.
-- **What is not cleared** is a tooltip, and what grows inside the screen instead of floating over it.
+- **What is not cleared** is a tooltip, and what grows inside the screen of its own accord instead of
+  floating over it. A panel a press opened beside the screen is cleared, as below.
+- **A panel beside the page closes to back too.** A screen registers it with a name, with whether the
+  reader's own press put there what it shows, and with a value that changes when it shows something
+  else. This is not the `BESIDE_PAGE` mark, which a floating thing of the library's carries.
+  - An entry is pushed only for what a press showed. Shown again because the reader arrived at the
+    page, it pushes none, and back goes where the reader came from.
+  - Arriving at its entry again, by back or by a reload, it goes on with that entry.
+  - Only a press that goes below its entry closes it. What the reader moved to above it, a tab or
+    an address of the same screen, is taken back first; what floats over it closes first.
+  - Closed any other way with its entry current, it takes the entry back, and the page keeps the
+    address it had replaced meanwhile. With another entry current, it leaves its own behind.
+  - Showing something else, it takes its entry back and pushes a new one, so what was followed
+    inside the last one leaves no step.
+  - An entry of its kind reached by back, forward or a reload that no panel claims once the screen is
+    drawn is passed over.
+  - Where the system's back is a close request, it stands with a close watcher whenever it is shown
+    and touches no history.
 - **No screen registers what the library floats.** The library marks each floating thing as a
   dismissable layer and says whether it stands open; the overlays plugin watches the page for those
   marks, so each becomes a layer the moment it opens and stops being one the moment it closes, on

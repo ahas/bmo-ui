@@ -23,6 +23,10 @@ import type { Ref } from "vue";
 // left the page lands on that entry instead; the entry stepped back from stays ahead of the page,
 // since a browser removes a forward entry only by pushing over it. Either way the address never
 // changes: what is open is not a place, and a reload or a shared link should not try to open one.
+//
+// A layer may also stand beside the page rather than over it: a panel the page stays in use next to.
+// The reader goes on moving about while it stands, so its entry is told by name, is found again after
+// a reload or on the way back to it, and is closed only by a press that goes below it.
 
 // What a layer holds of the road that hears it, let go of once the layer no longer stands.
 interface Hold {
@@ -30,10 +34,30 @@ interface Hold {
   letGo: (top: boolean) => void;
 }
 
+// What a layer beside the page says of itself. `asked` is whether the reader's own press put what it
+// shows there, and only then is an entry pushed for it; `renew` changes when it shows something else.
+export interface Beside {
+  beside: string;
+  asked: Ref<boolean>;
+  renew: Ref<string>;
+}
+
 interface Layer {
   id: number;
   close: () => void;
   hold: Hold;
+  beside: Beside | undefined;
+  // Whether an entry is pushed for it whether or not the reader asked: it takes over from one of its own.
+  again: boolean;
+  // Where its entry is, once it has one of its own: the history's name for it, where it gives one.
+  entry: { key: string | undefined } | null;
+}
+
+// The part of the Navigation API this module uses, which the type library here does not name.
+interface NavigationLike {
+  entries: () => { key: string }[];
+  currentEntry: { key: string } | null;
+  traverseTo: (key: string) => { committed: Promise<unknown>; finished: Promise<unknown> };
 }
 
 // The road the gesture takes to the layers: it sets a standing layer up to be heard.
@@ -48,8 +72,17 @@ interface BackRoad {
 const MARK = "bmoLayer";
 const LOAD = Math.random().toString(36).slice(2, 10);
 
-function markOf(id: number): string {
-  return `${LOAD}:${id}`;
+// A layer beside the page is marked by its name alone, so that a later load knows it again.
+const BESIDE = "beside:";
+
+function markOf(layer: Layer): string {
+  return layer.beside === undefined ? `${LOAD}:${layer.id}` : `${BESIDE}${layer.beside.beside}`;
+}
+
+function markIn(state: unknown): string | null {
+  const mark = typeof state === "object" && state !== null ? (state as Record<string, unknown>)[MARK] : undefined;
+
+  return typeof mark === "string" ? mark : null;
 }
 
 const stack: Layer[] = [];
@@ -72,7 +105,28 @@ function step(): void {
   }
 
   ignoring = 1;
-  history().back();
+
+  // To the entry just below by its name where the history gives one: a step counted from here could
+  // land on an entry a frame inside the page made, which says nothing to the page.
+  const now = history();
+  const keys = now.keys?.() ?? [];
+  const at = keys.indexOf(now.key ?? "");
+  const below = keys[at - 1];
+
+  if (at > 0 && below !== undefined && now.traverse !== undefined) {
+    now.traverse(below);
+  } else {
+    now.back();
+  }
+}
+
+// The address the page stood at when an entry was taken back, where the entry below may hold an
+// older one: the page had replaced its address while the entry stood.
+let restore: string | null = null;
+
+function takeBack(): void {
+  restore ??= history().href;
+  step();
 }
 
 // What waits for those pops to land. The browser lands a step back a moment after it is asked
@@ -120,6 +174,12 @@ let counted = 0;
 // How a step back is taken: through the router once it is at hand, told to let the pop pass
 // unread; before that there is no navigation for the pop to cancel.
 let stepBack: () => void = () => window.history.back();
+// Stops the router reading the next pop, and runs something once the page stands as it will.
+let passPop: () => void = () => undefined;
+let settle: (then: () => void) => void = (then) => void setTimeout(then, SETTLE_MS);
+
+// Longer than a screen takes to register a layer once the page is drawn.
+const SETTLE_MS = 100;
 
 export function layerCount(): number {
   return stack.length;
@@ -133,14 +193,25 @@ export interface LayerHistory {
   back: () => void;
   readonly state: unknown;
   readonly href: string;
+  // Where the history names its entries: the names oldest first, the current one, and a step to one.
+  keys?: () => string[];
+  readonly key?: string | undefined;
+  traverse?: (key: string) => void;
+  // Writes an address over the current entry's.
+  replace?: (href: string) => void;
+  // Runs something once the screens have had the time to register what the current entry holds.
+  settled?: (then: () => void) => void;
 }
 
 let held: LayerHistory | null = null;
+let replaceAddress: ((href: string) => void) | undefined;
 
 function history(): LayerHistory {
   if (held !== null) {
     return held;
   }
+
+  const navigation = (globalThis as { navigation?: NavigationLike }).navigation;
 
   return {
     pushState: (state, title) => window.history.pushState(state, title),
@@ -150,7 +221,25 @@ function history(): LayerHistory {
     },
     get href() {
       return window.location.href;
-    }
+    },
+    keys: () => navigation?.entries().map((entry) => entry.key) ?? [],
+    get key() {
+      return navigation?.currentEntry?.key;
+    },
+    traverse:
+      navigation === undefined
+        ? undefined
+        : (key) => {
+            passPop();
+
+            const went = navigation.traverseTo(key);
+
+            // A step overtaken by a later move is refused; the wait for it ends on its own.
+            went.committed.catch(() => undefined);
+            went.finished.catch(() => undefined);
+          },
+    replace: replaceAddress,
+    settled: (then) => settle(then)
   };
 }
 
@@ -161,30 +250,56 @@ export function holdHistory(stand: LayerHistory | null): void {
   ignoring = 0;
   owed = 0;
   closing = false;
+  restore = null;
   landed();
+}
+
+// Whether the history stands at the layer's own entry.
+function isCurrent(layer: Layer): boolean {
+  if (layer.entry === null) {
+    return false;
+  }
+
+  const now = history();
+
+  return now.key === undefined ? markIn(now.state) === markOf(layer) : now.key === layer.entry.key;
+}
+
+// Gives a layer an entry: one pushed for it, or, beside the page, the one of its name the history
+// already stands at. One beside the page that neither has nor was asked for does not stand.
+function enter(layer: Layer): void {
+  const now = history();
+  const mark = markOf(layer);
+  const adopts = layer.beside !== undefined && !layer.again && markIn(now.state) === mark;
+
+  if (layer.beside !== undefined && !layer.again && !adopts && !layer.beside.asked.value) {
+    stack.splice(stack.indexOf(layer), 1);
+
+    return;
+  }
+
+  if (!adopts) {
+    const state = now.state;
+    const carried = typeof state === "object" && state !== null ? state : {};
+
+    now.pushState({ ...carried, [MARK]: mark }, "");
+  }
+
+  layer.entry = { key: history().key };
 }
 
 // The road through the history: an entry pushed for each layer, and taken back when it goes.
 const entryRoad: BackRoad = {
   hold(layer) {
-    const now = history();
     // Where the page stood when the entry was pushed. A layer left behind by a navigation — a link
     // inside a drawer, the button on a dialog that opens the whole screen — must not take its
     // entry back, since that entry is now behind the page the reader asked for.
-    const href = now.href;
-    // Whether its entry is in the history yet; it waits while a step back is still on its way.
-    let pushed = false;
+    const href = history().href;
 
     const push = (): void => {
-      if (!stack.includes(layer)) {
-        return;
+      if (stack.includes(layer)) {
+        enter(layer);
       }
-
-      const state = now.state;
-      const carried = typeof state === "object" && state !== null ? state : {};
-
-      now.pushState({ ...carried, [MARK]: markOf(layer.id) }, "");
-      pushed = true;
     };
 
     // A layer opened in the same press that closed another — a menu's choice that opens a dialog —
@@ -198,11 +313,19 @@ const entryRoad: BackRoad = {
 
     return {
       letGo(top) {
-        if (closing || !pushed || !top || history().href !== href) {
+        if (layer.entry === null) {
           return;
         }
 
-        step();
+        // One beside the page is told by its entry, since the page may have moved its address under
+        // it; while a step is on its way, the top one's entry is the one that step leaves current.
+        if (layer.beside !== undefined) {
+          if (isCurrent(layer) || (top && ignoring > 0)) {
+            takeBack();
+          }
+        } else if (!closing && top && history().href === href) {
+          step();
+        }
       }
     };
   }
@@ -264,16 +387,37 @@ function heard(layer: Layer): void {
   }
 }
 
-// Registers a layer as standing, and returns what to hand back when it is gone.
-export function openLayer(close: () => void): number {
+function stand(close: () => void, beside: Beside | undefined, again: boolean): number {
   counted += 1;
 
-  const layer: Layer = { id: counted, close, hold: { letGo: () => undefined } };
+  const layer: Layer = { id: counted, close, hold: { letGo: () => undefined }, beside, again, entry: null };
 
   stack.push(layer);
   layer.hold = road().hold(layer);
 
   return layer.id;
+}
+
+// Registers a layer as standing, and returns what to hand back when it is gone.
+export function openLayer(close: () => void, beside?: Beside): number {
+  return stand(close, beside, false);
+}
+
+// Stands a layer beside the page again over what it now shows. An entry of its own that is current
+// is taken back and pushed anew, so the entries what it showed before made are left behind.
+function renewLayer(id: number, close: () => void, beside: Beside): number {
+  const layer = stack.find((standing) => standing.id === id);
+
+  if (layer !== undefined && road() === watcherRoad) {
+    return id;
+  }
+
+  // One still waiting for a step to land keeps what it was waiting to do.
+  const own = layer !== undefined && (isCurrent(layer) || (layer.entry === null && layer.again));
+
+  closeLayer(id);
+
+  return stand(close, beside, own);
 }
 
 // Says a layer is no longer standing, whatever closed it. What its road holds for it goes with it,
@@ -290,18 +434,53 @@ export function closeLayer(id: number): void {
   layer?.hold.letGo(at === stack.length);
 }
 
+function claimed(mark: string): boolean {
+  return stack.some((layer) => markOf(layer) === mark);
+}
+
 // Whether the entry arrived at is one of this app's own whose layer no longer stands: one a
 // navigation left behind, one buried under a layer opened after it, or one from before a reload.
 // Such an entry holds the address the reader already stands at, so it is stepped over rather than
-// stood on, and one press of the reader's never lands on nothing.
+// stood on, and one press of the reader's never lands on nothing. An entry beside the page is not
+// judged on arrival, since its layer may stand again once the screen it belongs to is drawn.
 function stale(state: unknown): boolean {
-  if (typeof state !== "object" || state === null || !(MARK in state)) {
-    return false;
+  const mark = markIn(state);
+
+  return mark !== null && !mark.startsWith(BESIDE) && !claimed(mark);
+}
+
+// Steps over an entry beside the page that no layer has claimed once the screens have settled.
+function passOrphan(): void {
+  const now = history();
+  const mark = markIn(now.state);
+
+  if (mark === null || !mark.startsWith(BESIDE) || road() === watcherRoad) {
+    return;
   }
 
-  const mark = (state as Record<string, unknown>)[MARK];
+  const key = now.key;
 
-  return !stack.some((layer) => markOf(layer.id) === mark);
+  now.settled?.(() => {
+    const later = history();
+
+    if (ignoring === 0 && later.key === key && markIn(later.state) === mark && !claimed(mark)) {
+      takeBack();
+    }
+  });
+}
+
+// Whether a press that arrived at this state is the top layer's. One beside the page takes only a
+// press that went below its entry: what the reader did above it is taken back first.
+function hears(layer: Layer, state: unknown): boolean {
+  if (layer.beside === undefined) {
+    return true;
+  }
+
+  const now = history();
+  const keys = now.keys?.() ?? [];
+  const at = keys.indexOf(layer.entry?.key ?? "");
+
+  return at === -1 ? markIn(state) !== markOf(layer) : keys.indexOf(now.key ?? "") < at;
 }
 
 function stepOver(): void {
@@ -334,19 +513,30 @@ export function handlePop(state: unknown): void {
       return;
     }
 
+    const href = restore;
+
+    restore = null;
+
+    if (href !== null && history().href !== href) {
+      history().replace?.(href);
+    }
+
     landed();
+    passOrphan();
 
     return;
   }
 
   const top = stack.at(-1);
 
-  if (top !== undefined) {
+  if (top !== undefined && hears(top, state)) {
     heard(top);
   }
 
   if (stale(state)) {
     stepOver();
+  } else {
+    passOrphan();
   }
 }
 
@@ -388,6 +578,10 @@ export function listenForBack(): void {
 
   if (routerHistory !== undefined) {
     stepBack = () => routerHistory.go(-1, false);
+    // A step no history holds moves nothing and leaves the router passing the next pop.
+    passPop = () => routerHistory.go(-window.history.length, false);
+    replaceAddress = (href) => routerHistory.replace(href.slice(window.location.origin.length + routerHistory.base.length) || "/");
+    settle = (then) => onNuxtReady(() => void routed(router, routerHistory).then(then));
   }
 
   // A navigation waits for a step back still on its way, which would otherwise land on top of it.
@@ -397,11 +591,32 @@ export function listenForBack(): void {
     await nextTick();
     await stepsLanded();
   });
+
+  // A page loaded on an entry beside it hears no pop for it.
+  passOrphan();
 }
 
-// One thing that stands over a screen, for as long as it stands. The screen says what it has
-// open and how it closes; everything about the gesture is here.
-export function useBackClose(open: Ref<boolean>, close?: () => void): void {
+// Resolves once the router shows the address the history stands at and the screens have drawn it.
+function routed(router: ReturnType<typeof useRouter>, routerHistory: ReturnType<typeof useRouter>["options"]["history"]): Promise<void> {
+  return new Promise((resolve) => {
+    const drawn = (): void => void nextTick(() => setTimeout(resolve, SETTLE_MS));
+
+    if (router.currentRoute.value.fullPath === router.resolve(routerHistory.location).fullPath) {
+      drawn();
+
+      return;
+    }
+
+    const stop = router.afterEach(() => {
+      stop();
+      drawn();
+    });
+  });
+}
+
+// One thing that stands over a screen, or beside it, for as long as it stands. The screen says what
+// it has open and how it closes; everything about the gesture is here.
+export function useBackClose(open: Ref<boolean>, close?: () => void, beside?: Beside): void {
   if (import.meta.server) {
     return;
   }
@@ -409,6 +624,7 @@ export function useBackClose(open: Ref<boolean>, close?: () => void): void {
   listenForBack();
 
   let id: number | null = null;
+  const shut = (): void => (close === undefined ? void (open.value = false) : close());
 
   const drop = (): void => {
     if (id !== null) {
@@ -417,13 +633,22 @@ export function useBackClose(open: Ref<boolean>, close?: () => void): void {
     }
   };
 
-  watch(open, (standing) => {
-    if (standing && id === null) {
-      id = openLayer(() => (close === undefined ? (open.value = false) : close()));
-    } else if (!standing) {
-      drop();
-    }
-  });
+  watch(
+    [open, () => beside?.asked.value, () => beside?.renew.value],
+    ([standing, asked, renew], [, askedBefore, renewBefore]) => {
+      if (!standing) {
+        drop();
+      } else if (id === null) {
+        id = openLayer(shut, beside);
+      } else if (beside !== undefined && renew !== renewBefore) {
+        id = renewLayer(id, shut, beside);
+      } else if (asked === true && askedBefore !== true && !stack.some((layer) => layer.id === id)) {
+        id = openLayer(shut, beside);
+      }
+    },
+    // One beside the page may stand already as its screen is set up.
+    { immediate: beside !== undefined }
+  );
 
   onScopeDispose(drop);
 }

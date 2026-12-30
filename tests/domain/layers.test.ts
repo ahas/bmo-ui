@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
+import { effectScope, nextTick, onScopeDispose, ref, watch } from "vue";
 
-import { closeLayer, handlePop, holdHistory, layerCount, listenForBack, openLayer, stepsLanded } from "~/domain/layers";
+import { closeLayer, handlePop, holdHistory, layerCount, listenForBack, openLayer, stepsLanded, useBackClose } from "~/domain/layers";
 
 import type { LayerHistory } from "~/domain/layers";
 
@@ -455,5 +456,306 @@ describe("a layer closed in a host whose router keeps no history", () => {
     } finally {
       window.history.back = back;
     }
+  });
+});
+
+// A history that names its entries, as the Navigation API does. A step a frame inside the page made
+// shares its entry's name and state, and a press that only undoes it says nothing to the page.
+interface Named extends Browser {
+  entries: { state: unknown; href: string; key: string }[];
+  // A link followed inside a frame of the page.
+  frame: () => void;
+  // Runs what waits for the screens to settle.
+  settle: () => void;
+}
+
+function named(start = "https://example.test/page/1"): Named {
+  let made = 0;
+  let waiting: Array<() => void> = [];
+  const nextKey = (): string => `k${(made += 1)}`;
+  const move = (to: number): void => {
+    const from = stand.entries[stand.at];
+
+    stand.at = to;
+
+    const entry = stand.entries[to];
+
+    if (entry !== undefined && entry.key !== from?.key) {
+      handlePop(entry.state);
+    }
+  };
+  const add = (entry: Named["entries"][number]): void => {
+    stand.entries.splice(stand.at + 1);
+    stand.entries.push(entry);
+    stand.at += 1;
+  };
+  const stand: Named = {
+    entries: [{ state: { position: 0 }, href: start, key: nextKey() }],
+    at: 0,
+    pushState: (state) => add({ state, href: stand.href, key: nextKey() }),
+    follow: (href) => add({ state: { position: stand.at + 1 }, href, key: nextKey() }),
+    frame: () => add({ ...(stand.entries[stand.at] as Named["entries"][number]) }),
+    press() {
+      if (stand.at > 0) move(stand.at - 1);
+    },
+    forward() {
+      if (stand.at < stand.entries.length - 1) move(stand.at + 1);
+    },
+    back: () => stand.press(),
+    keys: () => [...new Set(stand.entries.map((entry) => entry.key))],
+    traverse: (key) => move(stand.entries.findLastIndex((entry, index) => index < stand.at && entry.key === key)),
+    replace(href) {
+      (stand.entries[stand.at] as Named["entries"][number]).href = href;
+    },
+    settled: (then) => void waiting.push(then),
+    settle() {
+      const due = waiting;
+
+      waiting = [];
+      due.forEach((then) => then());
+    },
+    get key() {
+      return stand.entries[stand.at]?.key;
+    },
+    get state() {
+      return stand.entries[stand.at]?.state;
+    },
+    get href() {
+      return stand.entries[stand.at]?.href as string;
+    }
+  };
+
+  holdHistory(stand);
+
+  return stand;
+}
+
+describe("a frame's steps over a layer", () => {
+  test("are gone past in the one step that closes it, so no later press lands on nothing", () => {
+    const now = named();
+
+    now.follow("https://example.test/page/2");
+
+    const id = openLayer(() => undefined);
+
+    now.frame();
+    closeLayer(id);
+
+    expect(now.href).toBe("https://example.test/page/2");
+    expect(now.at).toBe(1);
+  });
+});
+
+describe("a layer beside the page", () => {
+  const panel = (asked = true) => ({ beside: "panel", asked: ref(asked), renew: ref("one") });
+
+  test("has an entry only where the reader asked for what it shows", () => {
+    const now = named();
+
+    openLayer(() => undefined, panel(false));
+
+    expect(now.entries).toHaveLength(1);
+    expect(layerCount()).toBe(0);
+  });
+
+  test("goes on with the entry of its name the history stands at, as after a reload", () => {
+    const now = named();
+    let open = true;
+
+    now.pushState({ bmoLayer: "beside:panel" }, "");
+    openLayer(() => (open = false), panel(false));
+
+    expect(now.entries).toHaveLength(2);
+
+    now.press();
+
+    expect(open).toBe(false);
+    expect(now.at).toBe(0);
+  });
+
+  test("is left standing by a press that only goes back above its entry", () => {
+    const now = named();
+    let open = true;
+
+    openLayer(() => (open = false), panel());
+    now.follow("https://example.test/page/1?tab=2");
+    now.press();
+
+    expect(open).toBe(true);
+    expect(now.at).toBe(1);
+
+    now.press();
+
+    expect(open).toBe(false);
+    expect(now.at).toBe(0);
+  });
+
+  test("is closed after what floats over it", () => {
+    const now = named();
+    const closed: string[] = [];
+
+    openLayer(() => closed.push("panel"), panel());
+    openLayer(() => closed.push("menu"));
+    now.press();
+
+    expect(closed).toEqual(["menu"]);
+
+    now.press();
+
+    expect(closed).toEqual(["menu", "panel"]);
+    expect(now.at).toBe(0);
+  });
+
+  test("closed by its own control takes its entry back and keeps the address the page moved to", () => {
+    const now = named();
+    const id = openLayer(() => undefined, panel());
+
+    now.replace?.("https://example.test/page/1?tab=2");
+    closeLayer(id);
+
+    expect(now.at).toBe(0);
+    expect(now.href).toBe("https://example.test/page/1?tab=2");
+  });
+
+  test("keeps that address where another layer goes with it, one step after the other", () => {
+    const now = named();
+    const sheet = openLayer(() => undefined);
+    const id = openLayer(() => undefined, panel());
+    let due: string | null = null;
+
+    now.replace?.("https://example.test/page/1?tab=2");
+    // A browser lands a step a moment after it is asked for.
+    const traverse = now.traverse as (key: string) => void;
+
+    now.traverse = (key) => (due = key);
+    closeLayer(id);
+    closeLayer(sheet);
+
+    while (due !== null) {
+      const key: string = due;
+
+      due = null;
+      traverse(key);
+    }
+
+    expect(now.at).toBe(0);
+    expect(now.href).toBe("https://example.test/page/1?tab=2");
+  });
+
+  test("leaves a left-behind entry only once the screens have settled without claiming it", () => {
+    const now = named();
+    const id = openLayer(() => undefined, panel());
+
+    closeLayer(id);
+    now.forward();
+
+    expect(now.at).toBe(1);
+
+    now.settle();
+
+    expect(now.at).toBe(0);
+  });
+
+  test("and stays on that entry where its layer stands again first, also after a step of the module's own", () => {
+    const now = named();
+
+    now.pushState({ bmoLayer: "beside:panel" }, "");
+    // A sheet over that entry, closed by its own control, steps back onto it.
+    closeLayer(openLayer(() => undefined));
+    openLayer(() => undefined, panel(false));
+    now.settle();
+
+    expect(now.at).toBe(1);
+    expect(layerCount()).toBe(1);
+  });
+
+  test("goes past a left-behind entry it stepped back onto", () => {
+    const now = named();
+
+    now.pushState({ bmoLayer: "beside:panel" }, "");
+    closeLayer(openLayer(() => undefined));
+    now.settle();
+
+    expect(now.at).toBe(0);
+  });
+
+  test("is closed by a press in a history that names no entries", () => {
+    const now = browser();
+    let open = true;
+
+    openLayer(() => (open = false), panel());
+    now.press();
+
+    expect(open).toBe(false);
+    expect(now.at).toBe(0);
+  });
+});
+
+describe("a screen's layer beside the page", () => {
+  Object.assign(globalThis, { watch, onScopeDispose, nextTick, useRouter: () => ({ options: {}, beforeEach: () => undefined }) });
+
+  // The screen's own reading of what it has open beside the page.
+  function screen() {
+    const open = ref(false);
+    const asked = ref(false);
+    const renew = ref("one");
+    const scope = effectScope();
+
+    scope.run(() => useBackClose(open, undefined, { beside: "panel", asked, renew }));
+
+    return { open, asked, renew, stop: () => scope.stop() };
+  }
+
+  async function shown(panel: ReturnType<typeof screen>): Promise<void> {
+    panel.asked.value = true;
+    panel.open.value = true;
+    await nextTick();
+  }
+
+  test("pushes its entry anew when it shows something else, leaving behind what the last one made", async () => {
+    const now = named();
+    const panel = screen();
+
+    await shown(panel);
+    now.frame();
+    panel.renew.value = "two";
+    await nextTick();
+
+    expect(now.at).toBe(1);
+
+    now.press();
+    await nextTick();
+
+    expect(panel.open.value).toBe(false);
+    expect(now.at).toBe(0);
+    panel.stop();
+  });
+
+  test("leaves its entry on a page moved away from, and takes it up again on the way back", async () => {
+    const now = named();
+    const panel = screen();
+
+    await shown(panel);
+    now.follow("https://example.test/page/2");
+    panel.asked.value = false;
+    panel.renew.value = "two";
+    await nextTick();
+
+    expect(now.entries).toHaveLength(3);
+    expect(layerCount()).toBe(0);
+
+    now.press();
+    panel.renew.value = "one";
+    await nextTick();
+    now.settle();
+
+    expect(layerCount()).toBe(1);
+
+    now.press();
+    await nextTick();
+
+    expect(panel.open.value).toBe(false);
+    expect(now.at).toBe(0);
+    panel.stop();
   });
 });
