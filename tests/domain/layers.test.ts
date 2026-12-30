@@ -530,6 +530,23 @@ function named(start = "https://example.test/page/1"): Named {
   return stand;
 }
 
+// A browser lands a step a moment after it is asked for: this holds each until the test lands it.
+function lagged(now: Named): () => void {
+  const traverse = now.traverse as (key: string) => void;
+  let due: string | null = null;
+
+  now.traverse = (key) => (due = key);
+
+  return () => {
+    while (due !== null) {
+      const key: string = due;
+
+      due = null;
+      traverse(key);
+    }
+  };
+}
+
 describe("a frame's steps over a layer", () => {
   test("are gone past in the one step that closes it, so no later press lands on nothing", () => {
     const now = named();
@@ -621,25 +638,33 @@ describe("a layer beside the page", () => {
     const now = named();
     const sheet = openLayer(() => undefined);
     const id = openLayer(() => undefined, panel());
-    let due: string | null = null;
+    const land = lagged(now);
 
     now.replace?.("https://example.test/page/1?tab=2");
-    // A browser lands a step a moment after it is asked for.
-    const traverse = now.traverse as (key: string) => void;
-
-    now.traverse = (key) => (due = key);
     closeLayer(id);
     closeLayer(sheet);
-
-    while (due !== null) {
-      const key: string = due;
-
-      due = null;
-      traverse(key);
-    }
+    land();
 
     expect(now.at).toBe(0);
     expect(now.href).toBe("https://example.test/page/1?tab=2");
+  });
+
+  test("leaves its entry where the reader moved above it, though a menu is taken back in the same press", () => {
+    const now = named();
+    const id = openLayer(() => undefined, panel());
+
+    now.follow("https://example.test/page/1?tab=2");
+
+    const menu = openLayer(() => undefined);
+    const land = lagged(now);
+
+    closeLayer(menu);
+    closeLayer(id);
+    land();
+    now.settle();
+
+    expect(now.href).toBe("https://example.test/page/1?tab=2");
+    expect(now.at).toBe(2);
   });
 
   test("leaves a left-behind entry only once the screens have settled without claiming it", () => {
@@ -728,6 +753,31 @@ describe("a screen's layer beside the page", () => {
 
     expect(panel.open.value).toBe(false);
     expect(now.at).toBe(0);
+    panel.stop();
+  });
+
+  test("keeps a move made above its entry when it shows something else as a menu closes", async () => {
+    const now = named();
+    const panel = screen();
+
+    await shown(panel);
+    now.follow("https://example.test/page/1?tab=2");
+
+    const menu = openLayer(() => undefined);
+    const land = lagged(now);
+
+    closeLayer(menu);
+    panel.renew.value = "two";
+    await nextTick();
+    land();
+
+    expect(now.entries.map((entry) => entry.href)).toEqual([
+      "https://example.test/page/1",
+      "https://example.test/page/1",
+      "https://example.test/page/1?tab=2",
+      "https://example.test/page/1?tab=2"
+    ]);
+    expect(now.at).toBe(3);
     panel.stop();
   });
 

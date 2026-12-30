@@ -265,6 +265,20 @@ function isCurrent(layer: Layer): boolean {
   return now.key === undefined ? markIn(now.state) === markOf(layer) : now.key === layer.entry.key;
 }
 
+// Whether the history stands at the layer's entry, or will once the steps on their way have landed.
+// A history that names no entries cannot say where those land, so the top layer's is taken to be it.
+function standsAt(layer: Layer, top: boolean): boolean {
+  if (ignoring === 0 || layer.entry === null) {
+    return isCurrent(layer);
+  }
+
+  const now = history();
+  const keys = now.keys?.() ?? [];
+  const at = keys.indexOf(now.key ?? "");
+
+  return at === -1 ? top : keys[at - 1 - owed] === layer.entry.key;
+}
+
 // Gives a layer an entry: one pushed for it, or, beside the page, the one of its name the history
 // already stands at. One beside the page that neither has nor was asked for does not stand.
 function enter(layer: Layer): void {
@@ -317,10 +331,9 @@ const entryRoad: BackRoad = {
           return;
         }
 
-        // One beside the page is told by its entry, since the page may have moved its address under
-        // it; while a step is on its way, the top one's entry is the one that step leaves current.
+        // One beside the page is told by its entry, since the page may have moved its address under it.
         if (layer.beside !== undefined) {
-          if (isCurrent(layer) || (top && ignoring > 0)) {
+          if (standsAt(layer, top)) {
             takeBack();
           }
         } else if (!closing && top && history().href === href) {
@@ -413,7 +426,7 @@ function renewLayer(id: number, close: () => void, beside: Beside): number {
   }
 
   // One still waiting for a step to land keeps what it was waiting to do.
-  const own = layer !== undefined && (isCurrent(layer) || (layer.entry === null && layer.again));
+  const own = layer !== undefined && (standsAt(layer, layer === stack.at(-1)) || (layer.entry === null && layer.again));
 
   closeLayer(id);
 
