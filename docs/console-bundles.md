@@ -300,9 +300,8 @@ on any release from that bound up to its own.
   every other list's (lower-case letters, digits and hyphens, up to 26); `queue`, whose held items the list shows;
   `questions`, each `id`, `itemId`, `text`, `choices`, `recommendation`, `state` (`open` or `paused`) and `dueAt`
   (epoch milliseconds, or null); `checks`, each `id` (the item's number), `title` and `check`; `done?`, given the
-  numbers of checks, marking them done and answering how many it finished, without which the list offers no way to;
-  and `onItem?`, called with an item's number as its link is followed, the address naming the item by `?todo=`, so
-  the screen can show the tab that holds the job queue panel. Found without the key, a screen draws its own.
+  numbers of checks, marking them done and answering how many it finished, without which the list offers no way to.
+  Found without the key, a screen draws its own.
 - **Panels.** A console may draw a piece of one service's screens inside another's. It provides an object under
   the injection key `bmo-console-panels`, of one member, `at`: given a place, it answers a computed list of the
   panels the reader's bundles offer there, each with `service`, the offering bundle's service name, `name`,

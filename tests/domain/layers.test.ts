@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from "bun:test";
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { effectScope, nextTick, onScopeDispose, ref, watch } from "vue";
 
 import { closeLayer, handlePop, holdHistory, layerCount, listenForBack, openLayer, stepsLanded, useBackClose } from "~/domain/layers";
@@ -807,5 +807,56 @@ describe("a screen's layer beside the page", () => {
     expect(panel.open.value).toBe(false);
     expect(now.at).toBe(0);
     panel.stop();
+  });
+});
+
+describe("the close watcher road", () => {
+  // Watchers made with no press of the reader's between them, which one close request closes together, newest first.
+  const standing: GroupedWatcher[] = [];
+
+  class GroupedWatcher {
+    onclose: (() => void) | null = null;
+
+    constructor() {
+      standing.push(this);
+    }
+
+    destroy(): void {
+      const at = standing.indexOf(this);
+
+      if (at !== -1) standing.splice(at, 1);
+    }
+  }
+
+  function press(): void {
+    for (const watcher of standing.splice(0).reverse()) watcher.onclose?.();
+  }
+
+  const agent = navigator.userAgent;
+
+  beforeEach(() => {
+    holdHistory(null);
+    standing.length = 0;
+    Object.assign(globalThis, { CloseWatcher: GroupedWatcher });
+    Object.defineProperty(navigator, "userAgent", { value: "Android", configurable: true });
+  });
+  afterEach(() => {
+    delete (globalThis as { CloseWatcher?: unknown }).CloseWatcher;
+    Object.defineProperty(navigator, "userAgent", { value: agent, configurable: true });
+  });
+
+  test("closes the top layer alone for one press, and the one under it for the next", async () => {
+    const closed: string[] = [];
+
+    openLayer(() => closed.push("under"));
+    openLayer(() => closed.push("over"));
+    press();
+
+    expect(closed).toEqual(["over"]);
+
+    await new Promise((resolve) => setTimeout(resolve));
+    press();
+
+    expect(closed).toEqual(["over", "under"]);
   });
 });

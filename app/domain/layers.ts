@@ -250,6 +250,8 @@ export function holdHistory(stand: LayerHistory | null): void {
   ignoring = 0;
   owed = 0;
   closing = false;
+  pressed = false;
+  spent = false;
   restore = null;
   landed();
 }
@@ -356,6 +358,10 @@ function closeWatcherMaker(): CloseWatcherMaker | undefined {
   return (globalThis as { CloseWatcher?: CloseWatcherMaker }).CloseWatcher;
 }
 
+// Whether a press is being heard by the task now running, and whether it took more watchers than the top one.
+let pressed = false;
+let spent = false;
+
 // The road through close watchers: one for each layer, closed by the system's back and destroyed
 // when the layer goes any other way. The browser hands a press to the watcher made last, which is
 // the layer opened last.
@@ -364,11 +370,39 @@ const watcherRoad: BackRoad = {
     const Watcher = closeWatcherMaker() as CloseWatcherMaker;
     const watcher = new Watcher();
 
-    watcher.onclose = () => heard(layer);
+    watcher.onclose = () => closeRequested(layer);
 
     return { letGo: () => watcher.destroy() };
   }
 };
+
+// A browser closes watchers made with no press of the reader's between them as one group, one close after another
+// within the task, so only the first is the press; the layers under it stand on and are given watchers again.
+function closeRequested(layer: Layer): void {
+  if (pressed) {
+    spent = true;
+
+    return;
+  }
+
+  pressed = true;
+  setTimeout(() => {
+    pressed = false;
+
+    if (spent) rearm();
+  });
+  heard(layer);
+}
+
+// Every standing layer's watcher made anew, bottom first, so the newest one is the top layer's again.
+function rearm(): void {
+  spent = false;
+
+  for (const layer of stack) {
+    layer.hold.letGo(false);
+    layer.hold = watcherRoad.hold(layer);
+  }
+}
 
 // Whether the system's back reaches the page as a close request. Every browser on Android that has
 // close watchers sends its back to them; elsewhere a close watcher hears only Esc, and the back
