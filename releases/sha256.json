@@ -613,5 +613,10 @@
     "sha256": "d9628962c822e3a4d5dc3f71dd589a35dda500a7601303062e31b94003ffb5e7",
     "bound": "0.1.0-rev.23",
     "why": "Layers beside the page close to the back gesture, and the module steps back by entry name; useBackClose and openLayer gain an optional argument and LayerHistory optional members, and nothing a bundle already imports changes, so the bound stays."
+  },
+  "bmo-ui-1.1.0-0.nightly.20261231.tgz": {
+    "sha256": "11d70136618c86fec43cec19c887d488dc849361821fad43e389bdc06f30d567",
+    "bound": "0.1.0-rev.23",
+    "why": "One back press closes one layer where the browser groups its close watchers, and the notices panel no longer calls a source's onItem; nothing a bundle imports changes, so the bound stays."
   }
 }
