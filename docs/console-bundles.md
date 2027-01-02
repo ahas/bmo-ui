@@ -273,6 +273,7 @@ on any release from that bound up to its own.
 - **The job queue panel.** A console that keeps a job queue panel may offer a screen that panel over one queue,
   under the injection key `bmo-console-todo-panel`, as an object of one member, `component`. The component takes
 `queue`, the queue's name; `goals`, the screen's functions over its goals, which the panel heads its items by;
+  `tags?`, the screen's functions over the tags its items take, without which the panel draws none;
   `actions?`, the screen's own acts at the panel's head; `rowMenu?`, given an item's `id` and `group`, answering the
   acts added to its row's menu; `reveal?`, a goal to unfold and bring into view, with `onRevealed?` called once it
   has been; and `onChanged?`, called as an item of the queue changes its state or goal. An act, in `actions` and
@@ -284,6 +285,11 @@ on any release from that bound up to its own.
     screen's own way of raising an item and without which the panel offers none. `fields` is `title`, `why`,
     `dueAt` and `repositories`, a change also `state` and only the fields it changes. A refused call rejects with
     `code` and `message`, the words shown.
+  - `tags` is `editable`, whether the reader may put tags on items and take them off; `list()` answering the tags
+    in their order, each `id`, `name`, `description` and `color` (`red`, `orange`, `amber`, `emerald`, `teal`,
+    `sky`, `violet` or `pink`); and `put(item, ids)`, which sets the whole set of tags on the item. A refused call
+    rejects as a goal's does. An item's tags are the ids its `tags` label joins by commas, an id the list does not
+    hold passed over, and the panel reads the list again as it is handed a new `tags`.
   - A goal is `id`, `title`, `why`, `dueAt` (epoch milliseconds, or null), `state` (`planned`, `active` or `done`),
     `repositories` (none meaning every one), `progress` (`done` and `total`), and, where goals belong to accounts,
     `account` and `accountName` (null for the reader's own). An item stands under the goal its `goal` label names,
